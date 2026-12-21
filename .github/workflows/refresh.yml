@@ -46,16 +46,20 @@ jobs:
           ref: data
           path: data
 
-      - name: Restore the Solana event cache
+      # Solana event logs (large, append-only) and positions.json (an account dump that GitHub
+      # push protection mistakes for a secret) live in the Actions cache, not on the data branch.
+      - name: Restore the Solana cache
         if: env.COLLECT == 'true'
         id: events
         uses: actions/cache/restore@v4
         with:
-          path: data/solana/events
-          key: sol-events-${{ github.run_id }}
-          restore-keys: sol-events-
+          path: |
+            data/solana/events
+            data/solana/positions.json
+          key: sol-cache-${{ github.run_id }}
+          restore-keys: sol-cache-
 
-      - name: Seed the Solana event cache from the release asset
+      - name: Seed the Solana cache from the release asset
         if: env.COLLECT == 'true' && steps.events.outputs.cache-matched-key == ''
         env:
           GH_TOKEN: ${{ github.token }}
@@ -110,12 +114,14 @@ jobs:
             done < "$STATUS_FILE"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Save the Solana event cache
+      - name: Save the Solana cache
         if: always() && env.COLLECT == 'true' && hashFiles('data/solana/events/state.json') != ''
         uses: actions/cache/save@v4
         with:
-          path: data/solana/events
-          key: sol-events-${{ github.run_id }}
+          path: |
+            data/solana/events
+            data/solana/positions.json
+          key: sol-cache-${{ github.run_id }}
 
       - name: Push the data branch
         if: always() && env.COLLECT == 'true'
