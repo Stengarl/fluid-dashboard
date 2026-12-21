@@ -21,9 +21,9 @@ Pages: Summary, Lending, Vaults, DEX (pools, positions and P&L, DEX v2), Liquida
 
 The `Refresh data and deploy` workflow runs every day at 05:00 UTC and can be started by hand (Actions tab, with a choice of chains). It:
 
-1. restores the collector caches from the `data` branch and the Solana event cache from the Actions cache;
-2. runs the three chains in parallel; a failed or timed-out step keeps that step's previous data, and the run summary lists the outcome of every step;
-3. pushes the new data to the `data` branch, then builds and deploys the site.
+1. collects Ethereum and Arbitrum on one runner and Jupiter Lend on another (its event cache lives in the Actions cache); a failed or timed-out step keeps that step's previous data, and each job's summary lists the outcome of every step;
+2. lays the new data over the `data` branch and pushes it; a job that dies leaves its chain's previous data in place;
+3. builds and deploys the site.
 
 A push to `main` that changes `dashboard/` redeploys the site with the current data, without collecting.
 

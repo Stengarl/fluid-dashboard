@@ -68,7 +68,12 @@ case "$group" in
       step sol-events   120m sol-events --programs vaults,dex --days 90
       step sol-targets  30m sol-targets
     fi
-    step sol-build      60m sol-build
+    # One process per page group: the whole build peaks near 8 GB, too close to a runner's 16 GB.
+    # financials reads vaults.json and lending.json, so it comes last.
+    step sol-build-lending     30m sol-build --only lending
+    step sol-build-vaults      30m sol-build --only vaults
+    step sol-build-dex         40m sol-build --only dex
+    step sol-build-financials  20m sol-build --only financials
     step sol-token      15m sol-token
     ;;
   *) echo "unknown group $group (expected eth, arb or sol)" >&2; exit 2 ;;
