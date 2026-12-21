@@ -3,6 +3,7 @@
 /*
 !/.gitignore
 !/.gitattributes
+!/README.md
 !/.github/
 !/build-site.sh
 !/scripts/
