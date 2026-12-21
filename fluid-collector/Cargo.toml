@@ -1,0 +1,20 @@
+[package]
+name = "fluid-collector"
+version = "0.1.0"
+edition = "2024"
+description = "Collecte les données du protocole Fluid (API + resolvers on-chain) et écrit un snapshot JSON pour le dashboard"
+
+[dependencies]
+# Pas de dépendance qui compile du C : la toolchain installée est windows-gnu sans gcc complet.
+# TLS via SChannel (native-tls) plutôt que rustls/ring.
+alloy = { version = "1", default-features = false, features = ["std", "sol-types", "json", "contract", "provider-http", "rpc-types", "reqwest-native-tls"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "query", "native-tls"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+futures = "0.3"
+# Jupiter Lend (Solana): event logs are base64, pubkeys base58, the event cache is gzip (pure Rust backend)
+base64 = "0.22"
+bs58 = "0.5"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }

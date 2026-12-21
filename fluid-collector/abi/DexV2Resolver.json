@@ -1,0 +1,2795 @@
+[
+ {
+  "type": "constructor",
+  "inputs": [
+   {
+    "name": "liquidity_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "liquidityResolver_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "dexV2_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "moneyMarket_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "d1d2Resolver_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "d1d2QuoteResolver_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "d3d4PositionResolver_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "name": "FluidLiquidityCalcsError",
+  "type": "error",
+  "inputs": [
+   {
+    "name": "errorId_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "fallback",
+  "stateMutability": "nonpayable"
+ },
+ {
+  "name": "D1D2_DEPLOYER_CONTRACT",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "D1D2_QUOTE_RESOLVER",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "contract IFluidDexV2D1D2QuoteResolver"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "D1D2_RESOLVER",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "contract IFluidDexV2D1D2Resolver"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "D3D4_POSITION_RESOLVER",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "contract IFluidDexV2D3D4PositionResolver"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "DEX_V2",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "contract IFluidDexV2"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "LIQUIDITY",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "contract IFluidLiquidity"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "LIQUIDITY_RESOLVER",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "contract IFluidLiquidityResolver"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "MONEY_MARKET",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "contract IFluidMoneyMarket"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getAdminImplementation",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "dexType_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "adminImplementationId_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getAllPermissionedDexes",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "dexConfigs_",
+    "type": "tuple[]",
+    "components": [
+     {
+      "name": "dexType",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "dexId",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "d3d4Key",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "token0",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "token1",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "fee",
+        "type": "uint24",
+        "internalType": "uint24"
+       },
+       {
+        "name": "tickSpacing",
+        "type": "uint24",
+        "internalType": "uint24"
+       },
+       {
+        "name": "controller",
+        "type": "address",
+        "internalType": "address"
+       }
+      ],
+      "internalType": "struct DexKey"
+     },
+     {
+      "name": "d1d2Key",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "token0",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "token1",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "salt",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       }
+      ],
+      "internalType": "struct DexKeyD1D2"
+     }
+    ],
+    "internalType": "struct DexConfig[]"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getAllPermissionedDexesEntireData",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "infos_",
+    "type": "tuple[]",
+    "components": [
+     {
+      "name": "dexConfig",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "dexType",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "dexId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "d3d4Key",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "token0",
+          "type": "address",
+          "internalType": "address"
+         },
+         {
+          "name": "token1",
+          "type": "address",
+          "internalType": "address"
+         },
+         {
+          "name": "fee",
+          "type": "uint24",
+          "internalType": "uint24"
+         },
+         {
+          "name": "tickSpacing",
+          "type": "uint24",
+          "internalType": "uint24"
+         },
+         {
+          "name": "controller",
+          "type": "address",
+          "internalType": "address"
+         }
+        ],
+        "internalType": "struct DexKey"
+       },
+       {
+        "name": "d1d2Key",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "token0",
+          "type": "address",
+          "internalType": "address"
+         },
+         {
+          "name": "token1",
+          "type": "address",
+          "internalType": "address"
+         },
+         {
+          "name": "salt",
+          "type": "bytes32",
+          "internalType": "bytes32"
+         }
+        ],
+        "internalType": "struct DexKeyD1D2"
+       }
+      ],
+      "internalType": "struct DexConfig"
+     },
+     {
+      "name": "dexPoolState",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "dexId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "dexPriceParsed",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "dexPoolStateRaw",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "dexVariablesPacked",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "dexVariables2Packed",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "dexVariablesUnpacked",
+          "type": "tuple",
+          "components": [
+           {
+            "name": "currentTick",
+            "type": "int256",
+            "internalType": "int256"
+           },
+           {
+            "name": "currentSqrtPriceX96",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "feeGrowthGlobal0X102",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "feeGrowthGlobal1X102",
+            "type": "uint256",
+            "internalType": "uint256"
+           }
+          ],
+          "internalType": "struct DexVariables"
+         },
+         {
+          "name": "dexVariables2Unpacked",
+          "type": "tuple",
+          "components": [
+           {
+            "name": "protocolFee0To1",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "protocolFee1To0",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "protocolCutFee",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "token0Decimals",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "token1Decimals",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "activeLiquidity",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "poolAccountingFlag",
+            "type": "bool",
+            "internalType": "bool"
+           },
+           {
+            "name": "fetchDynamicFeeFlag",
+            "type": "bool",
+            "internalType": "bool"
+           },
+           {
+            "name": "feeVersion",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "lpFee",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "maxDecayTime",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "priceImpactToFeeDivisionFactor",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "minFee",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "maxFee",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "netPriceImpact",
+            "type": "int256",
+            "internalType": "int256"
+           },
+           {
+            "name": "lastUpdateTimestamp",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "decayTimeRemaining",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "netPriceImpactNow",
+            "type": "int256",
+            "internalType": "int256"
+           },
+           {
+            "name": "decayTimeRemainingNow",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "zeroPriceImpactPrice0To1X96",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "minFeeKinkPrice0To1X96",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "maxFeeKinkPrice0To1X96",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "zeroPriceImpactPrice1To0X96",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "minFeeKinkPrice1To0X96",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "maxFeeKinkPrice1To0X96",
+            "type": "uint256",
+            "internalType": "uint256"
+           }
+          ],
+          "internalType": "struct DexVariables2"
+         }
+        ],
+        "internalType": "struct DexPoolStateRaw"
+       }
+      ],
+      "internalType": "struct DexPoolState"
+     },
+     {
+      "name": "token0BaseState",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "floatBalance",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "maxCap",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "unaccountedBorrow",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "dexSupplyAtLiquidity",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "modeWithInterest",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isSupplyPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isWithdrawPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "supply",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "withdrawalLimit",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "lastUpdateTimestamp",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "expandPercent",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "expandDuration",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "baseWithdrawalLimit",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "withdrawableUntilLimit",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "withdrawable",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "decayEndTimestamp",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "decayAmount",
+          "type": "uint256",
+          "internalType": "uint256"
+         }
+        ],
+        "internalType": "struct Structs.UserSupplyData"
+       },
+       {
+        "name": "dexBorrowAtLiquidity",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "modeWithInterest",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isBorrowPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isPaybackPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "borrow",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "borrowLimit",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "lastUpdateTimestamp",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "expandPercent",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "expandDuration",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "baseBorrowLimit",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "maxBorrowLimit",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "borrowableUntilLimit",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "borrowable",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "borrowLimitUtilization",
+          "type": "uint256",
+          "internalType": "uint256"
+         }
+        ],
+        "internalType": "struct Structs.UserBorrowData"
+       },
+       {
+        "name": "liquidityTokenData",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "borrowRate",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "supplyRate",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "fee",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "isSupplyPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isWithdrawPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isBorrowPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isPaybackPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "lastStoredUtilization",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "storageUpdateThreshold",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "lastUpdateTimestamp",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "supplyExchangePrice",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "borrowExchangePrice",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "supplyRawInterest",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "supplyInterestFree",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "borrowRawInterest",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "borrowInterestFree",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "totalSupply",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "totalBorrow",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "revenue",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "maxUtilization",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "rateData",
+          "type": "tuple",
+          "components": [
+           {
+            "name": "version",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "rateDataV1",
+            "type": "tuple",
+            "components": [
+             {
+              "name": "token",
+              "type": "address",
+              "internalType": "address"
+             },
+             {
+              "name": "kink",
+              "type": "uint256",
+              "internalType": "uint256"
+             },
+             {
+              "name": "rateAtUtilizationZero",
+              "type": "uint256",
+              "internalType": "uint256"
+             },
+             {
+              "name": "rateAtUtilizationKink",
+              "type": "uint256",
+              "internalType": "uint256"
+             },
+             {
+              "name": "rateAtUtilizationMax",
+              "type": "uint256",
+              "internalType": "uint256"
+             }
+            ],
+            "internalType": "struct Structs.RateDataV1Params"
+           },
+           {
+            "name": "rateDataV2",
+            "type": "tuple",
+            "components": [
+             {
+              "name": "token",
+              "type": "address",
+              "internalType": "address"
+             },
+             {
+              "name": "kink1",
+              "type": "uint256",
+              "internalType": "uint256"
+             },
+             {
+              "name": "kink2",
+              "type": "uint256",
+              "internalType": "uint256"
+             },
+             {
+              "name": "rateAtUtilizationZero",
+              "type": "uint256",
+              "internalType": "uint256"
+             },
+             {
+              "name": "rateAtUtilizationKink1",
+              "type": "uint256",
+              "internalType": "uint256"
+             },
+             {
+              "name": "rateAtUtilizationKink2",
+              "type": "uint256",
+              "internalType": "uint256"
+             },
+             {
+              "name": "rateAtUtilizationMax",
+              "type": "uint256",
+              "internalType": "uint256"
+             }
+            ],
+            "internalType": "struct Structs.RateDataV2Params"
+           }
+          ],
+          "internalType": "struct Structs.RateData"
+         }
+        ],
+        "internalType": "struct Structs.OverallTokenData"
+       },
+       {
+        "name": "availableForSwapOut",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "availableForSwapOutWithdraw",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "availableForSwapOutBorrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct TokenBaseState"
+     },
+     {
+      "name": "token1BaseState",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "floatBalance",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "maxCap",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "unaccountedBorrow",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "dexSupplyAtLiquidity",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "modeWithInterest",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isSupplyPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isWithdrawPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "supply",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "withdrawalLimit",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "lastUpdateTimestamp",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "expandPercent",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "expandDuration",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "baseWithdrawalLimit",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "withdrawableUntilLimit",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "withdrawable",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "decayEndTimestamp",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "decayAmount",
+          "type": "uint256",
+          "internalType": "uint256"
+         }
+        ],
+        "internalType": "struct Structs.UserSupplyData"
+       },
+       {
+        "name": "dexBorrowAtLiquidity",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "modeWithInterest",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isBorrowPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isPaybackPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "borrow",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "borrowLimit",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "lastUpdateTimestamp",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "expandPercent",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "expandDuration",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "baseBorrowLimit",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "maxBorrowLimit",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "borrowableUntilLimit",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "borrowable",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "borrowLimitUtilization",
+          "type": "uint256",
+          "internalType": "uint256"
+         }
+        ],
+        "internalType": "struct Structs.UserBorrowData"
+       },
+       {
+        "name": "liquidityTokenData",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "borrowRate",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "supplyRate",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "fee",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "isSupplyPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isWithdrawPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isBorrowPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isPaybackPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "isPaused",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "lastStoredUtilization",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "storageUpdateThreshold",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "lastUpdateTimestamp",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "supplyExchangePrice",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "borrowExchangePrice",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "supplyRawInterest",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "supplyInterestFree",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "borrowRawInterest",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "borrowInterestFree",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "totalSupply",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "totalBorrow",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "revenue",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "maxUtilization",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "rateData",
+          "type": "tuple",
+          "components": [
+           {
+            "name": "version",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "rateDataV1",
+            "type": "tuple",
+            "components": [
+             {
+              "name": "token",
+              "type": "address",
+              "internalType": "address"
+             },
+             {
+              "name": "kink",
+              "type": "uint256",
+              "internalType": "uint256"
+             },
+             {
+              "name": "rateAtUtilizationZero",
+              "type": "uint256",
+              "internalType": "uint256"
+             },
+             {
+              "name": "rateAtUtilizationKink",
+              "type": "uint256",
+              "internalType": "uint256"
+             },
+             {
+              "name": "rateAtUtilizationMax",
+              "type": "uint256",
+              "internalType": "uint256"
+             }
+            ],
+            "internalType": "struct Structs.RateDataV1Params"
+           },
+           {
+            "name": "rateDataV2",
+            "type": "tuple",
+            "components": [
+             {
+              "name": "token",
+              "type": "address",
+              "internalType": "address"
+             },
+             {
+              "name": "kink1",
+              "type": "uint256",
+              "internalType": "uint256"
+             },
+             {
+              "name": "kink2",
+              "type": "uint256",
+              "internalType": "uint256"
+             },
+             {
+              "name": "rateAtUtilizationZero",
+              "type": "uint256",
+              "internalType": "uint256"
+             },
+             {
+              "name": "rateAtUtilizationKink1",
+              "type": "uint256",
+              "internalType": "uint256"
+             },
+             {
+              "name": "rateAtUtilizationKink2",
+              "type": "uint256",
+              "internalType": "uint256"
+             },
+             {
+              "name": "rateAtUtilizationMax",
+              "type": "uint256",
+              "internalType": "uint256"
+             }
+            ],
+            "internalType": "struct Structs.RateDataV2Params"
+           }
+          ],
+          "internalType": "struct Structs.RateData"
+         }
+        ],
+        "internalType": "struct Structs.OverallTokenData"
+       },
+       {
+        "name": "availableForSwapOut",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "availableForSwapOutWithdraw",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "availableForSwapOutBorrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct TokenBaseState"
+     }
+    ],
+    "internalType": "struct DexPoolInfo[]"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getD1D2PositionCaps",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "dexType_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "key_",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "token0",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token1",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "salt",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ],
+    "internalType": "struct DexKeyD1D2"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "maxTotalShares_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "totalShares_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getD1PermissionedDexes",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "tuple[]",
+    "components": [
+     {
+      "name": "token0",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token1",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "salt",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ],
+    "internalType": "struct DexKeyD1D2[]"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getD2PermissionedDexes",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "tuple[]",
+    "components": [
+     {
+      "name": "token0",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token1",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "salt",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ],
+    "internalType": "struct DexKeyD1D2[]"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getD3PermissionedDexes",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "tuple[]",
+    "components": [
+     {
+      "name": "token0",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token1",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "fee",
+      "type": "uint24",
+      "internalType": "uint24"
+     },
+     {
+      "name": "tickSpacing",
+      "type": "uint24",
+      "internalType": "uint24"
+     },
+     {
+      "name": "controller",
+      "type": "address",
+      "internalType": "address"
+     }
+    ],
+    "internalType": "struct DexKey[]"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getD4PermissionedDexes",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "tuple[]",
+    "components": [
+     {
+      "name": "token0",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token1",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "fee",
+      "type": "uint24",
+      "internalType": "uint24"
+     },
+     {
+      "name": "tickSpacing",
+      "type": "uint24",
+      "internalType": "uint24"
+     },
+     {
+      "name": "controller",
+      "type": "address",
+      "internalType": "address"
+     }
+    ],
+    "internalType": "struct DexKey[]"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getDexId",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "dexKey_",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "token0",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token1",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "fee",
+      "type": "uint24",
+      "internalType": "uint24"
+     },
+     {
+      "name": "tickSpacing",
+      "type": "uint24",
+      "internalType": "uint24"
+     },
+     {
+      "name": "controller",
+      "type": "address",
+      "internalType": "address"
+     }
+    ],
+    "internalType": "struct DexKey"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "stateMutability": "pure"
+ },
+ {
+  "name": "getDexIdD1D2",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "key_",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "token0",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token1",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "salt",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ],
+    "internalType": "struct DexKeyD1D2"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "stateMutability": "pure"
+ },
+ {
+  "name": "getDexKey",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "dexType_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "dexId_",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "dexKey_",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "token0",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token1",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "fee",
+      "type": "uint24",
+      "internalType": "uint24"
+     },
+     {
+      "name": "tickSpacing",
+      "type": "uint24",
+      "internalType": "uint24"
+     },
+     {
+      "name": "controller",
+      "type": "address",
+      "internalType": "address"
+     }
+    ],
+    "internalType": "struct DexKey"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getDexPoolState",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "dexType_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "dexKey_",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "token0",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token1",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "fee",
+      "type": "uint24",
+      "internalType": "uint24"
+     },
+     {
+      "name": "tickSpacing",
+      "type": "uint24",
+      "internalType": "uint24"
+     },
+     {
+      "name": "controller",
+      "type": "address",
+      "internalType": "address"
+     }
+    ],
+    "internalType": "struct DexKey"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "s_",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "dexId",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "dexPriceParsed",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "dexPoolStateRaw",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "dexVariablesPacked",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "dexVariables2Packed",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "dexVariablesUnpacked",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "currentTick",
+          "type": "int256",
+          "internalType": "int256"
+         },
+         {
+          "name": "currentSqrtPriceX96",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "feeGrowthGlobal0X102",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "feeGrowthGlobal1X102",
+          "type": "uint256",
+          "internalType": "uint256"
+         }
+        ],
+        "internalType": "struct DexVariables"
+       },
+       {
+        "name": "dexVariables2Unpacked",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "protocolFee0To1",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "protocolFee1To0",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "protocolCutFee",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "token0Decimals",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "token1Decimals",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "activeLiquidity",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "poolAccountingFlag",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "fetchDynamicFeeFlag",
+          "type": "bool",
+          "internalType": "bool"
+         },
+         {
+          "name": "feeVersion",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "lpFee",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "maxDecayTime",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "priceImpactToFeeDivisionFactor",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "minFee",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "maxFee",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "netPriceImpact",
+          "type": "int256",
+          "internalType": "int256"
+         },
+         {
+          "name": "lastUpdateTimestamp",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "decayTimeRemaining",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "netPriceImpactNow",
+          "type": "int256",
+          "internalType": "int256"
+         },
+         {
+          "name": "decayTimeRemainingNow",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "zeroPriceImpactPrice0To1X96",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "minFeeKinkPrice0To1X96",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "maxFeeKinkPrice0To1X96",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "zeroPriceImpactPrice1To0X96",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "minFeeKinkPrice1To0X96",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "maxFeeKinkPrice1To0X96",
+          "type": "uint256",
+          "internalType": "uint256"
+         }
+        ],
+        "internalType": "struct DexVariables2"
+       }
+      ],
+      "internalType": "struct DexPoolStateRaw"
+     }
+    ],
+    "internalType": "struct DexPoolState"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getImplementation",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "dexType_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "implementationId_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "pure"
+ },
+ {
+  "name": "getPendingTransfers",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "user_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "token_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "pendingSupply_",
+    "type": "int256",
+    "internalType": "int256"
+   },
+   {
+    "name": "pendingBorrow_",
+    "type": "int256",
+    "internalType": "int256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getTokenBaseState",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "token_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "floatBalance",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "maxCap",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "unaccountedBorrow",
+      "type": "int256",
+      "internalType": "int256"
+     },
+     {
+      "name": "dexSupplyAtLiquidity",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "modeWithInterest",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isSupplyPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isWithdrawPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "supply",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawalLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandPercent",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandDuration",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "baseWithdrawalLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "decayEndTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "decayAmount",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.UserSupplyData"
+     },
+     {
+      "name": "dexBorrowAtLiquidity",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "modeWithInterest",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isBorrowPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isPaybackPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "borrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandPercent",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandDuration",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "baseBorrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "maxBorrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimitUtilization",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.UserBorrowData"
+     },
+     {
+      "name": "liquidityTokenData",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "borrowRate",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyRate",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "fee",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "isSupplyPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isWithdrawPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isBorrowPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isPaybackPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "lastStoredUtilization",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "storageUpdateThreshold",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyRawInterest",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyInterestFree",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowRawInterest",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowInterestFree",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalSupply",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBorrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "revenue",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "maxUtilization",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "rateData",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "version",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "rateDataV1",
+          "type": "tuple",
+          "components": [
+           {
+            "name": "token",
+            "type": "address",
+            "internalType": "address"
+           },
+           {
+            "name": "kink",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "rateAtUtilizationZero",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "rateAtUtilizationKink",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "rateAtUtilizationMax",
+            "type": "uint256",
+            "internalType": "uint256"
+           }
+          ],
+          "internalType": "struct Structs.RateDataV1Params"
+         },
+         {
+          "name": "rateDataV2",
+          "type": "tuple",
+          "components": [
+           {
+            "name": "token",
+            "type": "address",
+            "internalType": "address"
+           },
+           {
+            "name": "kink1",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "kink2",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "rateAtUtilizationZero",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "rateAtUtilizationKink1",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "rateAtUtilizationKink2",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "rateAtUtilizationMax",
+            "type": "uint256",
+            "internalType": "uint256"
+           }
+          ],
+          "internalType": "struct Structs.RateDataV2Params"
+         }
+        ],
+        "internalType": "struct Structs.RateData"
+       }
+      ],
+      "internalType": "struct Structs.OverallTokenData"
+     },
+     {
+      "name": "availableForSwapOut",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "availableForSwapOutWithdraw",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "availableForSwapOutBorrow",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ],
+    "internalType": "struct TokenBaseState"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getTokenBaseStates",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "tokens_",
+    "type": "address[]",
+    "internalType": "address[]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "states_",
+    "type": "tuple[]",
+    "components": [
+     {
+      "name": "floatBalance",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "maxCap",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "unaccountedBorrow",
+      "type": "int256",
+      "internalType": "int256"
+     },
+     {
+      "name": "dexSupplyAtLiquidity",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "modeWithInterest",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isSupplyPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isWithdrawPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "supply",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawalLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandPercent",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandDuration",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "baseWithdrawalLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "decayEndTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "decayAmount",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.UserSupplyData"
+     },
+     {
+      "name": "dexBorrowAtLiquidity",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "modeWithInterest",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isBorrowPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isPaybackPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "borrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandPercent",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandDuration",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "baseBorrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "maxBorrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimitUtilization",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.UserBorrowData"
+     },
+     {
+      "name": "liquidityTokenData",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "borrowRate",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyRate",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "fee",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "isSupplyPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isWithdrawPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isBorrowPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isPaybackPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "isPaused",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "lastStoredUtilization",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "storageUpdateThreshold",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyRawInterest",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyInterestFree",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowRawInterest",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowInterestFree",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalSupply",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBorrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "revenue",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "maxUtilization",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "rateData",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "version",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "rateDataV1",
+          "type": "tuple",
+          "components": [
+           {
+            "name": "token",
+            "type": "address",
+            "internalType": "address"
+           },
+           {
+            "name": "kink",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "rateAtUtilizationZero",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "rateAtUtilizationKink",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "rateAtUtilizationMax",
+            "type": "uint256",
+            "internalType": "uint256"
+           }
+          ],
+          "internalType": "struct Structs.RateDataV1Params"
+         },
+         {
+          "name": "rateDataV2",
+          "type": "tuple",
+          "components": [
+           {
+            "name": "token",
+            "type": "address",
+            "internalType": "address"
+           },
+           {
+            "name": "kink1",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "kink2",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "rateAtUtilizationZero",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "rateAtUtilizationKink1",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "rateAtUtilizationKink2",
+            "type": "uint256",
+            "internalType": "uint256"
+           },
+           {
+            "name": "rateAtUtilizationMax",
+            "type": "uint256",
+            "internalType": "uint256"
+           }
+          ],
+          "internalType": "struct Structs.RateDataV2Params"
+         }
+        ],
+        "internalType": "struct Structs.RateData"
+       }
+      ],
+      "internalType": "struct Structs.OverallTokenData"
+     },
+     {
+      "name": "availableForSwapOut",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "availableForSwapOutWithdraw",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "availableForSwapOutBorrow",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ],
+    "internalType": "struct TokenBaseState[]"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getUserStoredTokenAmount",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "user_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "token_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "isAuth",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "auth_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bool",
+    "internalType": "bool"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "isOperationActive",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bool",
+    "internalType": "bool"
+   }
+  ],
+  "stateMutability": "view"
+ }
+]

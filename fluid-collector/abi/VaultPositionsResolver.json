@@ -1,0 +1,236 @@
+[
+ {
+  "type": "constructor",
+  "inputs": [
+   {
+    "name": "vaultFactory_",
+    "type": "address",
+    "internalType": "contract IFluidVaultFactory"
+   }
+  ],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "name": "FluidVaultPositionsResolver__AddressZero",
+  "type": "error",
+  "inputs": []
+ },
+ {
+  "name": "FluidVaultPositionsResolver__InvalidParams",
+  "type": "error",
+  "inputs": []
+ },
+ {
+  "name": "FACTORY",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "contract IFluidVaultFactory"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "_calculateStorageSlotIntMapping",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "slot_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "key_",
+    "type": "int256",
+    "internalType": "int256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "stateMutability": "pure"
+ },
+ {
+  "name": "getAllVaultNftIds",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "nftIds_",
+    "type": "uint256[]",
+    "internalType": "uint256[]"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getAllVaultNftIdsPaged",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "page_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "nftIds_",
+    "type": "uint256[]",
+    "internalType": "uint256[]"
+   },
+   {
+    "name": "hasNextPage_",
+    "type": "bool",
+    "internalType": "bool"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getAllVaultPositions",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "positions_",
+    "type": "tuple[]",
+    "components": [
+     {
+      "name": "nftId",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "owner",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "supply",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "borrow",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ],
+    "internalType": "struct Structs.UserPosition[]"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getPositionsForNftIds",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "nftIds_",
+    "type": "uint256[]",
+    "internalType": "uint256[]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "positions_",
+    "type": "tuple[]",
+    "components": [
+     {
+      "name": "nftId",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "owner",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "supply",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "borrow",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ],
+    "internalType": "struct Structs.UserPosition[]"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getVaultPositionsForNftIds",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "nftIds_",
+    "type": "uint256[]",
+    "internalType": "uint256[]"
+   },
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "positions_",
+    "type": "tuple[]",
+    "components": [
+     {
+      "name": "nftId",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "owner",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "supply",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "borrow",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ],
+    "internalType": "struct Structs.UserPosition[]"
+   }
+  ],
+  "stateMutability": "view"
+ }
+]

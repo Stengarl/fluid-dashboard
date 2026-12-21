@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#030d28">
+<title>Lending · Fluid</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10); --wash: rgba(11,11,11,0.04);
+    --accent: #257de0; --critical: #dc3c3d; --neg-text: #c93334; --serious: #f18a59; --warning: #f2a600; --other: #b3b3b3;
+    --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.05);
+      --accent: #338ced; --other: #5e5e5e; --neg-text: #eb6263;
+      --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.05);
+    --accent: #338ced; --other: #5e5e5e; --neg-text: #eb6263;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .viz-root { background: var(--page); color: var(--text-primary); min-height: 100vh; padding: 28px 32px 48px; font-size: 14px; }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; }
+  h1 { font-size: 28px; font-weight: 600; margin: 0; }
+  .sub { color: var(--text-secondary); margin: 2px 0 0; }
+  .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--grid); margin: 22px 0 18px; }
+  .tabs a, .tabs span { padding: 10px 0; color: var(--text-secondary); text-decoration: none; }
+  .tabs .on { color: var(--accent); border-bottom: 2px solid var(--accent); }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+  .filters label { color: var(--text-secondary); font-size: 13px; }
+  select { font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+  .meta { margin-left: auto; color: var(--text-secondary); font-size: 12px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 16px; }
+  .card-h { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--grid); }
+  .card-h h2 { font-size: 15px; font-weight: 600; margin: 0; }
+  .card-h .hint { color: var(--text-secondary); font-size: 12px; }
+  .card-b { padding: 16px 18px; }
+  .top { display: grid; grid-template-columns: 330px 1fr; gap: 16px; align-items: start; }
+  .klist { padding: 6px 0; }
+  .klist .hero { padding: 14px 18px 16px; border-bottom: 1px solid var(--grid); }
+  .klist .hero .l { color: var(--text-secondary); font-size: 13px; }
+  .klist .hero .v { font-size: 34px; font-weight: 600; margin-top: 6px; }
+  .klist .hero .d { color: var(--text-secondary); font-size: 12px; margin-top: 4px; }
+  .krow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--grid); }
+  .krow:last-child { border-bottom: 0; }
+  .krow .l { color: var(--text-secondary); font-size: 13px; }
+  .krow .l small { display: block; font-size: 12px; margin-top: 2px; }
+  .krow .v { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+  .krow .v small { display: block; font-weight: 400; font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .chg { font-size: 12px; font-weight: 600; margin-left: 8px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button { font: inherit; font-size: 12px; background: transparent; color: var(--text-secondary); border: 0; padding: 6px 10px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button.on { background: var(--wash); color: var(--text-primary); font-weight: 600; }
+  .mtabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--grid); padding: 0 18px; }
+  .mtabs button { font: inherit; font-size: 13px; background: none; border: 0; padding: 12px 14px; color: var(--text-secondary); cursor: pointer; border-bottom: 2px solid transparent; }
+  .mtabs button.on { color: var(--text-primary); border-bottom-color: var(--text-primary); font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding: 12px 18px 0; }
+  .chart { position: relative; padding: 8px 18px 4px; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart text { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 6px 18px 16px; font-size: 12px; color: var(--text-secondary); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .legend span.off { opacity: .4; }
+  .tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.12); padding: 10px 12px; font-size: 12px; min-width: 180px; display: none; }
+  .tip .t { color: var(--text-secondary); margin-bottom: 6px; }
+  .tip .r { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+  .tip .r b { font-weight: 600; min-width: 64px; }
+  .tip .r span { color: var(--text-secondary); }
+  .tip .k { display: inline-block; width: 12px; height: 2px; border-radius: 1px; }
+  .tip .tot { border-top: 1px solid var(--grid); margin-top: 6px; padding-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--text-secondary); font-weight: 500; font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; vertical-align: top; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .sub2 { display: block; color: var(--text-secondary); font-size: 12px; margin-top: 2px; }
+  tfoot td { font-weight: 600; border-bottom: 0; }
+  td .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: -1px; }
+  .asset { display: flex; align-items: center; gap: 8px; }
+  .asset img { width: 20px; height: 20px; border-radius: 50%; }
+  .asset .ph { width: 20px; height: 20px; border-radius: 50%; background: var(--wash); border: 1px solid var(--border); }
+  .pill { font-size: 11px; color: var(--text-secondary); border: 1px solid var(--border); border-radius: 6px; padding: 1px 5px; margin-left: 6px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .notes { color: var(--text-secondary); font-size: 12px; line-height: 1.6; padding: 0 4px; }
+  .notes p { margin: 0 0 8px; }
+  .scroll { overflow-x: auto; }
+  .empty { padding: 40px; text-align: center; color: var(--text-secondary); }
+  .pos { color: var(--s6); } .neg { color: var(--neg-text); }
+  .muted { color: var(--text-secondary); }
+  th.sort { cursor: pointer; user-select: none; }
+  th.sort::after { content: " ▾"; opacity: .35; }
+  th.sort.asc::after { content: " ▴"; opacity: 1; color: var(--accent); }
+  th.sort.desc::after { content: " ▾"; opacity: 1; color: var(--accent); }
+  th.sort.asc, th.sort.desc { color: var(--accent); }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; line-height: 1; padding: 4px 7px; border-radius: 6px; border: 1px solid currentColor; white-space: nowrap; }
+  .b-green { color: var(--s6); background: color-mix(in srgb, var(--s6) 10%, transparent); }
+  .b-red { color: var(--neg-text); background: color-mix(in srgb, var(--critical) 10%, transparent); }
+  .b-amber { color: var(--warning); background: color-mix(in srgb, var(--warning) 12%, transparent); }
+  .b-blue { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .b-grey { color: var(--text-secondary); background: var(--wash); border-color: var(--border); }
+  /* utilization meter */
+  .meter { position: relative; width: 70px; height: 8px; background: var(--wash); border-radius: 4px; display: inline-block; vertical-align: middle; margin-right: 8px; }
+  .meter .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+  .meter .kink { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text-secondary); opacity: .6; }
+  .seg button:disabled { opacity: .35; cursor: not-allowed; }
+  .klegend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--text-secondary); margin: 8px 0; }
+  .klegend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .small { font-size: 12px; }
+  /* expandable market rows */
+  tr.mrow { cursor: pointer; }
+  tr.mrow:hover > td, tr.mrow.open > td { background: var(--wash); }
+  tr.mrow:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  th.chev, td.chev { width: 28px; padding-right: 0; color: var(--text-secondary); }
+  td.chev .cv { display: inline-block; font-size: 16px; line-height: 1; transition: transform .15s; }
+  tr.mrow.open td.chev { color: var(--text-primary); }
+  tr.mrow.open td.chev .cv { transform: rotate(90deg); }
+  tr.detail > td { padding: 0; white-space: normal; background: var(--wash); }
+  .det { position: sticky; left: 0; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); margin: 0 0 0 28px; border-left: 2px solid var(--accent); background: var(--surface-1); }
+  .det .sec { padding: 14px 18px; }
+  .det .facts { border-left: 1px solid var(--grid); padding: 14px 0 6px; }
+  .det .facts h3 { padding: 0 18px; }
+  .det .wide { grid-column: 1 / -1; border-top: 1px solid var(--grid); display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 28px; }
+  .det h3 { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin: 0 0 10px; }
+  .det .chart { padding: 0; }
+  .det .legend { padding: 4px 0 0; }
+  .det .krow { padding: 8px 18px; }
+  .wbar { position: relative; height: 18px; background: var(--wash); border-radius: 4px; overflow: hidden; }
+  .wbar div { position: absolute; top: 0; bottom: 0; left: 0; }
+  .rw { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--grid); font-size: 12px; }
+  .rw:last-child { border-bottom: 0; }
+  .rw .n { text-align: right; }
+  @media (max-width: 1000px) { .top, .grid2, .det, .det .wide { grid-template-columns: 1fr; } .det .facts { border-left: 0; } }
+</style>
+<link rel="stylesheet" href="ui/filters.css">
+<link rel="stylesheet" href="ui/brand.css">
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <header>
+    <a class="brand" href="summary.html" aria-label="Fluid, back to Summary"><svg viewBox="0 0 85 24" fill="currentColor" aria-hidden="true"><path d="M16.0884 9.36535C16.4088 9.16266 16.6029 9.30404 16.685 9.6289C17.5263 12.9567 14.9498 14.8341 11.5837 14.8341C8.21757 14.8341 4.8913 15.0092 3.61632 18.4797C3.07619 19.95 3.3019 21.8941 4.03536 23.7419C4.09375 23.889 3.96721 24.0388 3.81717 23.9909C3.35236 23.8426 2.53222 23.5244 1.89037 22.9718C0.565537 21.831 -0.395451 19.6 0.161035 17.1515C1.16429 12.7373 4.94959 11.0407 9.7748 10.6437C12.1476 10.4486 14.4 10.4335 16.0884 9.36535Z"/><path d="M18.1427 0.109888C18.4362 -0.330085 19.7599 0.526463 18.9309 3.12586C17.0141 9.13626 10.4069 7.83996 6.49772 8.64066C5.08396 8.93023 3.55931 9.47213 2.54693 10.2733C2.31757 10.4548 2.07799 10.4272 1.9728 10.2733C1.66228 9.81906 1.47712 9.13934 1.4772 8.562C1.48301 3.78255 7.53317 4.44042 10.6614 3.97285C13.7735 3.507 15.977 2.53159 18.1427 0.109888Z"/><g transform="translate(25 0) scale(1.25)"><path d="M40.8579 19.2C39.6331 19.2 38.5549 18.9068 37.6233 18.3203C36.6917 17.7338 35.9672 16.923 35.4496 15.888C34.9493 14.8358 34.6992 13.6542 34.6992 12.3432C34.6992 10.9805 34.9752 9.78161 35.5273 8.74662C36.0793 7.69439 36.8384 6.88365 37.8044 6.3144C38.7878 5.74516 39.9005 5.46054 41.1426 5.46054C42.6779 5.46054 44.1874 5.90041 45.6711 6.78015V0.285601H48V18.9154H46.0333L45.8263 17.5181C44.1529 18.6394 42.4968 19.2 40.8579 19.2ZM37.0799 12.3432C37.0799 13.8094 37.468 14.9738 38.2443 15.8363C39.0379 16.6988 40.1334 17.13 41.5307 17.13C42.9626 17.13 44.3427 16.5953 45.6711 15.5258V8.82425C45.0328 8.41025 44.36 8.09113 43.6526 7.86689C42.9453 7.64264 42.238 7.53051 41.5307 7.53051C40.1679 7.53051 39.081 7.95313 38.2702 8.79837C37.4767 9.64361 37.0799 10.8252 37.0799 12.3432Z"/><path d="M30.2355 18.916V5.77101H32.5645V18.916H30.2355ZM31.4 3.36454C30.917 3.36454 30.5288 3.22653 30.2355 2.95052C29.9423 2.67451 29.7956 2.32087 29.7956 1.88961C29.7956 1.44109 29.9423 1.07883 30.2355 0.802816C30.5288 0.526806 30.917 0.388801 31.4 0.388801C31.8831 0.388801 32.2712 0.526806 32.5645 0.802816C32.8578 1.07883 33.0044 1.44109 33.0044 1.88961C33.0044 2.32087 32.8578 2.67451 32.5645 2.95052C32.2712 3.22653 31.8831 3.36454 31.4 3.36454Z"/><path d="M18.2149 5.7696V13.817C18.2149 14.8693 18.4995 15.6887 19.0689 16.2752C19.6382 16.8618 20.3886 17.155 21.3202 17.155C22.7694 17.155 24.2358 16.5426 25.7194 15.3178V5.7696H28.0484V18.9146H25.9523L25.7712 17.2585C24.2185 18.5523 22.5537 19.1992 20.7768 19.1992C19.8452 19.1992 19.0085 19.0009 18.2666 18.6041C17.5421 18.2073 16.9641 17.6122 16.5328 16.8186C16.1015 16.0251 15.8859 15.0677 15.8859 13.9464V5.7696H18.2149Z"/><path d="M11.5145 18.9163V0.285601H13.8435V18.9163H11.5145Z"/><path d="M2.82067 18.9153V7.73692H0V5.77034H2.82067V4.96819C2.82067 3.31213 3.20021 2.07008 3.95929 1.24205C4.73562 0.414016 5.90875 0 7.47866 0C8.11698 0 8.80705 0.0690026 9.54888 0.207007V2.32884C8.87606 2.13908 8.27225 2.0442 7.73744 2.0442C6.77134 2.0442 6.09852 2.27709 5.71898 2.74285C5.33944 3.20862 5.14967 3.96765 5.14967 5.01994V5.77034H9.41949V7.73692H5.14967V18.9153H2.82067Z"/></g></svg></a>
+    <div>
+      <h1>Lending</h1>
+      <p class="sub">fTokens (Earn) on <span data-chain-name>Ethereum</span></p>
+    </div>
+  </header>
+  <nav class="tabs"><a href="summary.html">Summary</a><a class="on" aria-current="page" href="lending.html">Lending</a><a href="vaults.html">Vaults</a><a href="dex.html">DEX</a><a href="liquidations.html">Liquidations</a><a href="financials.html">Financials</a><a href="token.html">FLUID</a></nav>
+
+  <div class="filters">
+    <label for="f-range">Period</label>
+    <select id="f-range">
+      <option value="30">Last 30 days</option>
+      <option value="90">Last 90 days</option>
+      <option value="365" selected>Last 12 months</option>
+      <option value="all">All time</option>
+    </select>
+    <span class="meta" id="meta"></span>
+  </div>
+
+  <div class="top">
+    <section class="card klist">
+      <div class="hero"><div class="l">Active loans</div><div class="v"><span id="k-loan">–</span><span class="chg" id="k-loan-c"></span></div><div class="d" id="k-loan-d"></div></div>
+      <div class="krow"><div class="l">Lending deposits<small id="k-dep-d"></small></div><div class="v" id="k-dep">–</div></div>
+      <div class="krow"><div class="l">Withdrawable now</div><div class="v" id="k-wd">–</div></div>
+      <div class="krow"><div class="l">Realized APR<small id="k-real-d"></small></div><div class="v" id="k-real">–</div></div>
+      <div class="krow"><div class="l">Stablecoins realized APR<small id="k-sreal-d"></small></div><div class="v" id="k-sreal">–</div></div>
+      <div class="krow"><div class="l">Weighted utilization<small>of the markets behind fTokens</small></div><div class="v" id="k-util">–</div></div>
+      <div class="krow"><div class="l">fToken share of market supply</div><div class="v" id="k-share">–</div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>Lending over time</h2><span class="hint" id="ts-hint"></span></div>
+      <div class="mtabs" id="ts-metric">
+        <button data-v="dep" class="on">Deposits</button>
+        <button data-v="bor">Borrows</button>
+        <button data-v="flow">Net flows</button>
+        <button data-v="apy">Realized APY</button>
+      </div>
+      <div class="controls">
+        <div class="seg" id="ts-mode"><button data-v="abs" class="on">Absolute</button><button data-v="cum">Cumulative</button><button data-v="pct">Percentage</button></div>
+        <div class="seg" id="ts-group"><button data-v="total">Total</button><button data-v="ftoken" class="on">fToken</button><button data-v="class">Asset type</button></div>
+        <div class="seg" id="ts-gran"><button data-v="day">Daily</button><button data-v="week" class="on">Weekly</button><button data-v="month">Monthly</button></div>
+      </div>
+      <div class="chart" id="ts-chart"></div>
+      <div class="legend" id="ts-legend"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-h"><h2>Lending markets</h2></div>
+    <div class="controls">
+      <select id="apr-ft" aria-label="fToken shown in the APR chart"></select>
+      <div class="seg" id="apr-gran"><button data-v="day">Daily</button><button data-v="week" class="on">Weekly</button><button data-v="month">Monthly</button></div>
+    </div>
+    <div class="chart" id="apr-chart"></div>
+    <div class="legend" id="apr-legend"></div>
+    <div class="scroll"><table id="t-markets"></table></div>
+  </section>
+
+  <div class="notes" id="notes"></div><div class="notes"><a href="methodology.html#m-lending">How these figures are computed →</a></div>
+</div>
+<div class="tip" id="tip"></div>
+</div>
+
+<script src="ui/chain.js"></script>
+<script src="ui/filters.js"></script>
+<script>
+"use strict";
+const CHAIN = FluidChain.id; // validated by ui/chain.js (unknown ids fall back to Ethereum)
+const DATA_URL = `../data/${CHAIN}/lending.json`;
+const HIST_URL = `../data/${CHAIN}/lending-history.json`;
+const EXPLORER = FluidChain.explorer;
+const SERIES = ["--s1","--s2","--s3","--s4","--s5","--s6","--s7","--s8"];
+const DAY = 86400;
+
+let D = null, H = null;
+/** Per fToken: [{ts, assets, shares, sp, price}] sorted by time, the current snapshot last. */
+const HIST = new Map();
+const state = { range: "365", metric: "dep", mode: "abs", group: "ftoken", gran: "week", aprFt: "all", aprGran: "week", hidden: new Set(), sort: { k: "usd", dir: -1 }, open: new Set() };
+
+// ---------- formatting ----------
+function usd(v) {
+  if (v == null || !isFinite(v)) return "–";
+  const a = Math.abs(v), s = v < 0 ? "−$" : "$";
+  if (a >= 1e9) return s + (a / 1e9).toFixed(2) + "B";
+  if (a >= 1e6) return s + (a / 1e6).toFixed(2) + "M";
+  if (a >= 1e3) return s + (a / 1e3).toFixed(1) + "K";
+  return s + a.toFixed(a >= 1 ? 2 : 0);
+}
+function num(v) {
+  if (v == null || !isFinite(v)) return "–";
+  const a = Math.abs(v);
+  if (a >= 1e9) return (v / 1e9).toFixed(2) + "B";
+  if (a >= 1e6) return (v / 1e6).toFixed(2) + "M";
+  if (a >= 1e3) return (v / 1e3).toFixed(1) + "K";
+  if (a >= 1) return v.toFixed(2).replace(/\.00$/, "");
+  return a ? v.toPrecision(3) : "0";
+}
+const pct = (v, d = 2) => v == null || !isFinite(v) ? "–" : v.toFixed(d).replace("-", "−") + "%"; // typographic minus, like usd()
+const signedUsd = v => v == null || !isFinite(v) ? "–" : (v > 0 ? "+" : "") + usd(v);
+function axisFmt(v, kind) {
+  if (kind === "pct") return (+v.toFixed(2) + "%").replace("-", "−");
+  if (kind === "num") return num(v);
+  const a = Math.abs(v), s = v < 0 ? "−$" : "$";
+  if (a >= 1e9) return s + +(a / 1e9).toFixed(1) + "B";
+  if (a >= 1e6) return s + +(a / 1e6).toFixed(1) + "M";
+  if (a >= 1e3) return s + +(a / 1e3).toFixed(1) + "K";
+  return s + a;
+}
+function duration(s) {
+  if (s >= DAY) return +(s / DAY).toFixed(1) + " d";
+  if (s >= 3600) return +(s / 3600).toFixed(1) + " h";
+  return Math.round(s / 60) + " min";
+}
+const short = a => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const dateStr = ts => { const d = new Date(ts * 1000); return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
+const css = name => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(name).trim();
+function el(tag, attrs = {}, text) {
+  const ns = ["svg","g","rect","line","path","text","circle","polyline"].includes(tag) ? "http://www.w3.org/2000/svg" : null;
+  const e = ns ? document.createElementNS(ns, tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+}
+const link = (href, text) => el("a", { href, target: "_blank", rel: "noopener" }, text);
+const sum = (arr, f) => arr.reduce((s, x) => s + (f(x) || 0), 0);
+const marketOf = f => D.markets.find(m => m.token === f.market);
+const extraApr = f => sum(f.merkl_rewards, r => r.apr_pct);
+const totalApr = f => f.supply_apr_pct + f.rewards_apr_pct + extraApr(f);
+
+// ---------- colours: one fixed colour per fToken, by size ----------
+const COLOR = new Map();
+const colorOf = sym => css(COLOR.get(sym) || "--other");
+
+// ---------- history ----------
+function buildHistory() {
+  HIST.clear();
+  for (const f of D.ftokens) HIST.set(f.address, []);
+  const mOf = new Map(D.ftokens.map(f => [f.address, f.market]));
+  for (const p of (H ? H.points : [])) {
+    for (const [addr, [assets, shares, price]] of Object.entries(p.v)) {
+      const arr = HIST.get(addr);
+      if (!arr || !(shares > 0)) continue;
+      const x = { ts: p.ts, assets, shares, sp: assets / shares, price };
+      // Market behind the fToken (Liquidity storage): borrow = raw × exchange price + interest-free.
+      const mk = p.m && p.m[mOf.get(addr)];
+      if (mk) { x.braw = mk[2]; x.bfree = mk[3]; x.sex = mk[4]; x.bex = mk[5]; x.bor = mk[2] * mk[5] + mk[3]; }
+      arr.push(x);
+    }
+  }
+  // Current snapshot as the last point; missing historical prices fall back to the nearest known one.
+  for (const f of D.ftokens) {
+    const arr = HIST.get(f.address);
+    if (f.total_shares > 0 && (!arr.length || arr[arr.length - 1].ts < D.block_timestamp))
+      arr.push({ ts: D.block_timestamp, assets: f.total_assets, shares: f.total_shares, sp: f.share_price, price: f.asset.price_usd, bor: marketOf(f) ? marketOf(f).total_borrow : null });
+    let last = null;
+    for (const x of arr) { if (x.price != null) last = x.price; else x.price = last; }
+    let next = f.asset.price_usd;
+    for (let i = arr.length - 1; i >= 0; i--) { if (arr[i].price != null) next = arr[i].price; else arr[i].price = next; }
+  }
+}
+/** Point of a series at or just before ts (binary search). */
+function at(arr, ts) {
+  let lo = 0, hi = arr.length - 1, best = null;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (arr[mid].ts <= ts) { best = arr[mid]; lo = mid + 1; } else hi = mid - 1; }
+  return best;
+}
+/** Annualised yield from the share price between ts - days and ts. */
+function realized(arr, ts, days) {
+  const b = at(arr, ts), a = at(arr, ts - days * DAY);
+  if (!a || !b || b.ts - a.ts < days * DAY * 0.8 || !(a.sp > 0)) return null;
+  const years = (b.ts - a.ts) / (365 * DAY);
+  return (Math.pow(b.sp / a.sp, 1 / years) - 1) * 100;
+}
+/** Net flow in USD between consecutive points: change in shares × share price × asset price. */
+function flows(arr) {
+  const out = [];
+  for (let i = 1; i < arr.length; i++) {
+    const a = arr[i - 1], b = arr[i];
+    out.push({ ts: b.ts, native: (b.shares - a.shares) * b.sp, usd: (b.shares - a.shares) * b.sp * (b.price || 0) });
+  }
+  return out;
+}
+function rangeStart() { return state.range === "all" ? 0 : state.range === "custom" ? state.from : D.block_timestamp - Number(state.range) * DAY; }
+function rangeEnd() { return state.range === "custom" ? state.to : Infinity; }
+
+// ---------- tooltip ----------
+const tip = document.getElementById("tip");
+function showTip(evt, title, rows, total) {
+  tip.replaceChildren(el("div", { class: "t" }, title));
+  for (const r of rows) {
+    const row = el("div", { class: "r" });
+    const k = el("i", { class: "k" }); k.style.background = r.color;
+    row.append(k, el("b", {}, r.value), el("span", {}, r.label));
+    tip.append(row);
+  }
+  if (total) { const t = el("div", { class: "r tot" }); t.append(el("b", {}, total.value), el("span", {}, total.label)); tip.append(t); }
+  tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = evt.clientX + 14, y = evt.clientY + 14;
+  if (x + w > innerWidth - 8) x = evt.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = evt.clientY - h - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+
+// ---------- charts ----------
+function niceStep(v) {
+  if (v <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+}
+function frame(host, H0, ymin, ymax, kind, aria) {
+  const W = host.clientWidth - 36 || 800, Hh = H0, m = { l: 62, r: 10, t: 10, b: 28 };
+  const iw = W - m.l - m.r, ih = Hh - m.t - m.b;
+  const step = niceStep((ymax - ymin) / 5 || 1);
+  const lo = Math.floor(ymin / step + 1e-9) * step, hi = Math.max(lo + step, Math.ceil(ymax / step - 1e-9) * step);
+  const sy = v => ih - (v - lo) / (hi - lo) * ih;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${Hh}`, height: Hh, role: "img", "aria-label": aria });
+  const g = el("g", { transform: `translate(${m.l},${m.t})` });
+  svg.append(g);
+  for (let v = lo; v <= hi + step / 2; v += step) {
+    const y = sy(v);
+    g.append(el("line", { x1: 0, x2: iw, y1: y, y2: y, stroke: Math.abs(v) < step / 1e6 ? css("--axis") : css("--grid") }));
+    g.append(el("text", { x: -8, y: y + 4, "text-anchor": "end" }, axisFmt(v, kind)));
+  }
+  return { svg, g, iw, ih, sy };
+}
+function timeAxis(g, iw, ih, t0, t1) {
+  const sx = t => (t - t0) / (t1 - t0 || 1) * iw;
+  const spanDays = (t1 - t0) / DAY, n = Math.max(2, Math.floor(iw / 90));
+  const d0 = new Date(t0 * 1000);
+  const monthsStep = spanDays > 700 ? 6 : spanDays > 300 ? 2 : spanDays > 100 ? 1 : 0;
+  if (monthsStep) {
+    for (let d = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1)); d.getTime() / 1000 <= t1; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + monthsStep, 1))) {
+      const t = d.getTime() / 1000;
+      g.append(el("text", { x: sx(t), y: ih + 18, "text-anchor": "middle" }, MONTHS[d.getUTCMonth()] + (d.getUTCMonth() === 0 || monthsStep >= 6 ? " " + d.getUTCFullYear() : "")));
+    }
+  } else {
+    for (let i = 0; i <= n; i++) {
+      const t = t0 + (t1 - t0) * i / n, d = new Date(t * 1000);
+      g.append(el("text", { x: sx(t), y: ih + 18, "text-anchor": "middle" }, MONTHS[d.getUTCMonth()] + " " + d.getUTCDate()));
+    }
+  }
+  return sx;
+}
+/** Stacked bars per bucket; values may be negative (stacked below zero). cols: [{t, title, label, vals: Map}] */
+function barChart(host, cols, keys, opts) {
+  host.replaceChildren();
+  if (!cols.length || !keys.length) { host.append(el("div", { class: "empty" }, "Not enough history for this selection")); return; }
+  const pos = cols.map(c => keys.reduce((s, k) => s + Math.max(0, c.vals.get(k) || 0), 0));
+  const neg = cols.map(c => keys.reduce((s, k) => s + Math.min(0, c.vals.get(k) || 0), 0));
+  const ymax = opts.pct ? 100 : Math.max(0, ...pos), ymin = opts.pct ? 0 : Math.min(0, ...neg);
+  const { svg, g, iw, ih, sy } = frame(host, opts.height || 320, ymin, ymax || 1, opts.pct ? "pct" : opts.kind, opts.aria);
+  const band = iw / cols.length, bw = Math.max(1, Math.min(22, band - (band > 4 ? 2 : 0)));
+  const every = Math.ceil(cols.length / Math.max(1, Math.floor(iw / 80)));
+  const hl = el("rect", { y: 0, height: ih, fill: css("--wash"), "pointer-events": "none" }); hl.style.display = "none"; g.append(hl);
+  const colorFor = (k, v) => opts.signColors ? css(v >= 0 ? "--s3" : "--s8") : opts.color(k);
+  const pi = FluidUI.partialIndex(cols);
+  cols.forEach((c, i) => {
+    const n0 = g.childNodes.length, x = i * band + (band - bw) / 2, tot = pos[i];
+    let up = 0, down = 0;
+    for (const k of keys) {
+      let v = c.vals.get(k) || 0;
+      if (!v) continue;
+      if (opts.pct) v = tot ? Math.max(0, v) / tot * 100 : 0;
+      const y0 = v >= 0 ? up : down, y1 = y0 + v;
+      if (v >= 0) up = y1; else down = y1;
+      const top = Math.min(sy(y0), sy(y1)), h = Math.abs(sy(y1) - sy(y0));
+      if (h > 0) g.append(el("rect", { x, y: top, width: bw, height: Math.max(0.5, h - (h > 3 && keys.length > 1 ? 1 : 0)), fill: colorFor(k, v) }));
+    }
+    if (opts.net && neg[i] < 0) g.append(el("circle", { cx: x + bw / 2, cy: sy(pos[i] + neg[i]), r: Math.min(3, bw / 2 + 0.5), fill: css("--text-primary") }));
+    if (i === pi) FluidUI.markPartial(g, n0);
+    if (i % every === 0) g.append(el("text", { x: x + bw / 2, y: ih + 18, "text-anchor": "middle" }, c.label));
+    const hit = el("rect", { x: i * band, y: 0, width: band, height: ih, fill: "transparent", tabindex: 0, "data-kb": 1 });
+    hit.addEventListener("pointermove", evt => {
+      hl.setAttribute("x", i * band); hl.setAttribute("width", band); hl.style.display = "block";
+      const rows = keys.map(k => ({ k, v: c.vals.get(k) })).filter(r => r.v).sort((a, b) => b.v - a.v)
+        .map(r => ({ color: colorFor(r.k, r.v), label: r.k, value: opts.pct ? pct(tot ? r.v / tot * 100 : 0, 1) : opts.fmt(r.v) }));
+      const total = opts.pct ? null : rows.length > 1 || opts.net ? { value: opts.fmt(pos[i] + neg[i]), label: opts.totalLabel || "Total" } : null;
+      showTip(evt, FluidUI.partialTitle(c.title, i === pi), rows, total);
+    });
+    hit.addEventListener("pointerleave", () => { hl.style.display = "none"; hideTip(); });
+    g.append(hit);
+  });
+  host.append(svg);
+}
+/** One line per key over the buckets (null = gap). */
+function lineChart(host, cols, keys, opts) {
+  host.replaceChildren();
+  const all = cols.flatMap(c => keys.map(k => c.vals.get(k))).filter(v => v != null && isFinite(v));
+  if (cols.length < 2 || !all.length) { host.append(el("div", { class: "empty" }, "Not enough history for this selection")); return; }
+  const { svg, g, iw, ih, sy } = frame(host, opts.height || 320, Math.min(0, ...all), Math.max(0, ...all) || 1, opts.kind, opts.aria);
+  const band = iw / cols.length, cx = i => i * band + band / 2;
+  const every = Math.ceil(cols.length / Math.max(1, Math.floor(iw / 80)));
+  cols.forEach((c, i) => { if (i % every === 0) g.append(el("text", { x: cx(i), y: ih + 18, "text-anchor": "middle" }, c.label)); });
+  for (const k of keys) {
+    let d = "", pen = false;
+    cols.forEach((c, i) => { const v = c.vals.get(k); if (v == null || !isFinite(v)) { pen = false; return; } d += (pen ? "L" : "M") + cx(i) + "," + sy(v); pen = true; });
+    g.append(el("path", { d, fill: "none", stroke: opts.color(k), "stroke-width": 2, "stroke-linejoin": "round" }));
+  }
+  const cursor = el("line", { y1: 0, y2: ih, stroke: css("--axis"), "stroke-dasharray": "3 3" }); cursor.style.display = "none"; g.append(cursor);
+  const hit = el("rect", { x: 0, y: 0, width: iw, height: ih, fill: "transparent", tabindex: 0, "data-steps": cols.length });
+  hit.addEventListener("pointermove", evt => {
+    const r = hit.getBoundingClientRect(), i = Math.max(0, Math.min(cols.length - 1, Math.floor((evt.clientX - r.left) / r.width * cols.length)));
+    cursor.setAttribute("x1", cx(i)); cursor.setAttribute("x2", cx(i)); cursor.style.display = "block";
+    const rows = keys.map(k => ({ k, v: cols[i].vals.get(k) })).filter(x => x.v != null && isFinite(x.v)).sort((a, b) => b.v - a.v)
+      .map(x => ({ color: opts.color(x.k), label: x.k, value: opts.fmt(x.v) }));
+    showTip(evt, cols[i].title, rows);
+  });
+  hit.addEventListener("pointerleave", () => { cursor.style.display = "none"; hideTip(); });
+  g.append(hit);
+  host.append(svg);
+}
+
+// ---------- buckets ----------
+function bucketStart(ts, gran) {
+  const d = new Date(ts * 1000);
+  if (gran === "month") return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) / 1000;
+  if (gran === "day") return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) / 1000;
+  const day = (d.getUTCDay() + 6) % 7;
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day) / 1000;
+}
+function bucketLabel(t, gran) {
+  const d = new Date(t * 1000);
+  if (gran === "month") return MONTHS[d.getUTCMonth()] + " " + String(d.getUTCFullYear()).slice(2);
+  return MONTHS[d.getUTCMonth()] + " " + d.getUTCDate();
+}
+function bucketTitle(t, gran) {
+  const d = new Date(t * 1000);
+  if (gran === "month") return MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear();
+  if (gran === "day") return dateStr(t);
+  return "Week of " + dateStr(t);
+}
+
+function visibleFTokens() { return D.ftokens.filter(f => (HIST.get(f.address) || []).length > 1); }
+// ---------- groups ----------
+const STABLE = /USD|GHO|DAI|FRAX/i;
+function classOf(f) { const s = f.asset.symbol; return STABLE.test(s) ? "Stablecoins" : /BTC/i.test(s) ? "BTC" : /ETH/i.test(s) ? "ETH" : "Other"; }
+const CLASS_COLOR = { Stablecoins: "--s1", ETH: "--s2", BTC: "--s4", Other: "--s7", Total: "--s1" };
+function groupOf(f) { return state.group === "total" ? "Total" : state.group === "ftoken" ? f.symbol : classOf(f); }
+function groupColor(k) { return css(state.group === "ftoken" ? (COLOR.get(k) || "--other") : CLASS_COLOR[k] || "--other"); }
+
+/** Period actually covered: [t0, t1) clipped to the history. */
+function period() {
+  const first = Math.min(...[...HIST.values()].filter(h => h.length).map(h => h[0].ts));
+  return [Math.max(rangeStart(), first), Math.min(rangeEnd(), D.block_timestamp + 1)];
+}
+function nextBucket(t, gran) {
+  if (gran === "day") return t + DAY;
+  if (gran === "week") return t + 7 * DAY;
+  const d = new Date(t * 1000); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) / 1000;
+}
+/** Borrows − repays of the market behind an fToken between consecutive samples, interest excluded. */
+function borrowFlows(arr) {
+  const out = [], pts = arr.filter(p => p.braw != null);
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i];
+    const native = (b.braw - a.braw) * b.bex + (b.bfree - a.bfree);
+    out.push({ ts: b.ts, native, usd: native * (b.price || 0) });
+  }
+  return out;
+}
+/** Share price of p relative to q, annualised (simple, APR) or compounded (APY), in %. */
+function growth(q, p, kind) {
+  if (!p || !q || !(q.sp > 0) || p.ts - q.ts < DAY / 2) return null;
+  const years = (p.ts - q.ts) / (365 * DAY), r = p.sp / q.sp;
+  return (kind === "apr" ? (r - 1) / years : kind === "cum" ? r - 1 : Math.pow(r, 1 / years) - 1) * 100;
+}
+
+/** Simple annualised growth (APR, %) of an exchange price (key "sex" = supply, "bex" = borrow) between a and b. */
+const KEYED = new WeakMap();
+function keyed(arr, key) {
+  let c = KEYED.get(arr); if (!c) KEYED.set(arr, c = {});
+  return c[key] || (c[key] = arr.filter(p => p[key] > 0));
+}
+function exApr(arr, key, a, b) {
+  const pts = keyed(arr, key);
+  if (pts.length < 2) return null;
+  const q = at(pts, a) || pts[0], p = at(pts, b);
+  if (!p || p.ts - q.ts < DAY / 2) return null;
+  return (p[key] / q[key] - 1) / ((p.ts - q.ts) / (365 * DAY)) * 100;
+}
+
+// ---------- supply / borrow APR chart ----------
+function drawApr() {
+  const sel = document.getElementById("apr-ft");
+  if (!sel.options.length) {
+    sel.append(el("option", { value: "all" }, "All fTokens (weighted)"));
+    for (const f of D.ftokens) if (keyed(HIST.get(f.address), "bex").length > 1) sel.append(el("option", { value: f.address }, f.symbol));
+    sel.value = state.aprFt;
+    sel.addEventListener("change", () => { state.aprFt = sel.value; drawApr(); });
+  }
+  const fts = state.aprFt === "all" ? D.ftokens : D.ftokens.filter(f => f.address === state.aprFt);
+  const [t0, t1] = period(), gran = state.aprGran, cols = [];
+  for (let b = bucketStart(t0, gran); b < t1; b = nextBucket(b, gran)) {
+    const s = Math.max(b, t0), e = Math.min(nextBucket(b, gran), t1);
+    let ws = 0, ss = 0, wb = 0, sb = 0;
+    for (const f of fts) {
+      const arr = HIST.get(f.address), end = at(arr, e - 1);
+      if (!end) continue;
+      const sa = exApr(arr, "sex", s, e - 1), ba = exApr(arr, "bex", s, e - 1);
+      const wS = end.assets * (end.price || 0) || (fts.length === 1 ? 1 : 0), wB = wS;
+      if (sa != null && wS) { ws += wS; ss += sa * wS; }
+      if (ba != null && wB) { wb += wB; sb += ba * wB; }
+    }
+    cols.push({ t: b, label: bucketLabel(b, gran), title: bucketTitle(b, gran), vals: new Map([["Borrow APR", wb ? sb / wb : null], ["Supply APR", ws ? ss / ws : null]]) });
+  }
+  const color = k => css(k === "Borrow APR" ? "--s1" : "--s3");
+  lineChart(document.getElementById("apr-chart"), cols, ["Borrow APR", "Supply APR"], { kind: "pct", color, fmt: v => pct(v), height: 260, aria: "Supply and borrow APR over time" });
+  const lg = document.getElementById("apr-legend"); lg.replaceChildren();
+  for (const [k, t] of [["Borrow APR", "Borrow APR"], ["Supply APR", "Supply APR"]]) {
+    const sp = el("span"); const i = el("i"); i.style.background = color(k); sp.append(i, document.createTextNode(t)); lg.append(sp);
+  }
+  if (state.aprFt === "all") lg.append(el("span", {}, "weighted by deposits"));
+}
+
+// ---------- main chart ----------
+const METRIC_MODES = { dep: ["abs", "pct"], bor: ["abs", "pct"], flow: ["abs", "cum", "pct"], apy: ["abs", "cum"] };
+function drawTs() {
+  const host = document.getElementById("ts-chart"), leg = document.getElementById("ts-legend");
+  const m = state.metric, allowed = METRIC_MODES[m];
+  if (!allowed.includes(state.mode)) state.mode = "abs";
+  document.querySelectorAll("#ts-mode button").forEach(b => {
+    b.disabled = !allowed.includes(b.dataset.v);
+    b.title = b.disabled ? (m === "apy" ? "Yields are not additive" : "Deposits and borrows are already running totals") : "";
+    b.classList.toggle("on", b.dataset.v === state.mode);
+  });
+  const mode = state.mode, gran = state.gran;
+  const hints = {
+    dep: { abs: "End of each period", pct: "Share of each group" },
+    bor: { abs: "Borrowed from the markets behind the fTokens, end of each period", pct: "Share of each group" },
+    flow: { abs: "Deposits − withdrawals", cum: "Running total since the start of the period", pct: "% of deposits at the start of each period" },
+    apy: { abs: "Annualised, deposit-weighted", cum: "Since the start of the period, not annualised" },
+  };
+  document.getElementById("ts-hint").textContent = hints[m][mode];
+
+  const [t0, t1] = period();
+  const fts = visibleFTokens().filter(f => m !== "apy" || state.group !== "ftoken" || f.total_assets_usd > 1e5);
+  const order = new Map();
+  for (const f of D.ftokens) { const k = groupOf(f); order.set(k, (order.get(k) || 0) + (f.total_assets_usd || 0)); }
+  const keysAll = [...new Set(fts.map(groupOf))].sort((a, b) => (order.get(b) || 0) - (order.get(a) || 0));
+  const keys = keysAll.filter(k => !state.hidden.has(k));
+  const cols = [];
+  const run = new Map();
+  for (let b = bucketStart(t0, gran); b < t1; b = nextBucket(b, gran)) {
+    const s = Math.max(b, t0), e = Math.min(nextBucket(b, gran), t1);
+    const vals = new Map(), w = new Map(), base = new Map();
+    const add = (mp, k, v) => mp.set(k, (mp.get(k) || 0) + v);
+    for (const f of fts) {
+      const arr = HIST.get(f.address), k = groupOf(f), end = at(arr, e - 1);
+      if (!end) continue;
+      if (m === "dep") add(vals, k, end.assets * (end.price || 0));
+      else if (m === "bor") { if (end.bor != null) add(vals, k, end.bor * (end.price || 0)); }
+      else if (m === "flow") {
+        add(vals, k, sum(flows(arr).filter(x => x.ts >= s && x.ts < e), x => x.usd));
+        const st = at(arr, s - 1); if (st) add(base, k, st.assets * (st.price || 0));
+      } else {
+        const g = growth(mode === "cum" ? (at(arr, t0) || arr[0]) : (at(arr, s) || arr[0]), end, mode === "cum" ? "cum" : "apy");
+        if (g == null) continue;
+        const wt = end.assets * (end.price || 0);
+        add(vals, k, g * wt); add(w, k, wt);
+      }
+    }
+    if (m === "apy") for (const [k, v] of vals) vals.set(k, w.get(k) ? v / w.get(k) : null);
+    if (m === "flow" && mode === "cum") { for (const k of keys) run.set(k, (run.get(k) || 0) + (vals.get(k) || 0)); for (const [k, v] of run) vals.set(k, v); }
+    if (m === "flow" && mode === "pct") for (const [k, v] of vals) vals.set(k, base.get(k) ? v / base.get(k) * 100 : null);
+    const d = new Date(b * 1000);
+    cols.push({ t: b, vals, label: gran === "month" ? MONTHS[d.getUTCMonth()] + " " + String(d.getUTCFullYear()).slice(2) : MONTHS[d.getUTCMonth()] + " " + d.getUTCDate(), title: bucketTitle(b, gran) });
+  }
+  const signed = (v, s) => (s && v > 0 ? "+" : "") + usd(v);
+  if (m === "apy" || (m === "flow" && mode === "pct")) {
+    lineChart(host, cols, keys, { kind: "pct", color: groupColor, fmt: v => (m === "flow" && v > 0 ? "+" : "") + pct(v), aria: "Lending over time" });
+  } else {
+    barChart(host, cols, keys, {
+      pct: mode === "pct", kind: "usd", aria: "Lending over time", color: groupColor,
+      signColors: m === "flow" && state.group === "total", net: m === "flow",
+      totalLabel: m === "flow" ? (mode === "cum" ? "Cumulative net flow" : "Net flow") : "Total",
+      fmt: v => m === "flow" ? signed(v, true) : usd(v),
+    });
+  }
+  leg.replaceChildren();
+  if (keysAll.length > 1) for (const k of keysAll) {
+    const s = el("button"); s.type = "button"; const i = el("i"); i.style.background = groupColor(k);
+    s.append(i, document.createTextNode(k));
+    if (state.hidden.has(k)) s.classList.add("off");
+    s.setAttribute("aria-pressed", String(!state.hidden.has(k)));
+    s.title = "Hide or show this series";
+    s.addEventListener("click", () => { state.hidden.has(k) ? state.hidden.delete(k) : state.hidden.add(k); drawTs(); });
+    leg.append(s);
+  }
+}
+
+// ---------- KPIs ----------
+function kpis() {
+  const fts = D.ftokens, dep = sum(fts, f => f.total_assets_usd);
+  const t0 = rangeStart();
+  // Only a sample within 2 days of the period start counts (a gap in the history would give a wrong change).
+  const past = sum(fts, f => { const p = at(HIST.get(f.address), t0); return p && t0 - p.ts < 2 * DAY ? p.assets * (p.price || 0) : 0; });
+  const custom = state.range === "custom", t1 = rangeEnd();
+  const endDep = custom ? sum(fts, f => { const p = at(HIST.get(f.address), t1 - 1); return p ? p.assets * (p.price || 0) : 0; }) : dep;
+  const de = document.getElementById("k-dep");
+  de.replaceChildren(document.createTextNode(usd(custom ? endDep : dep)));
+  if (past > 0 && state.range !== "all") {
+    const ch = (endDep / past - 1) * 100;
+    de.append(el("small", { class: ch >= 0 ? "pos" : "neg" }, (ch >= 0 ? "+" : "") + ch.toFixed(1) + "% over the period"));
+    document.getElementById("k-dep-d").textContent = custom ? `${usd(past)} on ${dateStr(t0)} → ${usd(endDep)} on ${dateStr(t1 - DAY)}` : `vs ${usd(past)} on ${dateStr(t0)}`;
+  } else document.getElementById("k-dep-d").textContent = `${fts.length} fTokens · block ${D.block.toLocaleString("en-US")}`;
+
+  const [p0, p1] = period();
+  const label = state.range === "all" ? "all time" : custom ? `${dateStr(p0)} to ${dateStr(p1 - DAY)}` : `last ${state.range} days`;
+  // Active loans: borrows − repays of the markets behind the fTokens, over the period.
+  const loans = sum(fts, f => sum(borrowFlows(HIST.get(f.address)).filter(x => x.ts > p0 && x.ts < p1), x => x.usd));
+  const hasBorrowHist = fts.some(f => (HIST.get(f.address) || []).some(p => p.braw != null));
+  const out = sum(fts, f => { const m = marketOf(f); return m ? m.total_borrow * (m.price_usd || 0) : 0; });
+  const le = document.getElementById("k-loan");
+  // Outstanding borrows of the markets behind the fTokens at the end of the period, change vs its start.
+  const borAt = ts => sum(fts, f => { const p = at(keyed(HIST.get(f.address), "bex"), ts); return p && p.bor != null && ts - p.ts < 2 * DAY ? p.bor * (p.price || 0) : 0; });
+  const endOut = custom ? borAt(t1 - 1) : out, startOut = borAt(t0);
+  le.textContent = usd(endOut);
+  const lc = document.getElementById("k-loan-c");
+  if (startOut > 0 && state.range !== "all") { const ch = (endOut / startOut - 1) * 100; lc.textContent = (ch >= 0 ? "+" : "") + pct(ch, 1); lc.className = "chg " + (ch >= 0 ? "pos" : "neg"); }
+  else lc.textContent = "";
+  document.getElementById("k-loan-d").textContent = (custom ? `outstanding on ${dateStr(t1 - DAY)}` : "outstanding now") + ""
+    + (hasBorrowHist ? ` · ${label}: ${signedUsd(loans)} net borrowed` : "");
+
+  const wd = sum(fts, f => f.withdrawal.withdrawable * (f.asset.price_usd || 0));
+  setKv("k-wd", usd(wd), dep ? pct(wd / dep * 100, 1) + " of deposits" : "");
+  const rApr = filter => {
+    let w = 0, s = 0;
+    for (const f of fts.filter(filter)) {
+      const arr = HIST.get(f.address); if (!arr || !arr.length) continue;
+      const end = at(arr, p1 - 1), g = growth(at(arr, p0) || arr[0], end, "apr");
+      if (g == null) continue;
+      const wt = end.assets * (end.price || 0); w += wt; s += g * wt;
+    }
+    return w ? s / w : null;
+  };
+  setKv("k-real", pct(rApr(() => true)), "");
+  document.getElementById("k-real-d").textContent = label;
+  const stables = fts.filter(f => classOf(f) === "Stablecoins");
+  setKv("k-sreal", pct(rApr(f => classOf(f) === "Stablecoins")), "");
+  document.getElementById("k-sreal-d").textContent = stables.map(f => f.symbol).join(", ");
+  const mk = D.markets.filter(m => m.price_usd);
+  const sup = sum(mk, m => m.total_supply * m.price_usd), bor = sum(mk, m => m.total_borrow * m.price_usd);
+  setKv("k-util", sup ? pct(bor / sup * 100, 1) : "–", `${usd(bor)} borrowed of ${usd(sup)}`);
+  setKv("k-share", sup ? pct(dep / sup * 100, 1) : "–", `${usd(dep)} of ${usd(sup)} supplied`);
+}
+function setKv(id, v, sub) {
+  const e = document.getElementById(id); e.replaceChildren(document.createTextNode(v));
+  if (sub) e.append(el("small", {}, sub));
+}
+
+// ---------- markets table ----------
+const COLS = [
+  { k: "asset", label: "fToken", sort: f => f.symbol },
+  { k: "usd", label: "Deposits", n: 1, sort: f => f.total_assets_usd || 0 },
+  { k: "util", label: "Utilization", sort: f => (marketOf(f) || {}).utilization_pct || 0 },
+  { k: "base", label: "Supply APR", n: 1, sort: f => f.supply_apr_pct },
+  { k: "rew", label: "Rewards APR", n: 1, sort: f => f.rewards_apr_pct + extraApr(f) },
+  { k: "tot", label: "Total APR", n: 1, sort: totalApr },
+  { k: "real", label: "Realized APR", n: 1, sort: f => periodRealized(f) ?? -1 },
+  { k: "bor", label: "Borrow APR", n: 1, sort: f => (marketOf(f) || {}).borrow_apr_pct || 0 },
+  { k: "wd", label: "Withdrawable now", n: 1, sort: f => f.total_assets ? f.withdrawal.withdrawable / f.total_assets : 0 },
+];
+/** Share price growth (APR) of an fToken over the selected period. */
+function periodRealized(f) { const [p0, p1] = period(), arr = HIST.get(f.address); if (!arr || !arr.length) return null; return growth(at(arr, p0) || arr[0], at(arr, p1 - 1), "apr"); }
+function assetCell(f) {
+  const d = el("div", { class: "asset" });
+  if (f.asset.logo_url) d.append(el("img", { src: f.asset.logo_url, alt: "", loading: "lazy" })); else d.append(el("span", { class: "ph" }));
+  const t = el("div");
+  t.append(link(`${EXPLORER}/address/${f.address}`, f.symbol));
+  if (!f.listed_in_api) t.append(el("span", { class: "pill", title: "Not shown by the Fluid API / app" }, "hidden"));
+  t.append(el("span", { class: "sub2" }, f.asset.price_usd ? `${f.asset.symbol} · ${usd(f.asset.price_usd)}` : f.asset.symbol));
+  d.append(t);
+  return d;
+}
+function utilCell(m) {
+  const td = el("td");
+  if (!m) { td.textContent = "–"; return td; }
+  const kinks = m.rate_curve.slice(1, -1).map(p => p.utilization_pct);
+  const u = m.utilization_pct, k1 = kinks[0] ?? 100;
+  const meter = el("span", { class: "meter" });
+  const fill = el("span", { class: "fill" });
+  fill.style.width = Math.min(100, u) + "%";
+  fill.style.background = css(u >= (kinks[kinks.length - 1] ?? 100) ? "--critical" : u >= k1 ? "--warning" : "--s3");
+  meter.append(fill);
+  for (const k of kinks) { const s = el("span", { class: "kink", title: `Kink at ${k}%` }); s.style.left = `calc(${k}% - 1px)`; meter.append(s); }
+  td.append(meter, document.createTextNode(pct(u, 1)));
+  td.append(el("span", { class: "sub2" }, `kink ${kinks.map(k => k + "%").join(" / ")}`));
+  return td;
+}
+function drawMarkets() {
+  const t = document.getElementById("t-markets");
+  const rows = D.ftokens.slice();
+  const col = COLS.find(c => c.k === state.sort.k);
+  rows.sort((a, b) => { const x = col.sort(a), y = col.sort(b); return (x < y ? -1 : x > y ? 1 : 0) * state.sort.dir; });
+  const thead = el("thead"), hr = el("tr");
+  hr.append(el("th", { class: "chev", "aria-label": "Details" }));
+  for (const c of COLS) {
+    const th = el("th", { class: "sort" + (c.n ? " n" : "") + (state.sort.k === c.k ? (state.sort.dir > 0 ? " asc" : " desc") : "") }, c.label);
+    th.addEventListener("click", () => { state.sort = { k: c.k, dir: state.sort.k === c.k ? -state.sort.dir : -1 }; drawMarkets(); });
+    hr.append(th);
+  }
+  thead.append(hr);
+  const tb = el("tbody"), later = [];
+  for (const f of rows) {
+    const m = marketOf(f), open = state.open.has(f.address);
+    const tr = el("tr", { class: "mrow" + (open ? " open" : ""), tabindex: 0, "aria-expanded": open });
+    const toggle = () => { open ? state.open.delete(f.address) : state.open.add(f.address); drawMarkets(); };
+    tr.addEventListener("click", e => { if (!e.target.closest("a")) toggle(); });
+    tr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+    const td = (cls, main, sub) => { const x = el("td", { class: cls || "" }, main); if (sub) x.append(el("span", { class: "sub2" }, sub)); return x; };
+    { const c = el("td", { class: "chev" }); c.append(el("span", { class: "cv", "aria-hidden": "true" }, "›")); tr.append(c); }
+    tr.append(el("td", {}, null)); tr.lastChild.append(assetCell(f));
+    tr.append(td("n", usd(f.total_assets_usd), `${num(f.total_assets)} ${f.asset.symbol}`));
+    tr.append(utilCell(m));
+    tr.append(td("n", pct(f.supply_apr_pct)));
+    const rew = f.rewards_apr_pct + extraApr(f);
+    tr.append(td("n", rew ? pct(rew) : "–", f.merkl_rewards.length ? "Merkl " + f.merkl_rewards.map(r => `${pct(r.apr_pct)} ${r.token_symbol}`).join(", ") : f.rewards_apr_pct ? "Fluid rewards" : null));
+    tr.append(td("n", pct(totalApr(f))));
+    tr.append(td("n", pct(periodRealized(f))));
+    { const [p0, p1] = period(), avg = exApr(HIST.get(f.address), "bex", p0, p1 - 1);
+      tr.append(td("n", m ? pct(m.borrow_apr_pct) : "–", m ? (avg != null ? `period avg ${pct(avg)} · ` : "") + `fee ${pct(m.fee_pct, 0)}` : null)); }
+    const w = f.withdrawal, wp = f.total_assets ? w.withdrawable / f.total_assets * 100 : 0;
+    const wdTd = td("n", pct(wp, 1), `${num(w.withdrawable)} ${f.asset.symbol}`);
+    if (f.total_assets_usd > 1e5 && wp < 25) wdTd.firstChild.replaceWith(el("span", { class: "badge b-amber", title: "Less than 25% of deposits can be withdrawn right now" }, pct(wp, 1)));
+    tr.append(wdTd);
+    tb.append(tr);
+    if (open) {
+      const dtr = el("tr", { class: "detail" }), dtd = el("td", { colspan: COLS.length + 1 });
+      dtr.append(dtd); tb.append(dtr);
+      later.push(() => detail(dtd, f, m));
+    }
+  }
+  const tf = el("tfoot"), fr = el("tr");
+  const dep = sum(D.ftokens, f => f.total_assets_usd), wd = sum(D.ftokens, f => f.withdrawal.withdrawable * (f.asset.price_usd || 0));
+  fr.append(el("td"), el("td", {}, "Total"), el("td", { class: "n" }, usd(dep)));
+  for (let i = 2; i < COLS.length; i++) fr.append(COLS[i].k === "wd" ? el("td", { class: "n" }, dep ? pct(wd / dep * 100, 1) : "–") : el("td"));
+  tf.append(fr);
+  t.replaceChildren(thead, tb, tf);
+  later.forEach(fn => fn());
+}
+
+// ---------- market details (expanded row) ----------
+function detail(host, f, m) {
+  const box = el("div", { class: "det" });
+  const rm = el("div", { class: "sec" }), facts = el("div", { class: "sec facts" }), bottom = el("div", { class: "sec wide" });
+  rm.append(el("h3", {}, m ? `Interest rate model · ${m.symbol} market` : "Interest rate model"));
+  const chart = el("div", { class: "chart" }), lg = el("div", { class: "legend" });
+  rm.append(chart, lg);
+  facts.append(el("h3", {}, "Market"));
+  bottom.append(withdrawalBlock(f), rewardsBlock(f));
+  box.append(rm, facts, bottom);
+  // The table scrolls sideways: the details stay the width of what is visible.
+  box.style.width = (document.getElementById("t-markets").parentElement.clientWidth - 30) + "px";
+  host.append(box);
+  if (!m) { chart.append(el("div", { class: "empty" }, "No market data")); return; }
+  rateChart(chart, m);
+  for (const [c, t] of [["--s1", "Borrow APR"], ["--s3", "Supply APR ≈ borrow × utilization × (1 − fee)"]]) { const s = el("span"); const i = el("i"); i.style.background = css(c); s.append(i, document.createTextNode(t)); lg.append(s); }
+  const p = m.price_usd || 0, free = m.total_supply - m.total_borrow;
+  for (const [l, v, s] of [
+    ["Total supply", usd(m.total_supply * p), `${num(m.total_supply)} ${m.symbol}`],
+    ["Total borrow", usd(m.total_borrow * p), `${num(m.total_borrow)} ${m.symbol}`],
+    ["Free liquidity", usd(free * p), `${num(free)} ${m.symbol}`],
+    ["Utilization", pct(m.utilization_pct, 2), `max ${pct(m.max_utilization_pct, 0)}`],
+    ["Borrow / supply APR", `${pct(m.borrow_apr_pct)} / ${pct(m.supply_apr_pct)}`, `spread ${pct(m.borrow_apr_pct - m.supply_apr_pct)}`],
+    ["Protocol fee", pct(m.fee_pct, 0), "share of borrow interest kept as revenue"],
+  ]) {
+    const r = el("div", { class: "krow" });
+    const vv = el("div", { class: "v" }, v); if (s) vv.append(el("small", {}, s));
+    r.append(el("div", { class: "l" }, l), vv); facts.append(r);
+  }
+}
+function rateChart(host, m) {
+  const curve = m.rate_curve;
+  const borrowAt = u => { for (let i = 1; i < curve.length; i++) { const a = curve[i - 1], b = curve[i]; if (u <= b.utilization_pct) return a.rate_pct + (b.rate_pct - a.rate_pct) * (u - a.utilization_pct) / ((b.utilization_pct - a.utilization_pct) || 1); } return curve[curve.length - 1].rate_pct; };
+  // Supply rate ≈ borrow rate × utilization × (1 − fee), ignoring interest-free shares.
+  const supplyAt = u => borrowAt(u) * u / 100 * (1 - m.fee_pct / 100);
+  const ymax = Math.max(...curve.map(p => p.rate_pct)) * 1.05;
+  const { svg, g, iw, ih, sy } = frame(host, 240, 0, ymax, "pct", `Rate curve of ${m.symbol}`);
+  const sx = u => u / 100 * iw;
+  for (let u = 0; u <= 100; u += 20) g.append(el("text", { x: sx(u), y: ih + 18, "text-anchor": "middle" }, u + "%"));
+  const pts = []; for (let u = 0; u <= 100; u += 0.5) pts.push(u);
+  g.append(el("path", { d: "M" + curve.map(p => `${sx(p.utilization_pct)},${sy(p.rate_pct)}`).join("L"), fill: "none", stroke: css("--s1"), "stroke-width": 2 }));
+  g.append(el("path", { d: "M" + pts.map(u => `${sx(u)},${sy(supplyAt(u))}`).join("L"), fill: "none", stroke: css("--s3"), "stroke-width": 2 }));
+  curve.slice(1, -1).forEach((p, i) => {
+    g.append(el("line", { x1: sx(p.utilization_pct), x2: sx(p.utilization_pct), y1: 0, y2: ih, stroke: css("--grid"), "stroke-dasharray": "2 3" }));
+    // Kinks are often close (85 % / 93 %): labels go on separate lines, to the left of the line.
+    g.append(el("text", { x: sx(p.utilization_pct) - 4, y: 12 + i * 14, "text-anchor": "end" }, `kink ${p.utilization_pct}%`));
+  });
+  if (m.max_utilization_pct < 100) g.append(el("rect", { x: sx(m.max_utilization_pct), y: 0, width: iw - sx(m.max_utilization_pct), height: ih, fill: css("--wash") }));
+  const u = m.utilization_pct;
+  g.append(el("line", { x1: sx(u), x2: sx(u), y1: 0, y2: ih, stroke: css("--text-primary"), "stroke-width": 1 }));
+  g.append(el("circle", { cx: sx(u), cy: sy(m.borrow_apr_pct), r: 4.5, fill: css("--s1"), stroke: css("--surface-1"), "stroke-width": 2 }));
+  g.append(el("circle", { cx: sx(u), cy: sy(m.supply_apr_pct), r: 4.5, fill: css("--s3"), stroke: css("--surface-1"), "stroke-width": 2 }));
+  g.append(el("text", { x: sx(u) + (u > 80 ? -6 : 6), y: sy(m.borrow_apr_pct) - 8, "text-anchor": u > 80 ? "end" : "start", style: "fill:var(--text-primary);font-weight:600" }, `now ${pct(u, 1)}`));
+  const hit = el("rect", { x: 0, y: 0, width: iw, height: ih, fill: "transparent", tabindex: 0, "data-steps": 101 });
+  const cur = el("line", { y1: 0, y2: ih, stroke: css("--axis"), "stroke-dasharray": "3 3" }); cur.style.display = "none"; g.append(cur);
+  hit.addEventListener("pointermove", evt => {
+    const r = hit.getBoundingClientRect(), uu = Math.max(0, Math.min(100, (evt.clientX - r.left) / r.width * 100));
+    cur.setAttribute("x1", sx(uu)); cur.setAttribute("x2", sx(uu)); cur.style.display = "block";
+    showTip(evt, `Utilization ${uu.toFixed(1)}%`, [{ color: css("--s1"), label: "Borrow APR", value: pct(borrowAt(uu)) }, { color: css("--s3"), label: "Supply APR (approx.)", value: pct(supplyAt(uu)) }]);
+  });
+  hit.addEventListener("pointerleave", () => { cur.style.display = "none"; hideTip(); });
+  g.append(hit);
+  host.append(svg);
+}
+function withdrawalBlock(f) {
+  const box = el("div");
+  box.append(el("h3", {}, "Withdrawal liquidity"));
+  const w = f.withdrawal, tot = Math.max(w.supply, f.total_assets) || 1;
+  const now = w.withdrawable, lent = Math.max(0, w.withdrawable_until_limit - w.withdrawable), locked = Math.max(0, tot - w.withdrawable_until_limit);
+  const bar = el("div", { class: "wbar", role: "img", "aria-label": `${f.symbol}: ${pct(now / tot * 100, 1)} withdrawable now` });
+  let x = 0;
+  const parts = [[now, "var(--s3)", "Withdrawable now"], [lent, "color-mix(in srgb, var(--s4) 55%, transparent)", "Allowed by the limit, but lent out"], [locked, "var(--axis)", "Locked by the withdrawal limit (frees up over time)"]];
+  for (const [v, color, label] of parts) {
+    const d = el("div"); d.style.left = x / tot * 100 + "%"; d.style.width = v / tot * 100 + "%"; d.style.background = color;
+    d.addEventListener("pointermove", evt => showTip(evt, f.symbol, [{ color, label, value: `${num(v)} ${f.asset.symbol}` }], { value: pct(v / tot * 100, 1), label: "of deposits" }));
+    d.addEventListener("pointerleave", hideTip);
+    bar.append(d); x += v;
+  }
+  const kl = el("div", { class: "klegend" });
+  for (const [v, color, label] of parts) { const s = el("span"); const i = el("i"); i.style.background = color; s.append(i, document.createTextNode(`${label} · ${pct(v / tot * 100, 1)}`)); kl.append(s); }
+  const binding = now + 1e-9 < w.withdrawable_until_limit ? el("span", { class: "badge b-amber", title: "The market's free liquidity (supply − borrow) is lower than what the limit allows" }, "Liquidity-bound")
+    : w.withdrawal_limit > 0 ? el("span", { class: "badge b-blue", title: "The withdrawal limit is active: it expands back over time" }, "Limit-bound") : el("span", { class: "badge b-green" }, "Fully liquid");
+  const txt = el("div", { class: "muted small" });
+  txt.append(binding, document.createTextNode(` Up to ${pct(w.expand_pct, 0)} of supply per ${duration(w.expand_duration_s)} · no limit below ${num(w.base_withdrawal_limit)} ${f.asset.symbol}`));
+  box.append(bar, kl, txt);
+  return box;
+}
+function rewardsBlock(f) {
+  const box = el("div"), now = D.block_timestamp;
+  box.append(el("h3", {}, "Rewards"));
+  const rows = [];
+  for (const r of f.merkl_rewards) rows.push({ prog: r.name || "Merkl campaign", tok: r.token_symbol, apr: r.apr_pct, period: r.end_time ? `until ${dateStr(r.end_time)}` : "", active: !r.end_time || r.end_time > now });
+  const rm = f.rewards_model;
+  if (rm) rows.push({ prog: "Fluid rewards rate model", tok: f.asset.symbol, apr: f.rewards_apr_pct, period: `${num(rm.reward_amount)} ${f.asset.symbol} · ${dateStr(rm.start_time)} → ${dateStr(rm.end_time)}`, active: rm.end_time > now && rm.start_time <= now });
+  // Rounding dust (a few wei) is not a funding gap: only gaps above $1 are listed.
+  if (-f.rebalance_difference * (f.asset.price_usd || 0) > 1) rows.push({ prog: "Unfunded rewards (rebalance difference)", tok: f.asset.symbol, apr: null, period: `${num(-f.rebalance_difference)} ${f.asset.symbol}`, active: null });
+  rows.sort((a, b) => (b.active === true) - (a.active === true) || (b.apr || 0) - (a.apr || 0));
+  if (!rows.length) { box.append(el("div", { class: "muted small" }, "No rewards program")); return box; }
+  for (const r of rows) {
+    const line = el("div", { class: "rw" });
+    const l = el("div", {}, r.prog); l.append(el("span", { class: "sub2" }, [r.tok, r.period].filter(Boolean).join(" · ")));
+    const v = el("div", { class: "n" });
+    v.append(r.active == null ? el("span", { class: "badge b-amber" }, "to fund") : r.active ? el("span", { class: "badge b-green" }, "Active") : el("span", { class: "badge b-grey" }, "Ended"));
+    if (r.apr != null && r.active) v.append(el("span", { class: "sub2" }, pct(r.apr) + " APR"));
+    line.append(l, v); box.append(line);
+  }
+  return box;
+}
+
+// ---------- notes ----------
+function notes() {}
+
+// ---------- wiring ----------
+function bindSeg(id, key, after) {
+  const host = document.getElementById(id);
+  host.querySelectorAll("button").forEach(b => {
+    if (b.dataset.v === state[key]) { host.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); }
+    b.addEventListener("click", () => {
+      state[key] = b.dataset.v;
+      host.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+      after();
+    });
+  });
+}
+function renderAll() { kpis(); drawTs(); drawApr(); drawMarkets(); notes(); }
+
+async function main() {
+  try {
+    const [d, h] = await Promise.all([fetch(DATA_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+                                      fetch(HIST_URL).then(r => r.ok ? r.json() : null).catch(() => null)]);
+    D = d; H = h;
+  } catch (e) {
+    document.querySelector(".wrap").append(el("div", { class: "empty" }, `Could not load ${DATA_URL}: run "cargo run --release -- lending" in fluid-collector, then serve the project root over HTTP.`));
+    return;
+  }
+  D.ftokens.forEach((f, i) => COLOR.set(f.symbol, SERIES[i] || "--other"));
+  buildHistory();
+  document.getElementById("meta").textContent = `Block ${D.block.toLocaleString("en-US")} · updated ${new Date(D.generated_at * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  FluidUI.rangePicker(document.getElementById("f-range"), {
+    anchor: () => D.block_timestamp,
+    min: () => Math.min(...[...HIST.values()].filter(h => h.length).map(h => h[0].ts)),
+    onChange: v => { state.range = v.range; state.from = v.from; state.to = v.to; kpis(); drawTs(); drawApr(); drawMarkets(); },
+  });
+  // time sliders: all-time deposits, and the deposit-weighted borrow APR week by week
+  const allTs = () => [...new Set([...HIST.values()].flatMap(a => a.map(x => x.ts)))].sort((a, b) => a - b);
+  FluidUI.timeSlider(document.getElementById("ts-chart"), { series: () => allTs().map(t => [t, sum(D.ftokens, f => { const p = at(HIST.get(f.address), t); return p && t - p.ts < 2 * DAY ? p.assets * (p.price || 0) : 0; })]) });
+  FluidUI.timeSlider(document.getElementById("apr-chart"), { series: () => {
+    const ts = allTs(), out = [];
+    for (let t = ts[0] + 7 * DAY; t <= ts[ts.length - 1]; t += 7 * DAY) {
+      let w = 0, s = 0;
+      for (const f of D.ftokens) {
+        const arr = HIST.get(f.address), end = at(arr, t), a = exApr(arr, "bex", t - 7 * DAY, t);
+        const wt = end ? end.assets * (end.price || 0) : 0;
+        if (a != null && wt) { w += wt; s += a * wt; }
+      }
+      if (w) out.push([t, s / w]);
+    }
+    return out;
+  } });
+  document.querySelectorAll("#ts-metric button").forEach(b => b.addEventListener("click", () => {
+    state.metric = b.dataset.v;
+    document.querySelectorAll("#ts-metric button").forEach(x => x.classList.toggle("on", x === b));
+    drawTs();
+  }));
+  bindSeg("ts-mode", "mode", drawTs); bindSeg("ts-gran", "gran", drawTs); bindSeg("apr-gran", "aprGran", drawApr);
+  bindSeg("ts-group", "group", () => { state.hidden.clear(); drawTs(); });
+  renderAll();
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawTs(); drawApr(); drawMarkets(); }, 150); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
+}
+main();
+</script>
+</body>
+</html>

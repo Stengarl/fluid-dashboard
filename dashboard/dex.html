@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#030d28">
+<title>DEX · Fluid</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10); --wash: rgba(11,11,11,0.04);
+    --accent: #257de0; --critical: #dc3c3d; --neg-text: #c93334; --serious: #f18a59; --warning: #f2a600; --other: #b3b3b3;
+    --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.05);
+      --accent: #338ced; --other: #5e5e5e; --neg-text: #eb6263;
+      --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.05);
+    --accent: #338ced; --other: #5e5e5e; --neg-text: #eb6263;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .viz-root { background: var(--page); color: var(--text-primary); min-height: 100vh; padding: 28px 32px 48px; font-size: 14px; }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; }
+  h1 { font-size: 28px; font-weight: 600; margin: 0; }
+  .sub { color: var(--text-secondary); margin: 2px 0 0; }
+  .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--grid); margin: 22px 0 18px; }
+  .tabs a, .tabs span { padding: 10px 0; color: var(--text-secondary); text-decoration: none; }
+  .tabs .on { color: var(--accent); border-bottom: 2px solid var(--accent); }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+  .filters label { color: var(--text-secondary); font-size: 13px; }
+  select { font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+  .meta { margin-left: auto; color: var(--text-secondary); font-size: 12px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 16px; }
+  .card-h { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--grid); }
+  .card-h h2 { font-size: 15px; font-weight: 600; margin: 0; }
+  .card-h .hint { color: var(--text-secondary); font-size: 12px; }
+  .card-b { padding: 16px 18px; }
+  .top { display: grid; grid-template-columns: 330px 1fr; gap: 16px; align-items: start; }
+  .klist { padding: 6px 0; }
+  .klist .hero { padding: 14px 18px 16px; border-bottom: 1px solid var(--grid); }
+  .klist .hero .l { color: var(--text-secondary); font-size: 13px; }
+  .klist .hero .v { font-size: 34px; font-weight: 600; margin-top: 6px; }
+  .klist .hero .d { color: var(--text-secondary); font-size: 12px; margin-top: 4px; }
+  .krow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--grid); }
+  .krow:last-child { border-bottom: 0; }
+  .krow .l { color: var(--text-secondary); font-size: 13px; }
+  .krow .l small { display: block; font-size: 12px; margin-top: 2px; }
+  .krow .v { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+  .krow .v small { display: block; font-weight: 400; font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .chg { font-size: 12px; font-weight: 600; margin-left: 8px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button { font: inherit; font-size: 12px; background: transparent; color: var(--text-secondary); border: 0; padding: 6px 10px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button.on { background: var(--wash); color: var(--text-primary); font-weight: 600; }
+  .mtabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--grid); padding: 0 18px; }
+  .mtabs button { font: inherit; font-size: 13px; background: none; border: 0; padding: 12px 14px; color: var(--text-secondary); cursor: pointer; border-bottom: 2px solid transparent; }
+  .mtabs button.on { color: var(--text-primary); border-bottom-color: var(--text-primary); font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding: 12px 18px 0; }
+  .chart { position: relative; padding: 8px 18px 4px; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart text { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 6px 18px 16px; font-size: 12px; color: var(--text-secondary); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .legend span.off { opacity: .4; }
+  .tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.12); padding: 10px 12px; font-size: 12px; min-width: 180px; display: none; }
+  .tip .t { color: var(--text-secondary); margin-bottom: 6px; }
+  .tip .r { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+  .tip .r b { font-weight: 600; min-width: 64px; }
+  .tip .r span { color: var(--text-secondary); }
+  .tip .k { display: inline-block; width: 12px; height: 2px; border-radius: 1px; }
+  .tip .tot { border-top: 1px solid var(--grid); margin-top: 6px; padding-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--text-secondary); font-weight: 500; font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; vertical-align: top; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .sub2 { display: block; color: var(--text-secondary); font-size: 12px; margin-top: 2px; }
+  tfoot td { font-weight: 600; border-bottom: 0; }
+  td .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: -1px; }
+  .asset { display: flex; align-items: center; gap: 8px; }
+  .asset img { width: 20px; height: 20px; border-radius: 50%; }
+  .asset .ph { width: 20px; height: 20px; border-radius: 50%; background: var(--wash); border: 1px solid var(--border); }
+  .pill { font-size: 11px; color: var(--text-secondary); border: 1px solid var(--border); border-radius: 6px; padding: 1px 5px; margin-left: 6px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .notes { color: var(--text-secondary); font-size: 12px; line-height: 1.6; padding: 0 4px; }
+  .notes p { margin: 0 0 8px; }
+  .scroll { overflow-x: auto; }
+  .empty { padding: 40px; text-align: center; color: var(--text-secondary); }
+  .pos { color: var(--s6); } .neg { color: var(--neg-text); }
+  .muted { color: var(--text-secondary); }
+  th.sort { cursor: pointer; user-select: none; }
+  th.sort::after { content: " ▾"; opacity: .35; }
+  th.sort.asc::after { content: " ▴"; opacity: 1; color: var(--accent); }
+  th.sort.desc::after { content: " ▾"; opacity: 1; color: var(--accent); }
+  th.sort.asc, th.sort.desc { color: var(--accent); }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; line-height: 1; padding: 4px 7px; border-radius: 6px; border: 1px solid currentColor; white-space: nowrap; }
+  .b-green { color: var(--s6); background: color-mix(in srgb, var(--s6) 10%, transparent); }
+  .b-red { color: var(--neg-text); background: color-mix(in srgb, var(--critical) 10%, transparent); }
+  .b-amber { color: var(--warning); background: color-mix(in srgb, var(--warning) 12%, transparent); }
+  .b-blue { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .b-grey { color: var(--text-secondary); background: var(--wash); border-color: var(--border); }
+  /* utilization meter */
+  .meter { position: relative; width: 70px; height: 8px; background: var(--wash); border-radius: 4px; display: inline-block; vertical-align: middle; margin-right: 8px; }
+  .meter .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+  .meter .kink { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text-secondary); opacity: .6; }
+  /* withdrawal liquidity bars */
+  .wl { display: grid; grid-template-columns: 150px 1fr 230px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--grid); font-size: 12px; }
+  .wl:last-child { border-bottom: 0; }
+  .wl .bar { position: relative; height: 18px; background: var(--wash); border-radius: 4px; overflow: hidden; }
+  .wl .bar div { position: absolute; top: 0; bottom: 0; left: 0; }
+  .wl .txt { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+  .wl .txt b { color: var(--text-primary); }
+  .klegend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+  .klegend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .rm { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0; }
+  .rm .facts { border-left: 1px solid var(--grid); }
+  @media (max-width: 1000px) { .top, .grid2, .rm { grid-template-columns: 1fr; } .wl { grid-template-columns: 1fr; } .rm .facts { border-left: 0; } }
+  /* DEX page */
+  .rangebar { position: relative; width: 150px; height: 14px; display: inline-block; vertical-align: middle; }
+  .rangebar .track { position: absolute; left: 0; right: 0; top: 5px; height: 4px; border-radius: 2px; background: var(--wash); border: 1px solid var(--border); }
+  .rangebar .thr { position: absolute; top: 5px; height: 4px; background: color-mix(in srgb, var(--warning) 45%, transparent); }
+  .rangebar .ctr { position: absolute; top: 1px; width: 1px; height: 12px; background: var(--text-secondary); }
+  .rangebar .dot { position: absolute; top: 2px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface-1); }
+  .rangebar .dot.out { background: var(--critical); }
+  .pairlogos { display: inline-flex; }
+  .pairlogos img, .pairlogos .ph { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--surface-1); }
+  .pairlogos > :nth-child(2) { margin-left: -6px; }
+  tbody tr.sel td { background: var(--wash); }
+  tbody tr.click { cursor: pointer; }
+  .alerts { display: flex; flex-wrap: wrap; gap: 4px; white-space: normal; max-width: 220px; }
+  .watch { display: grid; grid-template-columns: 210px 1fr; gap: 10px 16px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--grid); font-size: 13px; }
+  .watch:last-child { border-bottom: 0; }
+  .watch .what { color: var(--text-secondary); line-height: 1.6; }
+  .watch .what b { color: var(--text-primary); font-weight: 600; }
+  .detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; }
+  .detail > div { border-top: 1px solid var(--grid); }
+  .detail > div:nth-child(odd) { border-right: 1px solid var(--grid); }
+  .detail h3 { font-size: 13px; font-weight: 600; margin: 14px 18px 4px; }
+  .detail .hint3 { color: var(--text-secondary); font-size: 12px; margin: 0 18px 6px; }
+  .vpies { display: flex; flex-direction: column; gap: 10px; padding: 4px 18px 14px; }
+  .vpies .pie { display: flex; align-items: center; gap: 18px; }
+  .vpies .pie svg { flex: 0 0 auto; }
+  .vpies .pl { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+  .vpies .pl div { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 2px 4px; border-radius: 6px; }
+  .vpies .pl div.hl { background: var(--wash); }
+  .vpies .pl i { width: 10px; height: 10px; border-radius: 2px; }
+  .vpies .pl a, .vpies .pl span:not(.sh) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vpies .pl .sh { font-variant-numeric: tabular-nums; color: var(--text-secondary); text-align: right; }
+  .vpies .c-t { fill: var(--text-primary); font-size: 15px; font-weight: 600; text-anchor: middle; }
+  .vpies .c-s { fill: var(--text-secondary); font-size: 9.5px; text-anchor: middle; }
+  .detail table { font-size: 12px; }
+  .detail td, .detail th { padding: 7px 18px; }
+  .comp { display: grid; grid-template-columns: 120px 1fr 150px; gap: 10px; align-items: center; padding: 8px 18px; font-size: 12px; }
+  .comp .bar { display: flex; height: 16px; border-radius: 4px; overflow: hidden; background: var(--wash); }
+  .comp .bar div { height: 100%; }
+  .comp .txt { color: var(--text-secondary); font-variant-numeric: tabular-nums; text-align: right; }
+  #imp-sel { margin-left: 6px; }
+  @media (max-width: 1000px) { .detail { grid-template-columns: 1fr; } .detail > div:nth-child(odd) { border-right: 0; } .watch { grid-template-columns: 1fr; } }
+  .subnav { display: flex; gap: 8px; margin: -6px 0 16px; }
+  .subnav a, .subnav span { font-size: 13px; padding: 5px 12px; border-radius: 8px; border: 1px solid var(--border); color: var(--text-secondary); }
+  .subnav .on { background: var(--wash); color: var(--text-primary); font-weight: 600; }
+  .seg button:disabled { opacity: .35; cursor: not-allowed; }
+  tr.click:hover td { background: var(--wash); }
+  tbody tr.sel td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  tr.drow > td { padding: 0; white-space: normal; background: color-mix(in srgb, var(--accent) 3%, transparent); border-bottom: 2px solid var(--accent); }
+  .dhead { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; padding: 12px 18px 10px; font-size: 13px; color: var(--text-secondary); }
+  .dhead b { color: var(--text-primary); }
+  .dhead .x { margin-left: auto; font: inherit; font-size: 12px; background: none; border: 1px solid var(--border); border-radius: 6px; color: var(--text-secondary); padding: 2px 8px; cursor: pointer; }
+  .dflags { padding: 4px 18px 10px; }
+  .dflags .fr { display: flex; gap: 10px; align-items: baseline; padding: 3px 0; font-size: 12px; color: var(--text-secondary); }
+  .drow details { border-top: 1px solid var(--grid); padding: 8px 18px 12px; font-size: 12px; }
+  .drow details summary { cursor: pointer; color: var(--text-secondary); }
+  .drow details table { margin-top: 6px; font-size: 12px; }
+  .drow .detail td { white-space: normal; }
+  .drow .detail td.n { min-width: 120px; }
+  .flag { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 6px; vertical-align: 1px; cursor: help; }
+  .flag.r { border-radius: 1px; transform: rotate(45deg) scale(.9); } /* red flags differ by shape too, not by color alone */
+  #t-pools tr { scroll-margin-top: 90px; }
+</style>
+<link rel="stylesheet" href="ui/filters.css">
+<link rel="stylesheet" href="ui/brand.css">
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <header>
+    <a class="brand" href="summary.html" aria-label="Fluid, back to Summary"><svg viewBox="0 0 85 24" fill="currentColor" aria-hidden="true"><path d="M16.0884 9.36535C16.4088 9.16266 16.6029 9.30404 16.685 9.6289C17.5263 12.9567 14.9498 14.8341 11.5837 14.8341C8.21757 14.8341 4.8913 15.0092 3.61632 18.4797C3.07619 19.95 3.3019 21.8941 4.03536 23.7419C4.09375 23.889 3.96721 24.0388 3.81717 23.9909C3.35236 23.8426 2.53222 23.5244 1.89037 22.9718C0.565537 21.831 -0.395451 19.6 0.161035 17.1515C1.16429 12.7373 4.94959 11.0407 9.7748 10.6437C12.1476 10.4486 14.4 10.4335 16.0884 9.36535Z"/><path d="M18.1427 0.109888C18.4362 -0.330085 19.7599 0.526463 18.9309 3.12586C17.0141 9.13626 10.4069 7.83996 6.49772 8.64066C5.08396 8.93023 3.55931 9.47213 2.54693 10.2733C2.31757 10.4548 2.07799 10.4272 1.9728 10.2733C1.66228 9.81906 1.47712 9.13934 1.4772 8.562C1.48301 3.78255 7.53317 4.44042 10.6614 3.97285C13.7735 3.507 15.977 2.53159 18.1427 0.109888Z"/><g transform="translate(25 0) scale(1.25)"><path d="M40.8579 19.2C39.6331 19.2 38.5549 18.9068 37.6233 18.3203C36.6917 17.7338 35.9672 16.923 35.4496 15.888C34.9493 14.8358 34.6992 13.6542 34.6992 12.3432C34.6992 10.9805 34.9752 9.78161 35.5273 8.74662C36.0793 7.69439 36.8384 6.88365 37.8044 6.3144C38.7878 5.74516 39.9005 5.46054 41.1426 5.46054C42.6779 5.46054 44.1874 5.90041 45.6711 6.78015V0.285601H48V18.9154H46.0333L45.8263 17.5181C44.1529 18.6394 42.4968 19.2 40.8579 19.2ZM37.0799 12.3432C37.0799 13.8094 37.468 14.9738 38.2443 15.8363C39.0379 16.6988 40.1334 17.13 41.5307 17.13C42.9626 17.13 44.3427 16.5953 45.6711 15.5258V8.82425C45.0328 8.41025 44.36 8.09113 43.6526 7.86689C42.9453 7.64264 42.238 7.53051 41.5307 7.53051C40.1679 7.53051 39.081 7.95313 38.2702 8.79837C37.4767 9.64361 37.0799 10.8252 37.0799 12.3432Z"/><path d="M30.2355 18.916V5.77101H32.5645V18.916H30.2355ZM31.4 3.36454C30.917 3.36454 30.5288 3.22653 30.2355 2.95052C29.9423 2.67451 29.7956 2.32087 29.7956 1.88961C29.7956 1.44109 29.9423 1.07883 30.2355 0.802816C30.5288 0.526806 30.917 0.388801 31.4 0.388801C31.8831 0.388801 32.2712 0.526806 32.5645 0.802816C32.8578 1.07883 33.0044 1.44109 33.0044 1.88961C33.0044 2.32087 32.8578 2.67451 32.5645 2.95052C32.2712 3.22653 31.8831 3.36454 31.4 3.36454Z"/><path d="M18.2149 5.7696V13.817C18.2149 14.8693 18.4995 15.6887 19.0689 16.2752C19.6382 16.8618 20.3886 17.155 21.3202 17.155C22.7694 17.155 24.2358 16.5426 25.7194 15.3178V5.7696H28.0484V18.9146H25.9523L25.7712 17.2585C24.2185 18.5523 22.5537 19.1992 20.7768 19.1992C19.8452 19.1992 19.0085 19.0009 18.2666 18.6041C17.5421 18.2073 16.9641 17.6122 16.5328 16.8186C16.1015 16.0251 15.8859 15.0677 15.8859 13.9464V5.7696H18.2149Z"/><path d="M11.5145 18.9163V0.285601H13.8435V18.9163H11.5145Z"/><path d="M2.82067 18.9153V7.73692H0V5.77034H2.82067V4.96819C2.82067 3.31213 3.20021 2.07008 3.95929 1.24205C4.73562 0.414016 5.90875 0 7.47866 0C8.11698 0 8.80705 0.0690026 9.54888 0.207007V2.32884C8.87606 2.13908 8.27225 2.0442 7.73744 2.0442C6.77134 2.0442 6.09852 2.27709 5.71898 2.74285C5.33944 3.20862 5.14967 3.96765 5.14967 5.01994V5.77034H9.41949V7.73692H5.14967V18.9153H2.82067Z"/></g></svg></a>
+    <div>
+      <h1>DEX</h1>
+      <p class="sub">DEX pools (poolT1) on <span data-chain-name>Ethereum</span></p>
+    </div>
+  </header>
+  <nav class="tabs"><a href="summary.html">Summary</a><a href="lending.html">Lending</a><a href="vaults.html">Vaults</a><a class="on" aria-current="true" href="dex.html">DEX</a><a href="liquidations.html">Liquidations</a><a href="financials.html">Financials</a><a href="token.html">FLUID</a></nav>
+  <div class="subnav"><a class="on" aria-current="page" href="dex.html">Pools</a><a href="dex-positions.html">Positions</a><a href="dex-v2.html">DEX v2</a></div>
+
+  <div class="filters">
+    <label for="f-range">Period</label>
+    <select id="f-range">
+      <option value="7">Last 7 days</option>
+      <option value="30" selected>Last 30 days</option>
+      <option value="90">Last 90 days</option>
+      <option value="365">Last 12 months</option>
+      <option value="all">All time</option>
+    </select>
+    <label for="f-pools">Pools</label>
+    <select id="f-pools"></select>
+    <span class="meta" id="meta"></span>
+  </div>
+
+  <div class="top">
+    <section class="card klist">
+      <div class="hero"><div class="l">Swap volume</div><div class="v"><span id="k-vol">–</span><span class="chg" id="k-vol-c"></span></div><div class="d" id="k-vol-d"></div></div>
+      <div class="krow"><div class="l">Trading fees (est.)</div><div class="v" id="k-fee">–</div></div>
+      <div class="krow"><div class="l">Protocol share (est.)</div><div class="v" id="k-rev">–</div></div>
+      <div class="krow"><div class="l">Smart collateral reserves</div><div class="v" id="k-col">–</div></div>
+      <div class="krow"><div class="l">Smart debt</div><div class="v" id="k-debt">–</div></div>
+      <div class="krow"><div class="l">Volume / collateral reserves<small>annualised</small></div><div class="v" id="k-turn">–</div></div>
+      <div class="krow"><div class="l">Pools to watch</div><div class="v" id="k-alerts">–</div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>Volume over time</h2><span class="hint" id="ts-hint"></span></div>
+      <div class="mtabs" id="ts-metric">
+        <button data-v="scol">Smart collateral</button>
+        <button data-v="sdebt">Smart debt</button>
+        <button data-v="vol" class="on">Volume</button>
+        <button data-v="fee">Fees (est.)</button>
+        <button data-v="swaps">Swaps</button>
+      </div>
+      <div class="controls">
+        <div class="seg" id="ts-mode"><button data-v="abs" class="on">Absolute</button><button data-v="cum">Cumulative</button><button data-v="pct">Percentage</button></div>
+        <div class="seg" id="ts-group"><button data-v="total">Total</button><button data-v="pool" class="on">Pool</button><button data-v="type">Pair type</button></div>
+        <div class="seg" id="ts-gran"><button data-v="day">Daily</button><button data-v="week" class="on">Weekly</button><button data-v="month">Monthly</button></div>
+      </div>
+      <div class="chart" id="ts-chart"></div>
+      <div class="legend" id="ts-legend"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-h"><h2>Pools</h2></div>
+    <div class="scroll"><table id="t-pools"></table></div>
+  </section>
+
+  <div class="notes" id="notes"></div><div class="notes"><a href="methodology.html#m-dex">How these figures are computed →</a></div>
+</div>
+<div class="tip" id="tip"></div>
+</div>
+
+<script src="ui/chain.js"></script>
+<script src="ui/filters.js"></script>
+<script>
+"use strict";
+const CHAIN = FluidChain.id; // validated by ui/chain.js (unknown ids fall back to Ethereum)
+const DATA_URL = `../data/${CHAIN}/dex.json`;
+const HIST_URL = `../data/${CHAIN}/dex-history.json`;
+const EXPLORER = FluidChain.explorer;
+const SERIES = ["--s1","--s2","--s3","--s4","--s5","--s6","--s7"];
+const DAY = 86400;
+
+let D = null, H = null;
+const state = { range: "30", pools: null, metric: "vol", mode: "abs", group: "pool", gran: "week", sort: { k: "vol", dir: -1 }, sel: null, hidden: new Set() };
+
+// ---------- formatting ----------
+function usd(v) {
+  if (v == null || !isFinite(v)) return "–";
+  const a = Math.abs(v), s = v < 0 ? "−$" : "$";
+  if (a >= 1e9) return s + (a / 1e9).toFixed(2) + "B";
+  if (a >= 1e6) return s + (a / 1e6).toFixed(2) + "M";
+  if (a >= 1e3) return s + (a / 1e3).toFixed(1) + "K";
+  return s + a.toFixed(a >= 1 ? 2 : 0);
+}
+function num(v) {
+  if (v == null || !isFinite(v)) return "–";
+  const a = Math.abs(v);
+  if (a >= 1e9) return (v / 1e9).toFixed(2) + "B";
+  if (a >= 1e6) return (v / 1e6).toFixed(2) + "M";
+  if (a >= 1e3) return (v / 1e3).toFixed(1) + "K";
+  if (a >= 1) return v.toFixed(2).replace(/\.00$/, "");
+  return a ? v.toPrecision(3) : "0";
+}
+const pct = (v, d = 2) => v == null || !isFinite(v) ? "–" : v.toFixed(d).replace("-", "−") + "%"; // typographic minus, like usd()
+function price(v) {
+  if (v == null || !isFinite(v)) return "–";
+  const a = Math.abs(v);
+  return a >= 1000 ? v.toFixed(2) : a >= 1 ? v.toFixed(6) : v.toPrecision(6);
+}
+function rangePct(v) { return v < 0.01 ? (v ? +v.toPrecision(2) : "0") + "%" : +v.toFixed(3) + "%"; }
+function axisFmt(v, kind) {
+  if (kind === "pct") return (+v.toFixed(2) + "%").replace("-", "−");
+  if (kind === "num") return num(v);
+  if (kind === "price") return price(v);
+  const a = Math.abs(v), s = v < 0 ? "−$" : "$";
+  if (a >= 1e9) return s + +(a / 1e9).toFixed(1) + "B";
+  if (a >= 1e6) return s + +(a / 1e6).toFixed(1) + "M";
+  if (a >= 1e3) return s + +(a / 1e3).toFixed(1) + "K";
+  return s + +a.toFixed(2);
+}
+function duration(s) {
+  if (s >= DAY) return +(s / DAY).toFixed(1) + " d";
+  if (s >= 3600) return +(s / 3600).toFixed(1) + " h";
+  return Math.round(s / 60) + " min";
+}
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const dateStr = ts => { const d = new Date(ts * 1000); return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
+const css = name => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(name).trim();
+function el(tag, attrs = {}, text) {
+  const ns = ["svg","g","rect","line","path","text","circle","polyline"].includes(tag) ? "http://www.w3.org/2000/svg" : null;
+  const e = ns ? document.createElementNS(ns, tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+}
+const link = (href, text) => el("a", { href, target: "_blank", rel: "noopener" }, text);
+const sum = (arr, f) => arr.reduce((s, x) => s + (f(x) || 0), 0);
+const pairName = d => `${d.token0.symbol}/${d.token1.symbol}`;
+
+// ---------- pool maths ----------
+/** USD prices of token0 and token1, falling back on the pool price when one is missing. */
+function prices(d) {
+  let p0 = d.token0.price_usd, p1 = d.token1.price_usd;
+  if (p0 == null && p1 != null) p0 = p1 * d.price;
+  if (p1 == null && p0 != null && d.price > 0) p1 = p0 / d.price;
+  return [p0 || 0, p1 || 0];
+}
+const colUsd = d => { const [p0, p1] = prices(d); return d.col.real[0] * p0 + d.col.real[1] * p1; };
+const debtUsd = d => { const [p0, p1] = prices(d); return d.debt.debt[0] * p0 + d.debt.debt[1] * p1; };
+/** Position of the price in the range, 0 = lower bound, 1 = upper bound (log scale). */
+function rangePos(d) {
+  const lo = Math.log(d.lower_price), hi = Math.log(d.upper_price);
+  return hi > lo ? (Math.log(d.price) - lo) / (hi - lo) : 0.5;
+}
+/**
+ * Amount of the input token that moves the price of one x·y = k pool by `imp` (fraction).
+ * X, Y: imaginary reserves of the input / output token; realOut: real reserves of the output token.
+ */
+function poolIn(X, Y, realOut, imp) {
+  if (!(X > 0 && Y > 0)) return 0;
+  const s = Math.sqrt(1 - imp);
+  let dIn = X * (1 / s - 1);
+  const dOut = Y * (1 - s);
+  if (dOut > realOut) { const Y2 = Y - Math.max(0, realOut); dIn = X * Y / Y2 - X; }
+  return Math.max(0, dIn);
+}
+/** USD that can be sold into the pool for a price impact `imp` (%): [selling token0, selling token1]. */
+function depth(d, impPct) {
+  const imp = impPct / 100, [p0, p1] = prices(d);
+  const c = d.col, b = d.debt;
+  const sell0 = poolIn(c.imaginary[0], c.imaginary[1], c.real[1], imp) + poolIn(b.imaginary[0], b.imaginary[1], b.real[1], imp);
+  const sell1 = poolIn(c.imaginary[1], c.imaginary[0], c.real[0], imp) + poolIn(b.imaginary[1], b.imaginary[0], b.real[0], imp);
+  return [sell0 * p0, sell1 * p1];
+}
+/** Smart collateral APR = supply APR of the reserves (USD-weighted) + trading APR. */
+function smartColApr(d) {
+  const [p0, p1] = prices(d), v0 = d.col.real[0] * p0, v1 = d.col.real[1] * p1;
+  if (!(v0 + v1 > 0)) return null;
+  return (v0 * d.liquidity[0].supply_apr_pct + v1 * d.liquidity[1].supply_apr_pct) / (v0 + v1) + (d.trading_apr_pct || 0);
+}
+/** Smart debt cost = borrow APR of the debt (USD-weighted) − trading APR. */
+function smartDebtApr(d) {
+  const [p0, p1] = prices(d), v0 = d.debt.debt[0] * p0, v1 = d.debt.debt[1] * p1;
+  if (!(v0 + v1 > 0)) return null;
+  return (v0 * d.liquidity[0].borrow_apr_pct + v1 * d.liquidity[1].borrow_apr_pct) / (v0 + v1) - (d.trading_apr_pct || 0);
+}
+
+// ---------- history ----------
+/** Per pool: Map(day → {vol, fee, rev, swaps, arbs}), volume in USD. */
+const DAILY = new Map();
+function buildHistory() {
+  DAILY.clear();
+  if (!H) return;
+  const byAddr = new Map(D.dexes.map(d => [d.address, d]));
+  for (const [dayStr, per] of Object.entries(H.days)) {
+    const day = Number(dayStr);
+    for (const [addr, st] of Object.entries(per)) {
+      const d = byAddr.get(addr);
+      if (!d) continue;
+      const [cp0, cp1] = prices(d);
+      let p0 = (H.prices[d.token0.address] || {})[day], p1 = (H.prices[d.token1.address] || {})[day];
+      // Missing historical price: the other token's price × the current pool price, else today's price.
+      if (p0 == null && p1 != null) p0 = p1 * d.price;
+      if (p1 == null && p0 != null && d.price > 0) p1 = p0 / d.price;
+      if (p0 == null) p0 = cp0;
+      if (p1 == null) p1 = cp1;
+      const vol = st.in0 * p0 + st.in1 * p1, fee = vol * d.fee_pct / 100;
+      if (!DAILY.has(addr)) DAILY.set(addr, new Map());
+      DAILY.get(addr).set(day, { vol, fee, rev: fee * d.revenue_cut_pct / 100, swaps: st.swaps, arbs: st.arbs });
+    }
+  }
+}
+function lastDay() { return Math.floor(D.block_timestamp / DAY); }
+/** Last day of the selected period (a custom period can end before the snapshot). */
+function endDay() { return state.range === "custom" ? Math.floor((state.to - 1) / DAY) : lastDay(); }
+function firstDay() {
+  if (state.range === "custom") return Math.floor(state.from / DAY);
+  if (state.range !== "all") return lastDay() - Number(state.range) + 1;
+  let m = lastDay();
+  for (const days of DAILY.values()) for (const k of days.keys()) if (k < m) m = k;
+  return m;
+}
+/** Sum of a field over [from, to] days for one pool. */
+function periodSum(addr, field, from, to) {
+  const days = DAILY.get(addr);
+  if (!days) return 0;
+  let s = 0;
+  for (const [k, v] of days) if (k >= from && k <= to) s += v[field];
+  return s;
+}
+// ---------- smart collateral / smart debt balances (daily samples of dex-positions.json, loaded on demand) ----------
+const BAL = new Map();   // pool address → Map(day → {scol, sdebt}) in USD
+let balState = "none";  // none | loading | ok | missing
+async function loadBalances() {
+  if (balState !== "none") return;
+  balState = "loading";
+  try {
+    const r = await fetch(`../data/${CHAIN}/dex-positions.json`); if (!r.ok) throw new Error(r.status);
+    const P = await r.json();
+    for (const pool of P.pools) {
+      const m = new Map(), addr = pool.address.toLowerCase();
+      P.samples.forEach(([day], i) => {
+        const side = sd => { const v = pool[sd].v[i], n = pool[sd].shares[i]; return v != null && n != null ? v * n : null; };
+        const c = side("col"), d = side("debt");
+        if (c != null || d != null) m.set(day, { scol: c || 0, sdebt: d || 0 });
+      });
+      BAL.set(addr, m);
+    }
+    balState = "ok";
+  } catch (e) { balState = "missing"; }
+  drawTs();
+}
+/** Balance of a pool at the last sampled day ≤ to (and ≥ from), or null. */
+function balAt(addr, field, from, to) {
+  const m = BAL.get(addr); if (!m) return null;
+  for (let d = to; d >= from; d--) { const x = m.get(d); if (x) return x[field]; }
+  return null;
+}
+const isBal = f => f === "scol" || f === "sdebt";
+const visible = () => D.dexes.filter(d => !state.pools || state.pools.has(d.address));
+
+// ---------- pair types ----------
+function tokClass(s) { return /ETH/i.test(s) ? "ETH" : /BTC/i.test(s) ? "BTC" : /PAXG|XAU/i.test(s) ? "Gold" : /USD|GHO|DAI|BOLD|RLP|FRAX|PST|SOFID/i.test(s) ? "USD" : "Other"; }
+const TYPE_NAME = { USD: "Stable pairs", ETH: "ETH pairs", BTC: "BTC pairs", Gold: "Gold pairs" };
+const TYPE_COLOR = { "Stable pairs": "--s1", "ETH pairs": "--s2", "BTC pairs": "--s4", "Gold pairs": "--s5", "Volatile pairs": "--s7" };
+/** Two tokens of the same family (USD, ETH, BTC, gold) make a correlated pair; anything else is volatile. */
+function pairType(a, b) { const x = tokClass(a), y = tokClass(b); return x === y && TYPE_NAME[x] ? TYPE_NAME[x] : "Volatile pairs"; }
+
+// ---------- alerts ----------
+/** Pools holding less than this (collateral + smart debt, USD) are dust: deprecated pools, no alerts. */
+const DUST_USD = 1e4;
+/** A share cap set below one share closes the side to new deposits / borrows. */
+const capClosed = s => s.max_shares < 1;
+function alerts(d) {
+  const out = [];
+  const pos = rangePos(d), [p0, p1] = prices(d);
+  const add = (level, label, detail) => out.push({ level, label, detail });
+  const value = colUsd(d) + debtUsd(d);
+  if (!d.listed_in_api && colUsd(d) > 1e5) add("grey", "Hidden with funds", `${usd(colUsd(d))} of reserves in a pool the API hides`);
+  if (value < DUST_USD) return out;
+  if (d.paused) { add("red", "Paused", `swaps and arbitrage are paused with ${usd(value)} in the pool`); return out; }
+  // Stored prices can sit a hair beyond a bound while the center price moves: 0.01% tolerance.
+  const tol = 1e-4;
+  if (d.price > d.upper_price * (1 + tol) || d.price < d.lower_price * (1 - tol)) add("red", "Out of range", `price ${price(d.price)} outside ${price(d.lower_price)} – ${price(d.upper_price)}`);
+  else {
+    // A side with a near-zero range is a design choice (e.g. an LST priced by its contract rate): no alert there.
+    if (pos > 0.95 && d.upper_range_pct >= 0.01) add("amber", pos > 0.995 ? "At upper bound" : "Near upper bound", `price at ${pct(Math.min(pos, 1) * 100, 0)} of the range: little ${d.token0.symbol} left to buy`);
+    if (pos < 0.05 && d.lower_range_pct >= 0.01) add("amber", pos < 0.005 ? "At lower bound" : "Near lower bound", `price at ${pct(Math.max(pos, 0) * 100, 0)} of the range: little ${d.token1.symbol} left to buy`);
+  }
+  if (d.shifts.range || d.shifts.threshold || d.shifts.center_price) add("blue", "Shift in progress",
+    [d.shifts.range && "range", d.shifts.threshold && "thresholds", d.shifts.center_price && "center price"].filter(Boolean).join(", "));
+  for (const [side, s] of [["Collateral", d.col], ["Debt", d.debt]]) {
+    if (!(s.total_shares > 0)) continue;
+    if (capClosed(s)) add("grey", `${side} closed`, `share cap set to zero: no new ${side === "Collateral" ? "deposits" : "borrows"}`);
+    else if (s.total_shares > s.max_shares * 1.001) add("amber", `${side} over cap`, `${num(s.total_shares)} shares above a cap of ${num(s.max_shares)}: cap lowered`);
+    else if (s.total_shares / s.max_shares > 0.9) add("amber", `${side} cap ${pct(s.total_shares / s.max_shares * 100, 0)}`, `${num(s.total_shares)} of ${num(s.max_shares)} shares`);
+  }
+  const v0 = d.col.real[0] * p0, v1 = d.col.real[1] * p1;
+  if (v0 + v1 > DUST_USD) {
+    const w = v0 / (v0 + v1);
+    if (w > 0.85 || w < 0.15) add("amber", "Imbalanced", `collateral reserves ${pct(w * 100, 0)} ${d.token0.symbol} / ${pct((1 - w) * 100, 0)} ${d.token1.symbol}`);
+  }
+  if (d.market_price != null && d.market_price > 0) {
+    const gap = (d.price / d.market_price - 1) * 100;
+    if (Math.abs(gap) > 1) add("amber", `Price gap ${gap > 0 ? "+" : ""}${pct(gap, 1)}`, `pool ${price(d.price)} vs market ${price(d.market_price)} (USD prices from the API)`);
+  }
+  d.liquidity.forEach((l, i) => {
+    const t = i ? d.token1 : d.token0;
+    if (l.utilization_limit_pct > 0 && l.utilization_pct > l.utilization_limit_pct - 5) add("amber", `${t.symbol} util. ${pct(l.utilization_pct, 0)}`, `Liquidity utilization close to the pool's limit of ${pct(l.utilization_limit_pct, 0)}`);
+  });
+  return out;
+}
+
+// ---------- tooltip ----------
+const tip = document.getElementById("tip");
+function showTip(evt, title, rows, total) {
+  tip.replaceChildren(el("div", { class: "t" }, title));
+  for (const r of rows) {
+    const row = el("div", { class: "r" });
+    const k = el("i", { class: "k" }); k.style.background = r.color;
+    row.append(k, el("b", {}, r.value), el("span", {}, r.label));
+    tip.append(row);
+  }
+  if (total) { const t = el("div", { class: "r tot" }); t.append(el("b", {}, total.value), el("span", {}, total.label)); tip.append(t); }
+  tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = evt.clientX + 14, y = evt.clientY + 14;
+  if (x + w > innerWidth - 8) x = evt.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = evt.clientY - h - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+
+// ---------- charts ----------
+function niceStep(v) {
+  if (v <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+}
+function frame(host, H0, ymin, ymax, kind, aria) {
+  const W = host.clientWidth - 36 || 800, m = { l: 62, r: 10, t: 10, b: 28 };
+  const iw = W - m.l - m.r, ih = H0 - m.t - m.b;
+  const step = niceStep((ymax - ymin) / 5 || 1);
+  const lo = Math.floor(ymin / step + 1e-9) * step, hi = Math.max(lo + step, Math.ceil(ymax / step - 1e-9) * step);
+  const sy = v => ih - (v - lo) / (hi - lo) * ih;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H0}`, height: H0, role: "img", "aria-label": aria });
+  const g = el("g", { transform: `translate(${m.l},${m.t})` });
+  svg.append(g);
+  for (let v = lo; v <= hi + step / 2; v += step) {
+    const y = sy(v);
+    g.append(el("line", { x1: 0, x2: iw, y1: y, y2: y, stroke: Math.abs(v) < step / 1e6 ? css("--axis") : css("--grid") }));
+    g.append(el("text", { x: -8, y: y + 4, "text-anchor": "end" }, axisFmt(v, kind)));
+  }
+  return { svg, g, iw, ih, sy };
+}
+function bucketStart(ts, gran) {
+  const d = new Date(ts * 1000);
+  if (gran === "month") return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) / 1000;
+  if (gran === "day") return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) / 1000;
+  const wd = (d.getUTCDay() + 6) % 7;
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - wd) / 1000;
+}
+function bucketLabel(t, gran) {
+  const d = new Date(t * 1000);
+  if (gran === "month") return MONTHS[d.getUTCMonth()] + " " + String(d.getUTCFullYear()).slice(2);
+  return MONTHS[d.getUTCMonth()] + " " + d.getUTCDate();
+}
+function bucketTitle(t, gran) {
+  const d = new Date(t * 1000);
+  if (gran === "month") return MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear();
+  if (gran === "day") return dateStr(t);
+  return "Week of " + dateStr(t);
+}
+/** Stacked bars, signed values stack up and down. cols: [{t, vals: Map(key → value)}]. */
+function barChart(host, cols, keys, opts) {
+  host.replaceChildren();
+  if (!cols.length || !keys.length) { host.append(el("div", { class: "empty" }, opts.empty || "No swaps in this selection")); return; }
+  const pos = cols.map(c => keys.reduce((s, k) => s + Math.max(0, c.vals.get(k) || 0), 0));
+  const neg = cols.map(c => keys.reduce((s, k) => s + Math.min(0, c.vals.get(k) || 0), 0));
+  const ymax = opts.pct ? 100 : Math.max(0, ...pos), ymin = opts.pct ? 0 : Math.min(0, ...neg);
+  const { svg, g, iw, ih, sy } = frame(host, opts.height || 320, ymin, ymax || 1, opts.pct ? "pct" : opts.kind, opts.aria);
+  const band = iw / cols.length, bw = Math.max(1, Math.min(26, band - (band > 4 ? 2 : 0)));
+  const every = Math.ceil(cols.length / Math.max(1, Math.floor(iw / 80)));
+  const hl = el("rect", { y: 0, height: ih, fill: css("--wash"), "pointer-events": "none" }); hl.style.display = "none"; g.append(hl);
+  const pi = FluidUI.partialIndex(cols);
+  cols.forEach((c, i) => {
+    const n0 = g.childNodes.length, x = i * band + (band - bw) / 2, tot = pos[i];
+    let up = 0, down = 0;
+    for (const k of keys) {
+      let v = c.vals.get(k) || 0;
+      if (!v) continue;
+      if (opts.pct) v = tot ? Math.max(0, v) / tot * 100 : 0;
+      const y0 = v >= 0 ? up : down, y1 = y0 + v;
+      if (v >= 0) up = y1; else down = y1;
+      const top = Math.min(sy(y0), sy(y1)), h = Math.abs(sy(y1) - sy(y0));
+      if (h > 0) g.append(el("rect", { x, y: top, width: bw, height: Math.max(0.5, h - (h > 3 && keys.length > 1 ? 1 : 0)), fill: opts.color(k) }));
+    }
+    if (i === pi) FluidUI.markPartial(g, n0);
+    if (i % every === 0) g.append(el("text", { x: x + bw / 2, y: ih + 18, "text-anchor": "middle" }, bucketLabel(c.t, opts.gran)));
+    const hit = el("rect", { x: i * band, y: 0, width: band, height: ih, fill: "transparent", tabindex: 0, "data-kb": 1 });
+    hit.addEventListener("pointermove", evt => {
+      hl.setAttribute("x", i * band); hl.setAttribute("width", band); hl.style.display = "block";
+      const rows = keys.map(k => ({ k, v: c.vals.get(k) })).filter(r => r.v).sort((a, b) => b.v - a.v)
+        .map(r => ({ color: opts.color(r.k), label: r.k, value: opts.pct ? pct(tot ? r.v / tot * 100 : 0, 1) : opts.fmt(r.v) }));
+      showTip(evt, FluidUI.partialTitle(bucketTitle(c.t, opts.gran), i === pi), rows, opts.pct || rows.length < 2 ? null : { value: opts.fmt(pos[i] + neg[i]), label: opts.totalLabel || "Total" });
+    });
+    hit.addEventListener("pointerleave", () => { hl.style.display = "none"; hideTip(); });
+    g.append(hit);
+  });
+  host.append(svg);
+}
+
+// ---------- KPIs ----------
+function setKv(id, v, sub) {
+  const e = document.getElementById(id); e.replaceChildren(document.createTextNode(v));
+  if (sub) e.append(el("small", {}, sub));
+}
+function kpis() {
+  const pools = visible(), to = endDay(), from = firstDay(), n = to - from + 1;
+  const vol = sum(pools, d => periodSum(d.address, "vol", from, to));
+  const prev = state.range === "all" ? null : sum(pools, d => periodSum(d.address, "vol", from - n, from - 1));
+  document.getElementById("k-vol").textContent = usd(vol);
+  const c = document.getElementById("k-vol-c");
+  if (prev > 0) { const ch = (vol / prev - 1) * 100; c.textContent = (ch >= 0 ? "+" : "") + pct(ch, 1); c.className = "chg " + (ch >= 0 ? "pos" : "neg"); }
+  else c.textContent = "";
+  document.getElementById("k-vol-d").textContent = `${n} days to ${dateStr((to + 1) * DAY - 1)}` + (prev > 0 ? ` · previous ${n} days ${usd(prev)}` : "");
+  const fee = sum(pools, d => periodSum(d.address, "fee", from, to));
+  const rev = sum(pools, d => periodSum(d.address, "rev", from, to));
+  setKv("k-fee", usd(fee), vol ? `${pct(fee / vol * 1e4, 2).replace("%", "")} bps of volume` : null);
+  setKv("k-rev", usd(rev), fee ? pct(rev / fee * 100, 0) + " of fees" : null);
+  const col = sum(pools, colUsd), debt = sum(pools, debtUsd);
+  setKv("k-col", usd(col));
+  setKv("k-debt", usd(debt));
+  setKv("k-turn", col ? (vol / col * 365 / n).toFixed(1) + "×" : "–", col ? `${(vol / col).toFixed(2)}× over the period` : null);
+  const watched = pools.filter(d => alerts(d).some(a => a.level === "red" || a.level === "amber")).length;
+  setKv("k-alerts", String(watched), `of ${pools.filter(d => colUsd(d) + debtUsd(d) >= DUST_USD).length} pools above ${usd(DUST_USD)}`);
+}
+
+// ---------- volume chart ----------
+const poolLabel = d => `${pairName(d)} #${d.id}`;
+function nextBucket(t, gran) {
+  if (gran === "day") return t + DAY;
+  if (gran === "week") return t + 7 * DAY;
+  const d = new Date(t * 1000); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) / 1000;
+}
+function drawTs() {
+  const host = document.getElementById("ts-chart"), leg = document.getElementById("ts-legend");
+  const field = state.metric, bal = isBal(field);
+  // A percentage of one series is always 100 %: it needs a breakdown. Balances are not summed over time.
+  if (state.group === "total" && state.mode === "pct") state.mode = "abs";
+  if (bal && state.mode === "cum") state.mode = "abs";
+  document.querySelectorAll("#ts-mode button").forEach(b => {
+    b.disabled = (b.dataset.v === "pct" && state.group === "total") || (b.dataset.v === "cum" && bal);
+    b.title = b.disabled ? (b.dataset.v === "cum" ? "Balances are already running totals" : "Pick Pool or Pair type to see each one's share") : "";
+    b.classList.toggle("on", b.dataset.v === state.mode);
+  });
+  if (bal && balState !== "ok") {
+    leg.replaceChildren(); document.getElementById("ts-hint").textContent = "";
+    if (balState === "none") loadBalances();
+    host.replaceChildren(el("div", { class: "empty" }, balState === "missing" ? "dex-positions.json not found: run `cargo run --release -- dex-positions`" : "Loading daily pool samples…"));
+    return;
+  }
+  const pools = visible(), to = endDay(), from = firstDay();
+  const rankVal = addr => bal ? balAt(addr, field, from, to) || 0 : periodSum(addr, field, from, to);
+  // Series keys and colours for the chosen breakdown.
+  const keyOf = new Map(), colorOf = new Map();
+  let keysAll;
+  if (state.group === "pool") {
+    const ranked = pools.map(d => ({ d, v: rankVal(d.address) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+    const top = ranked.slice(0, SERIES.length), rest = ranked.slice(SERIES.length);
+    top.forEach((x, i) => { keyOf.set(x.d.address, poolLabel(x.d)); colorOf.set(poolLabel(x.d), css(SERIES[i])); });
+    const other = `Other (${rest.length})`;
+    rest.forEach(x => keyOf.set(x.d.address, other));
+    if (rest.length) colorOf.set(other, css("--other"));
+    keysAll = [...colorOf.keys()];
+  } else if (state.group === "type") {
+    const tot = new Map();
+    for (const d of pools) { const k = pairType(d.token0.symbol, d.token1.symbol); keyOf.set(d.address, k); tot.set(k, (tot.get(k) || 0) + rankVal(d.address)); }
+    keysAll = [...tot.entries()].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+    for (const k of keysAll) colorOf.set(k, css(TYPE_COLOR[k] || "--other"));
+  } else {
+    for (const d of pools) keyOf.set(d.address, "Total");
+    keysAll = ["Total"]; colorOf.set("Total", css("--s1"));
+  }
+  const keys = keysAll.filter(k => !state.hidden.has(k));
+  const cols = [], run = new Map();
+  for (let b = bucketStart(from * DAY, state.gran); b <= to * DAY; b = nextBucket(b, state.gran)) {
+    const vals = new Map(), e = Math.min(to, Math.floor(nextBucket(b, state.gran) / DAY) - 1);
+    if (bal) {
+      // Balance at the last sample of the bucket.
+      for (const d of pools) { const k = keyOf.get(d.address), v = k && balAt(d.address, field, Math.max(from, b / DAY), e); if (v) vals.set(k, (vals.get(k) || 0) + v); }
+      cols.push({ t: b, vals });
+      continue;
+    }
+    for (let day = Math.max(from, b / DAY); day <= e; day++) {
+      for (const d of pools) {
+        const k = keyOf.get(d.address), v = DAILY.get(d.address)?.get(day);
+        if (k && v) vals.set(k, (vals.get(k) || 0) + v[field]);
+      }
+    }
+    if (state.mode === "cum") { for (const k of keysAll) run.set(k, (run.get(k) || 0) + (vals.get(k) || 0)); for (const [k, v] of run) vals.set(k, v); }
+    cols.push({ t: b, vals });
+  }
+  const fmt = field === "swaps" ? v => Math.round(v).toLocaleString("en-US") : usd;
+  barChart(host, cols, keys, { gran: state.gran, kind: field === "swaps" ? "num" : "usd", fmt, pct: state.mode === "pct", color: k => colorOf.get(k),
+    totalLabel: state.mode === "cum" ? "Cumulative total" : "Total", aria: bal ? (field === "scol" ? "DEX smart collateral" : "DEX smart debt") : "DEX volume", height: 330, empty: bal ? "No smart position in this selection" : null });
+  const what = { scol: "End of each period", sdebt: "End of each period" }[field] || "";
+  document.getElementById("ts-hint").textContent = state.mode === "cum" ? "Running total" : state.mode === "pct" ? `Share of each ${state.group === "pool" ? "pool" : "pair type"}` : what;
+  leg.replaceChildren();
+  if (keysAll.length > 1) for (const k of keysAll) {
+    const sp = el("button", { type: "button", class: state.hidden.has(k) ? "off" : "", "aria-pressed": String(!state.hidden.has(k)), title: "Hide or show this series" });
+    const i = el("i"); i.style.background = colorOf.get(k);
+    sp.append(i, document.createTextNode(k));
+    sp.addEventListener("click", () => { state.hidden.has(k) ? state.hidden.delete(k) : state.hidden.add(k); drawTs(); });
+    leg.append(sp);
+  }
+}
+
+// ---------- pools table ----------
+const LEVEL_COLOR = { red: "--critical", amber: "--warning", blue: "--accent", grey: "--other" };
+function pairCell(d) {
+  const w = el("div", { class: "asset" });
+  const logos = el("span", { class: "pairlogos" });
+  for (const t of [d.token0, d.token1]) logos.append(t.logo_url ? el("img", { src: t.logo_url, alt: "", loading: "lazy" }) : el("span", { class: "ph" }));
+  const t = el("div");
+  t.append(link(`${EXPLORER}/address/${d.address}`, pairName(d)));
+  if (!d.listed_in_api) t.append(el("span", { class: "pill", title: "Not shown by the Fluid API / app" }, "hidden"));
+  // One dot for the worst flag; the flags themselves are in the opened row.
+  const al = alerts(d).filter(a => a.level === "red" || a.level === "amber");
+  if (al.length) {
+    const dot = el("span", { class: "flag" + (al.some(a => a.level === "red") ? " r" : ""), role: "img", title: al.map(a => a.label).join(" · "), "aria-label": `Flags: ${al.map(a => a.label).join(", ")}` });
+    dot.style.background = css(LEVEL_COLOR[al.some(a => a.level === "red") ? "red" : "amber"]);
+    t.append(dot);
+  }
+  t.append(el("span", { class: "sub2" }, `#${d.id} · fee ${pct(d.fee_pct, d.fee_pct < 0.01 ? 4 : 3)}`));
+  w.append(logos, t);
+  return w;
+}
+function rangeBar(d) {
+  const w = el("span", { class: "rangebar", role: "img", "aria-label": `Price at ${pct(rangePos(d) * 100, 0)} of the range` });
+  w.append(el("span", { class: "track" }));
+  const lo = Math.log(d.lower_price), hi = Math.log(d.upper_price), span = hi - lo || 1;
+  const x = v => Math.max(0, Math.min(100, (Math.log(v) - lo) / span * 100));
+  // Threshold zones: the outer part of each half of the range (thresholds are % of the half range).
+  const c = x(d.center_price);
+  if (d.upper_threshold_pct > 0) { const z = el("span", { class: "thr" }); const wpx = (100 - c) * d.upper_threshold_pct / 100; z.style.left = (100 - wpx) + "%"; z.style.width = wpx + "%"; w.append(z); }
+  if (d.lower_threshold_pct > 0) { const z = el("span", { class: "thr" }); const wpx = c * d.lower_threshold_pct / 100; z.style.left = "0"; z.style.width = wpx + "%"; w.append(z); }
+  const ctr = el("span", { class: "ctr", title: `Center ${price(d.center_price)}` }); ctr.style.left = c + "%"; w.append(ctr);
+  const out = d.price > d.upper_price * 1.0001 || d.price < d.lower_price * 0.9999;
+  const dot = el("span", { class: "dot" + (out ? " out" : "") }); dot.style.left = x(d.price) + "%"; w.append(dot);
+  w.addEventListener("pointermove", evt => showTip(evt, pairName(d), [
+    { color: css("--text-secondary"), label: "upper bound", value: price(d.upper_price) },
+    { color: css("--accent"), label: "pool price", value: price(d.price) },
+    { color: css("--text-secondary"), label: "center", value: price(d.center_price) },
+    { color: css("--text-secondary"), label: "lower bound", value: price(d.lower_price) },
+  ]));
+  w.addEventListener("pointerleave", hideTip);
+  return w;
+}
+function capMeter(s) {
+  if (!(s.total_shares > 0) && !(s.max_shares > 0)) return "–";
+  if (capClosed(s)) return el("span", { class: "muted", title: "Share cap set to zero: closed to new positions" }, "closed");
+  const u = Math.min(100, s.total_shares / s.max_shares * 100);
+  const m = el("span", { class: "meter" }), f = el("span", { class: "fill" });
+  f.style.width = u + "%"; f.style.background = css(u > 90 ? "--critical" : u > 75 ? "--warning" : "--s3");
+  m.append(f);
+  const span = el("span"); span.append(m, document.createTextNode(pct(u, 0)));
+  return span;
+}
+const COLS = [
+  { k: "pair", label: "Pool", sort: d => pairName(d) },
+  { k: "range", label: "Price in range", sort: d => rangePos(d) },
+  { k: "col", label: "Collateral reserves", n: 1, sort: colUsd },
+  { k: "debt", label: "Smart debt", n: 1, sort: debtUsd },
+  { k: "vol", label: "Volume", n: 1, sort: d => periodSum(d.address, "vol", firstDay(), endDay()) },
+  { k: "apr", label: "Trading APR", n: 1, sort: d => d.trading_apr_pct ?? -1 },
+  { k: "sc", label: "Smart col APR", n: 1, sort: d => d.smart_col_enabled ? smartColApr(d) ?? -99 : -99 },
+  { k: "sd", label: "Smart debt APR", n: 1, sort: d => d.smart_debt_enabled && d.debt.total_shares > 0 ? smartDebtApr(d) ?? 99 : 99 },
+];
+function select(addr) {
+  state.sel = state.sel === addr ? null : addr;
+  drawPools();
+  const r = document.querySelector("#t-pools tr.sel");
+  if (r && r.getBoundingClientRect().top < 60) r.scrollIntoView({ block: "start", behavior: "smooth" });
+}
+function drawPools() {
+  const t = document.getElementById("t-pools");
+  const from = firstDay(), to = endDay();
+  const pools = visible().filter(d => d.col.total_shares > 0 || d.debt.total_shares > 0 || periodSum(d.address, "swaps", from, to) > 0);
+  const col = COLS.find(c => c.k === state.sort.k);
+  pools.sort((a, b) => { const x = col.sort(a), y = col.sort(b); return (x < y ? -1 : x > y ? 1 : 0) * state.sort.dir; });
+  const thead = el("thead"), hr = el("tr");
+  for (const c of COLS) {
+    const th = el("th", { class: "sort" + (c.n ? " n" : "") + (state.sort.k === c.k ? (state.sort.dir > 0 ? " asc" : " desc") : "") }, c.label);
+    th.addEventListener("click", () => { state.sort = { k: c.k, dir: state.sort.k === c.k ? -state.sort.dir : -1 }; drawPools(); });
+    hr.append(th);
+  }
+  thead.append(hr);
+  const tb = el("tbody");
+  let opened = null;
+  for (const d of pools) {
+    const tr = el("tr", { class: "click" + (d.address === state.sel ? " sel" : "") });
+    tr.addEventListener("click", e => { if (e.target.closest("a")) return; select(d.address); });
+    const td = (cls, main, sub) => { const x = el("td", { class: cls || "" }); if (main instanceof Node) x.append(main); else x.textContent = main; if (sub) x.append(el("span", { class: "sub2" }, sub)); return x; };
+    const [p0, p1] = prices(d);
+    tr.append(td("", pairCell(d)));
+    tr.append(td("", rangeBar(d), `${price(d.price)} · −${rangePct(d.lower_range_pct)} / +${rangePct(d.upper_range_pct)}`));
+    const v0 = d.col.real[0] * p0, v1 = d.col.real[1] * p1;
+    tr.append(td("n", usd(colUsd(d)), v0 + v1 > 0 ? `${pct(v0 / (v0 + v1) * 100, 0)} ${d.token0.symbol} / ${pct(v1 / (v0 + v1) * 100, 0)} ${d.token1.symbol}` : null));
+    tr.append(td("n", d.debt.total_shares > 0 ? usd(debtUsd(d)) : "–"));
+    const vol = periodSum(d.address, "vol", from, to), sw = periodSum(d.address, "swaps", from, to);
+    tr.append(td("n", usd(vol), sw ? `${sw.toLocaleString("en-US")} swaps` : null));
+    tr.append(td("n", d.trading_apr_pct == null ? "–" : pct(d.trading_apr_pct)));
+    tr.append(td("n", d.smart_col_enabled ? pct(smartColApr(d)) : "–", d.smart_col_enabled ? "supply + trading" : null));
+    const sd = smartDebtApr(d), sdOn = d.smart_debt_enabled && d.debt.total_shares > 0;
+    tr.append(td("n", sdOn ? pct(sd) : "–", sdOn ? (sd < 0 ? "fees repay the debt" : "borrow − trading") : null));
+    tb.append(tr);
+    if (d.address === state.sel) {
+      const dr = el("tr", { class: "drow" }), cell = el("td", { colspan: COLS.length });
+      opened = { d, cell };
+      dr.append(cell); tb.append(dr);
+    }
+  }
+  if (!pools.length) { const r = el("tr"); r.append(el("td", { colspan: COLS.length, class: "muted" }, "No pool in this selection")); tb.append(r); }
+  const tf = el("tfoot"), fr = el("tr");
+  fr.append(el("td", {}, `Total (${pools.length} pools)`), el("td"), el("td", { class: "n" }, usd(sum(pools, colUsd))), el("td", { class: "n" }, usd(sum(pools, debtUsd))),
+    el("td", { class: "n" }, usd(sum(pools, d => periodSum(d.address, "vol", from, to)))), el("td"), el("td"), el("td"));
+  tf.append(fr);
+  t.replaceChildren(thead, tb, tf);
+  // Charts measure their host: fill the detail once it is in the page.
+  if (opened) fillDetail(opened.cell, opened.d);
+}
+
+// ---------- pool detail (opened under its row) ----------
+function kvTable(rows) {
+  const t = el("table"), tb = el("tbody");
+  for (const [k, v, sub] of rows) {
+    const tr = el("tr"), a = el("td", { class: "muted" }, k), b = el("td", { class: "n" });
+    if (v instanceof Node) b.append(v); else b.textContent = v;
+    if (sub) b.append(el("span", { class: "sub2" }, sub));
+    tr.append(a, b); tb.append(tr);
+  }
+  t.append(tb);
+  return t;
+}
+function panel(title, hint) {
+  const d = el("div");
+  d.append(el("h3", {}, title));
+  if (hint) d.append(el("p", { class: "hint3" }, hint));
+  return d;
+}
+function fillDetail(cell, d) {
+  const head = el("div", { class: "dhead" });
+  const close = el("button", { class: "x", type: "button", "aria-label": "Close the pool detail" }, "Close ✕");
+  close.addEventListener("click", e => { e.stopPropagation(); select(d.address); });
+  head.append(el("b", {}, `${pairName(d)} · DEX #${d.id}`), link(`${EXPLORER}/address/${d.address}`, d.address.slice(0, 10) + "…"),
+    el("span", {}, [`fee ${pct(d.fee_pct, 4)} · revenue cut ${pct(d.revenue_cut_pct, 0)}`, d.smart_col_enabled ? "smart col" : null, d.smart_debt_enabled ? "smart debt" : null, d.paused ? "paused" : null, d.listed_in_api ? null : "hidden by the Fluid API"].filter(Boolean).join(" · ")), close);
+  cell.append(head);
+  const al = alerts(d);
+  if (al.length) {
+    const f = el("div", { class: "dflags" });
+    for (const a of al) { const r = el("div", { class: "fr" }); r.append(el("span", { class: `badge b-${a.level}` }, a.label), document.createTextNode(a.detail)); f.append(r); }
+    cell.append(f);
+  }
+  const grid = el("div", { class: "detail" });
+  cell.append(grid);
+  // Price and range
+  const pr = panel("Price and range", "Token1 per token0. Swaps happen between the bounds; in the shaded threshold zones the range re-centres over the shifting time");
+  const rc = el("div", { class: "chart" }); pr.append(rc);
+  grid.append(pr);
+  const sh = d.shifts;
+  const shiftTxt = s => `from −${rangePct(s.old_lower_pct)} / +${rangePct(s.old_upper_pct)} over ${duration(s.duration_s)}, started ${dateStr(s.start)}`;
+  const rows = [
+    ["Pool price", price(d.price), d.market_price ? `market ${price(d.market_price)} · gap ${pct((d.price / d.market_price - 1) * 100, 2)}` : null],
+    ["Range", `−${rangePct(d.lower_range_pct)} / +${rangePct(d.upper_range_pct)}`, `${price(d.lower_price)} – ${price(d.upper_price)} · price at ${pct(rangePos(d) * 100, 0)}`],
+    ["Rebalance thresholds", d.upper_threshold_pct || d.lower_threshold_pct ? `${pct(d.lower_threshold_pct, 0)} / ${pct(d.upper_threshold_pct, 0)}` : "none", d.upper_threshold_pct || d.lower_threshold_pct ? `shifting time ${duration(d.shifting_time_s)}` : "range does not re-centre on its own"],
+    ["Center price", price(d.center_price), d.center_price_address ? "from a price feed" : "set by governance"],
+  ];
+  if (sh.range) rows.push(["Range shift", "in progress", shiftTxt(sh.range)]);
+  if (sh.threshold) rows.push(["Threshold shift", "in progress", shiftTxt(sh.threshold)]);
+  if (sh.center_price) rows.push(["Center price shift", `${pct(sh.center_price.shift_pct)}`, `over ${duration(sh.center_price.duration_s)}`]);
+  pr.append(kvTable(rows));
+  // Reserves
+  const rs = panel("Reserves", "Real reserves by token (USD) and share caps");
+  const rh = el("div"); rs.append(rh);
+  grid.append(rs);
+  // Depth
+  const dp = panel("Depth", "USD that can be sold into the pool for a given price impact (collateral + debt pools)");
+  const dc = el("div", { class: "chart" }), dl = el("div", { class: "legend" }); dp.append(dc, dl);
+  grid.append(dp);
+  // Vaults
+  const vp = panel("Vaults on this pool", "Smart collateral (T2, T4) and smart debt (T3, T4) vaults");
+  const vt = el("div", { class: "vpies" }); vp.append(vt);
+  grid.append(vp);
+  // Liquidity Layer limits, folded
+  const more = el("details"), lt = el("table");
+  more.append(el("summary", {}, "Liquidity Layer limits of the two tokens"));
+  const ls = el("div", { class: "scroll" }); ls.append(lt); more.append(ls);
+  cell.append(more);
+  drawRangeChart(rc, d); drawReserves(rh, d); drawDepth(dc, dl, d); drawVaults(vt, d); drawLiq(lt, d);
+}
+function drawRangeChart(host, d) {
+  host.replaceChildren();
+  const pts = [d.lower_price, d.upper_price, d.price, d.center_price, d.market_price].filter(v => v > 0);
+  let lo = Math.min(...pts), hi = Math.max(...pts);
+  const pad = (hi - lo) * 0.15 || hi * 0.001; lo -= pad; hi += pad;
+  const W = host.clientWidth - 36 || 500, Hh = 140, m = { l: 12, r: 12, t: 30, b: 30 }, iw = W - m.l - m.r;
+  const sx = v => m.l + (v - lo) / (hi - lo) * iw;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${Hh}`, height: Hh, role: "img", "aria-label": `Price range of ${pairName(d)}` });
+  const y = 62;
+  svg.append(el("rect", { x: sx(d.lower_price), y: y - 10, width: Math.max(1, sx(d.upper_price) - sx(d.lower_price)), height: 20, rx: 4, fill: css("--wash"), stroke: css("--border") }));
+  const c = d.center_price;
+  if (d.upper_threshold_pct > 0) { const z0 = c + (d.upper_price - c) * (1 - d.upper_threshold_pct / 100); svg.append(el("rect", { x: sx(z0), y: y - 10, width: Math.max(1, sx(d.upper_price) - sx(z0)), height: 20, fill: css("--warning"), "fill-opacity": 0.3 })); }
+  if (d.lower_threshold_pct > 0) { const z1 = c - (c - d.lower_price) * (1 - d.lower_threshold_pct / 100); svg.append(el("rect", { x: sx(d.lower_price), y: y - 10, width: Math.max(1, sx(z1) - sx(d.lower_price)), height: 20, fill: css("--warning"), "fill-opacity": 0.3 })); }
+  // Labels on separate rows so close prices stay readable: market (top), pool, center (below), bounds (bottom).
+  const mark = (v, color, label, ty, dash, anchor) => {
+    if (!(v > 0)) return;
+    svg.append(el("line", { x1: sx(v), x2: sx(v), y1: y - 16, y2: y + 16, stroke: color, "stroke-width": 2, "stroke-dasharray": dash || "" }));
+    svg.append(el("text", { x: sx(v), y: ty, "text-anchor": anchor || "middle", fill: color, "font-size": 11 }, label));
+  };
+  mark(d.lower_price, css("--text-secondary"), `lower ${price(d.lower_price)}`, y + 46, "", "start");
+  mark(d.upper_price, css("--text-secondary"), `upper ${price(d.upper_price)}`, y + 46, "", "end");
+  mark(c, css("--text-secondary"), `center ${price(c)}`, y + 30, "3 3");
+  if (d.market_price) mark(d.market_price, css("--s2"), `market ${price(d.market_price)}`, y - 36, "2 2");
+  mark(d.price, css("--accent"), `pool ${price(d.price)}`, y - 22);
+  host.append(svg);
+}
+function drawDepth(host, leg, d) {
+  host.replaceChildren();
+  const xs = []; for (let i = 0; i <= 40; i++) xs.push(i * 0.05);
+  const s0 = xs.map(x => depth(d, x)[0]), s1 = xs.map(x => depth(d, x)[1]);
+  const ymax = Math.max(...s0, ...s1, 1);
+  const { svg, g, iw, ih, sy } = frame(host, 220, 0, ymax, "usd", `Depth of ${pairName(d)}`);
+  const sx = x => x / 2 * iw;
+  for (const x of [0, 0.5, 1, 1.5, 2]) g.append(el("text", { x: sx(x), y: ih + 18, "text-anchor": "middle" }, x + "%"));
+  const line = (vals, color) => g.append(el("path", { d: "M" + xs.map((x, i) => `${sx(x)},${sy(vals[i])}`).join("L"), fill: "none", stroke: color, "stroke-width": 2 }));
+  line(s0, css("--s1")); line(s1, css("--s2"));
+  const hit = el("rect", { x: 0, y: 0, width: iw, height: ih, fill: "transparent", tabindex: 0, "data-steps": 41 });
+  hit.addEventListener("pointermove", evt => {
+    const r = hit.getBoundingClientRect(), i = Math.max(0, Math.min(40, Math.round((evt.clientX - r.left) / r.width * 40)));
+    showTip(evt, `Price impact ${xs[i].toFixed(2)}%`, [{ color: css("--s1"), label: `selling ${d.token0.symbol}`, value: usd(s0[i]) }, { color: css("--s2"), label: `selling ${d.token1.symbol}`, value: usd(s1[i]) }]);
+  });
+  hit.addEventListener("pointerleave", hideTip);
+  g.append(hit);
+  host.append(svg);
+  leg.replaceChildren();
+  for (const [c, l] of [["--s1", `Selling ${d.token0.symbol} (price falls)`], ["--s2", `Selling ${d.token1.symbol} (price rises)`]]) { const s = el("span"), i = el("i"); i.style.background = css(c); s.append(i, document.createTextNode(l)); leg.append(s); }
+}
+function drawReserves(host, d) {
+  host.replaceChildren();
+  const [p0, p1] = prices(d);
+  const rows = [["Collateral pool", d.col.real], ["Debt pool (lendable)", d.debt.real], ["Smart debt", d.debt.debt]];
+  for (const [label, a] of rows) {
+    const v0 = a[0] * p0, v1 = a[1] * p1, tot = v0 + v1;
+    const r = el("div", { class: "comp" }), bar = el("div", { class: "bar" });
+    for (const [v, c, t, amt] of [[v0, "--s1", d.token0.symbol, a[0]], [v1, "--s2", d.token1.symbol, a[1]]]) {
+      const x = el("div"); x.style.width = (tot ? v / tot * 100 : 0) + "%"; x.style.background = css(c);
+      x.addEventListener("pointermove", evt => showTip(evt, label, [{ color: css(c), label: t, value: `${num(amt)} · ${usd(v)}` }], { value: pct(tot ? v / tot * 100 : 0, 1), label: "of the side" }));
+      x.addEventListener("pointerleave", hideTip);
+      bar.append(x);
+    }
+    r.append(el("div", {}, label), bar, el("div", { class: "txt" }, tot ? `${usd(tot)} · ${pct(v0 / tot * 100, 0)} / ${pct(v1 / tot * 100, 0)}` : "–"));
+    host.append(r);
+  }
+  const lev = d.col.real[0] > 0 ? d.col.imaginary[0] / d.col.real[0] : null;
+  host.append(kvTable([
+    ["Collateral shares", capMeter(d.col), `${num(d.col.total_shares)} of ${num(d.col.max_shares)}`],
+    ["Debt shares", capMeter(d.debt), `${num(d.debt.total_shares)} of ${num(d.debt.max_shares)}`],
+    ["Imaginary ÷ real reserves", lev ? num(lev) + "×" : "–", "concentration of the collateral pool (narrow range = high)"],
+  ]));
+}
+function drawLiq(t, d) {
+  const head = el("thead"), hr = el("tr");
+  hr.append(el("th"), el("th", { class: "n" }, d.token0.symbol), el("th", { class: "n" }, d.token1.symbol));
+  head.append(hr);
+  const tb = el("tbody");
+  const L = d.liquidity;
+  const row = (label, f, sub) => { const tr = el("tr"); tr.append(el("td", { class: "muted" }, label)); for (const l of L) { const c = el("td", { class: "n" }, f(l)); if (sub) c.append(el("span", { class: "sub2" }, sub(l))); tr.append(c); } tb.append(tr); };
+  row("Supply / borrow APR", l => `${pct(l.supply_apr_pct)} / ${pct(l.borrow_apr_pct)}`);
+  row("Utilization", l => pct(l.utilization_pct, 1), l => `pool limit ${pct(l.utilization_limit_pct, 0)} · market max ${pct(l.max_utilization_pct, 0)}`);
+  row("Pool supply (collateral)", l => num(l.dex_supply), l => `of ${num(l.market_supply)} in the market`);
+  row("Withdrawable now", l => num(l.withdrawable), l => l.dex_supply ? pct(l.withdrawable / l.dex_supply * 100, 0) + " of the pool supply" : "");
+  row("Pool borrow (smart debt)", l => num(l.dex_borrow), l => `limit ${num(l.borrow_limit)} · max ${num(l.max_borrow_limit)}`);
+  row("Borrowable now", l => num(l.borrowable));
+  row("Limit expansion", l => `${pct(l.expand_pct, 0)} per ${duration(l.expand_duration_s)}`);
+  t.replaceChildren(head, tb);
+}
+function drawVaults(host, d) {
+  host.replaceChildren();
+  if (!d.vaults.length) { host.append(el("p", { class: "muted", style: "margin:6px 18px 14px" }, "No vault uses this pool")); return; }
+  const cols = ["--s1", "--s2", "--s3", "--s4", "--s5", "--s6", "--s7"].map(css);
+  for (const [side, label] of [["col", "Smart collateral"], ["debt", "Smart debt"]]) {
+    const vs = d.vaults.filter(v => v.side === side).sort((a, b) => b.share_pct - a.share_pct);
+    if (!vs.length) continue;
+    // Up to 6 vaults by name, the rest grouped; whatever no vault holds is shown in grey.
+    const main = vs.slice(0, vs.length > 7 ? 6 : 7), rest = vs.slice(main.length);
+    const rows = main.map((v, i) => ({ label: `#${v.id} · T${v.vault_type} · ${v.other}`, href: `${EXPLORER}/address/${v.address}`, value: v.share_pct, color: cols[i] }));
+    if (rest.length) rows.push({ label: `${rest.length} other vaults`, value: sum(rest, v => v.share_pct), color: css("--s8") });
+    const held = Math.min(100, sum(vs, v => v.share_pct));
+    if (held < 99.95) rows.push({ label: "Not held by a vault", value: 100 - held, color: css("--grid") });
+    pctDonut(host, rows, { value: pct(held, 1), sub: label.toLowerCase() + " held" });
+  }
+}
+function pctDonut(host, rows, center) {
+  rows = rows.filter(r => r.value > 0.005);
+  const total = sum(rows, r => r.value) || 1;
+  const box = el("div", { class: "pie" });
+  const S = 150, c = S / 2, R1 = 70, R0 = 46;
+  const svg = el("svg", { viewBox: `0 0 ${S} ${S}`, width: S, height: S, role: "img", "aria-label": center.sub });
+  const list = el("div", { class: "pl" });
+  const arc = (a0, a1) => {
+    const p = (r, a) => [c + r * Math.sin(a), c - r * Math.cos(a)], large = a1 - a0 > Math.PI ? 1 : 0;
+    const [x0, y0] = p(R1, a0), [x1, y1] = p(R1, a1), [x2, y2] = p(R0, a1), [x3, y3] = p(R0, a0);
+    return `M${x0},${y0}A${R1},${R1} 0 ${large} 1 ${x1},${y1}L${x2},${y2}A${R0},${R0} 0 ${large} 0 ${x3},${y3}Z`;
+  };
+  let a = 0;
+  for (const r of rows) {
+    const a1 = a + r.value / total * Math.PI * 2;
+    const shape = rows.length === 1
+      ? el("circle", { cx: c, cy: c, r: (R0 + R1) / 2, fill: "none", stroke: r.color, "stroke-width": R1 - R0 })
+      : el("path", { d: arc(a, a1 - 1e-6), fill: r.color, stroke: css("--surface-1"), "stroke-width": 1.5 });
+    const row = el("div"), sw = el("i"); sw.style.background = r.color;
+    row.append(sw, r.href ? link(r.href, r.label) : el("span", {}, r.label), el("span", { class: "sh" }, pct(r.value, 1)));
+    const on = evt => { row.classList.add("hl"); svg.querySelectorAll("path,circle").forEach(p => { p.style.opacity = p === shape ? 1 : .45; });
+      if (evt && evt.clientX != null) showTip(evt, r.label, [{ color: r.color, label: "of the pool's " + center.sub.replace(" held", "") + " shares", value: pct(r.value, 2) }]); };
+    const off = () => { row.classList.remove("hl"); svg.querySelectorAll("path,circle").forEach(p => p.style.opacity = ""); hideTip(); };
+    shape.addEventListener("pointermove", on); shape.addEventListener("pointerleave", off);
+    row.addEventListener("pointerenter", () => on()); row.addEventListener("pointerleave", off);
+    svg.append(shape); list.append(row);
+    a = a1;
+  }
+  svg.append(el("text", { x: c, y: c + 2, class: "c-t" }, center.value), el("text", { x: c, y: c + 18, class: "c-s" }, center.sub));
+  box.append(svg, list); host.append(box);
+}
+
+// ---------- notes ----------
+function notes() {}
+
+// ---------- wiring ----------
+function bindSeg(id, key, after) {
+  const host = document.getElementById(id);
+  host.querySelectorAll("button").forEach(b => {
+    b.classList.toggle("on", b.dataset.v === state[key]);
+    b.addEventListener("click", () => { if (b.disabled) return; state[key] = b.dataset.v; host.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); after(); });
+  });
+}
+function renderAll() { kpis(); drawTs(); drawPools(); notes(); }
+
+async function main() {
+  try {
+    const [d, h] = await Promise.all([fetch(DATA_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+                                      fetch(HIST_URL).then(r => r.ok ? r.json() : null).catch(() => null)]);
+    D = d; H = h;
+  } catch (e) {
+    document.querySelector(".wrap").append(el("div", { class: "empty" }, `Could not load ${DATA_URL}: run "cargo run --release -- dex" in fluid-collector, then serve the project root over HTTP.`));
+    return;
+  }
+  buildHistory();
+  document.getElementById("meta").textContent = `Block ${D.block.toLocaleString("en-US")} · updated ${new Date(D.generated_at * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  FluidUI.multiSelect(document.getElementById("f-pools"), {
+    label: "Pools", allText: "All pools", search: true,
+    options: D.dexes.slice().sort((a, b) => colUsd(b) + debtUsd(b) - colUsd(a) - debtUsd(a))
+      .map(d => [d.address, poolLabel(d), [d.listed_in_api ? null : "hidden", colUsd(d) + debtUsd(d) < DUST_USD ? "dust" : null].filter(Boolean).join(" · ") || null]),
+    onChange: s => { state.pools = s; state.hidden.clear(); renderAll(); },
+  });
+  FluidUI.rangePicker(document.getElementById("f-range"), {
+    anchor: () => D.block_timestamp,
+    min: () => { let m = lastDay(); for (const days of DAILY.values()) for (const k of days.keys()) if (k < m) m = k; return m * DAY; },
+    onChange: v => { state.range = v.range; state.from = v.from; state.to = v.to; kpis(); drawTs(); drawPools(); },
+  });
+  FluidUI.timeSlider(document.getElementById("ts-chart"), { sum: true, series: () => {
+    const tot = new Map();
+    for (const days of DAILY.values()) for (const [d, v] of days) tot.set(d, (tot.get(d) || 0) + (v.vol || 0));
+    return [...tot].map(([d, v]) => [d * DAY, v]);
+  } });
+  document.querySelectorAll("#ts-metric button").forEach(b => b.addEventListener("click", () => {
+    state.metric = b.dataset.v;
+    document.querySelectorAll("#ts-metric button").forEach(x => x.classList.toggle("on", x === b));
+    drawTs();
+  }));
+  bindSeg("ts-mode", "mode", drawTs);
+  bindSeg("ts-group", "group", () => { state.hidden.clear(); drawTs(); });
+  bindSeg("ts-gran", "gran", drawTs);
+  renderAll();
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawTs(); drawPools(); }, 150); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
+}
+main();
+</script>
+</body>
+</html>

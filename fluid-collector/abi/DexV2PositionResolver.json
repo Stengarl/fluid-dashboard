@@ -1,0 +1,526 @@
+[
+ {
+  "type": "constructor",
+  "inputs": [
+   {
+    "name": "liquidity_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "dexV2_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "name": "FluidLiquidityCalcsError",
+  "type": "error",
+  "inputs": [
+   {
+    "name": "errorId_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "name": "T",
+  "type": "error",
+  "inputs": []
+ },
+ {
+  "name": "D1D2_DEPLOYER_CONTRACT",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "D1D2_QUOTE_RESOLVER",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "contract IFluidDexV2D1D2QuoteResolver"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "D1D2_RESOLVER",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "contract IFluidDexV2D1D2Resolver"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "D3D4_POSITION_RESOLVER",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "contract IFluidDexV2D3D4PositionResolver"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "DEX_V2",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "contract IFluidDexV2"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "LIQUIDITY",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "contract IFluidLiquidity"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "LIQUIDITY_RESOLVER",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "contract IFluidLiquidityResolver"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "MONEY_MARKET",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "contract IFluidMoneyMarket"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getDexId",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "dexKey_",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "token0",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token1",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "fee",
+      "type": "uint24",
+      "internalType": "uint24"
+     },
+     {
+      "name": "tickSpacing",
+      "type": "uint24",
+      "internalType": "uint24"
+     },
+     {
+      "name": "controller",
+      "type": "address",
+      "internalType": "address"
+     }
+    ],
+    "internalType": "struct DexKey"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "stateMutability": "pure"
+ },
+ {
+  "name": "getLiquidityAmounts",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "dexType_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "dexKey_",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "token0",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token1",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "fee",
+      "type": "uint24",
+      "internalType": "uint24"
+     },
+     {
+      "name": "tickSpacing",
+      "type": "uint24",
+      "internalType": "uint24"
+     },
+     {
+      "name": "controller",
+      "type": "address",
+      "internalType": "address"
+     }
+    ],
+    "internalType": "struct DexKey"
+   },
+   {
+    "name": "startTick_",
+    "type": "int24",
+    "internalType": "int24"
+   },
+   {
+    "name": "endTick_",
+    "type": "int24",
+    "internalType": "int24"
+   },
+   {
+    "name": "startLiquidity_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "tickLiquidities_",
+    "type": "tuple[]",
+    "components": [
+     {
+      "name": "tick",
+      "type": "int24",
+      "internalType": "int24"
+     },
+     {
+      "name": "liquidity",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ],
+    "internalType": "struct TickLiquidity[]"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getPositionData",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "dexType_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "dexKey_",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "token0",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token1",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "fee",
+      "type": "uint24",
+      "internalType": "uint24"
+     },
+     {
+      "name": "tickSpacing",
+      "type": "uint24",
+      "internalType": "uint24"
+     },
+     {
+      "name": "controller",
+      "type": "address",
+      "internalType": "address"
+     }
+    ],
+    "internalType": "struct DexKey"
+   },
+   {
+    "name": "user_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "tickLower_",
+    "type": "int24",
+    "internalType": "int24"
+   },
+   {
+    "name": "tickUpper_",
+    "type": "int24",
+    "internalType": "int24"
+   },
+   {
+    "name": "positionSalt_",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "liquidity",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "feeGrowthInside0X102",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "feeGrowthInside1X102",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ],
+    "internalType": "struct PositionData"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getPositionData",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "dexType_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "dexId_",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   },
+   {
+    "name": "user_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "tickLower_",
+    "type": "int24",
+    "internalType": "int24"
+   },
+   {
+    "name": "tickUpper_",
+    "type": "int24",
+    "internalType": "int24"
+   },
+   {
+    "name": "positionSalt_",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "liquidity",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "feeGrowthInside0X102",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "feeGrowthInside1X102",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ],
+    "internalType": "struct PositionData"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getPositionInfo",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "dexType_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "dexKey_",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "token0",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token1",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "fee",
+      "type": "uint24",
+      "internalType": "uint24"
+     },
+     {
+      "name": "tickSpacing",
+      "type": "uint24",
+      "internalType": "uint24"
+     },
+     {
+      "name": "controller",
+      "type": "address",
+      "internalType": "address"
+     }
+    ],
+    "internalType": "struct DexKey"
+   },
+   {
+    "name": "user_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "tickLower_",
+    "type": "int24",
+    "internalType": "int24"
+   },
+   {
+    "name": "tickUpper_",
+    "type": "int24",
+    "internalType": "int24"
+   },
+   {
+    "name": "positionSalt_",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "info_",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "positionData",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "liquidity",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "feeGrowthInside0X102",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "feeGrowthInside1X102",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct PositionData"
+     },
+     {
+      "name": "amount0",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "amount1",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "feeAccruedToken0",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "feeAccruedToken1",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ],
+    "internalType": "struct PositionInfo"
+   }
+  ],
+  "stateMutability": "view"
+ }
+]

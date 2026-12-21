@@ -1,0 +1,11 @@
+# Whitelist: only what the site and the scheduled collection need is published.
+# Everything else in this folder (data/, site/, docs/, exports, local tooling) stays local.
+/*
+!/.gitignore
+!/.gitattributes
+!/.github/
+!/build-site.sh
+!/scripts/
+!/dashboard/
+!/fluid-collector/
+/fluid-collector/target*/

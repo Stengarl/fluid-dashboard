@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#030d28">
+<title>Financials · Fluid</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10); --wash: rgba(11,11,11,0.04);
+    --accent: #257de0; --critical: #dc3c3d; --neg-text: #c93334; --serious: #f18a59; --other: #b3b3b3;
+    --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.05);
+      --accent: #338ced; --other: #5e5e5e; --neg-text: #eb6263;
+      --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.05);
+    --accent: #338ced; --other: #5e5e5e; --neg-text: #eb6263;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .viz-root { background: var(--page); color: var(--text-primary); min-height: 100vh; padding: 28px 32px 48px; font-size: 14px; }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; }
+  h1 { font-size: 28px; font-weight: 600; margin: 0; }
+  .sub { color: var(--text-secondary); margin: 2px 0 0; }
+  .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--grid); margin: 22px 0 18px; }
+  .tabs a, .tabs span { padding: 10px 0; color: var(--text-secondary); text-decoration: none; }
+  .tabs .on { color: var(--accent); border-bottom: 2px solid var(--accent); }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+  .filters label { color: var(--text-secondary); font-size: 13px; }
+  select, input[type=search] { font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+  .meta { margin-left: auto; color: var(--text-secondary); font-size: 12px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 16px; }
+  .card-h { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--grid); }
+  .card-h h2 { font-size: 15px; font-weight: 600; margin: 0; }
+  .card-h .hint { color: var(--text-secondary); font-size: 12px; }
+  .card-b { padding: 16px 18px; }
+  .top { display: grid; grid-template-columns: 330px 1fr; gap: 16px; align-items: start; }
+  .klist { padding: 6px 0; }
+  .klist .hero { padding: 14px 18px 16px; border-bottom: 1px solid var(--grid); }
+  .klist .hero .l { color: var(--text-secondary); font-size: 13px; }
+  .klist .hero .v { font-size: 34px; font-weight: 600; margin-top: 6px; }
+  .klist .hero .d { color: var(--text-secondary); font-size: 12px; margin-top: 4px; }
+  .krow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--grid); }
+  .krow:last-child { border-bottom: 0; }
+  .krow .l { color: var(--text-secondary); font-size: 13px; }
+  .krow .l small { display: block; font-size: 12px; margin-top: 2px; }
+  .krow .v { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button { font: inherit; font-size: 12px; background: transparent; color: var(--text-secondary); border: 0; padding: 6px 10px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button.on { background: var(--wash); color: var(--text-primary); font-weight: 600; }
+  .mtabs { display: flex; border-bottom: 1px solid var(--grid); padding: 0 18px; }
+  .mtabs button { font: inherit; font-size: 13px; background: none; border: 0; padding: 12px 14px; color: var(--text-secondary); cursor: pointer; border-bottom: 2px solid transparent; }
+  .mtabs button.on { color: var(--text-primary); border-bottom-color: var(--text-primary); font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding: 12px 18px 0; }
+  .chart { position: relative; padding: 8px 18px 4px; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart text { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 6px 18px 16px; font-size: 12px; color: var(--text-secondary); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .legend span.off { opacity: .4; }
+  .tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.12); padding: 10px 12px; font-size: 12px; min-width: 180px; display: none; }
+  .tip .t { color: var(--text-secondary); margin-bottom: 6px; }
+  .tip .r { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+  .tip .r b { font-weight: 600; min-width: 64px; }
+  .tip .r span { color: var(--text-secondary); }
+  .tip .k { display: inline-block; width: 12px; height: 2px; border-radius: 1px; }
+  .tip .tot { border-top: 1px solid var(--grid); margin-top: 6px; padding-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--text-secondary); font-weight: 500; font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tfoot td { font-weight: 600; border-bottom: 0; }
+  td .usd { color: var(--text-secondary); margin-left: 4px; }
+  td .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: -1px; }
+  td.wrap { white-space: normal; max-width: 360px; }
+  td .sub2 { display: block; color: var(--text-secondary); font-size: 12px; margin-top: 2px; white-space: normal; max-width: 220px; }
+  .pill { font-size: 11px; color: var(--text-secondary); border: 1px solid var(--border); border-radius: 6px; padding: 1px 5px; margin-left: 6px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; }
+  .pager { display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 12px 18px; color: var(--text-secondary); font-size: 12px; }
+  .pager button { font: inherit; font-size: 12px; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  .pager button:disabled { opacity: .4; cursor: default; }
+  .notes { color: var(--text-secondary); font-size: 12px; line-height: 1.6; padding: 0 4px; }
+  .scroll { overflow-x: auto; }
+  .empty { padding: 40px; text-align: center; color: var(--text-secondary); }
+  .pos { color: var(--s6); } .neg { color: var(--neg-text); }
+  .muted { color: var(--text-secondary); }
+  th.sort { cursor: pointer; user-select: none; }
+  th.sort::after { content: " ▾"; opacity: .35; }
+  th.sort.asc::after { content: " ▴"; opacity: 1; color: var(--accent); }
+  th.sort.desc::after { content: " ▾"; opacity: 1; color: var(--accent); }
+  th.sort.asc, th.sort.desc { color: var(--accent); }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+  .grid2 > .card { margin-bottom: 0; display: flex; flex-direction: column; }
+  .grid2 > .card > .scroll { flex: 1 1 auto; }
+  /* Revenues and Expenses share their row tracks, so headers, pies and tables line up. */
+  .grid2.sync { grid-template-rows: auto auto 1fr auto; }
+  .grid2.sync > .card { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+  .grid2.sync > .card > .card-b { display: flex; align-items: center; }
+  .grid2.sync > .card > .scroll { align-self: start; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; line-height: 1; padding: 4px 7px; border-radius: 6px; border: 1px solid currentColor; white-space: nowrap; }
+  .b-green { color: var(--s6); background: color-mix(in srgb, var(--s6) 10%, transparent); }
+  .b-red { color: var(--neg-text); background: color-mix(in srgb, var(--critical) 10%, transparent); }
+  .b-blue { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .b-grey { color: var(--text-secondary); background: var(--wash); border-color: var(--border); }
+  /* gains and losses diagram */
+  .viz-root { --in: var(--s3); --out: var(--s2); }
+  .arch { position: relative; margin: 14px 18px 0; border: 1px dashed var(--grid); border-radius: 12px; overflow-x: auto;
+          background-image: radial-gradient(var(--grid) 1px, transparent 1px); background-size: 22px 22px; }
+  .arch svg { display: block; width: 100%; min-width: 900px; }
+  .arch .box { fill: var(--surface-1); stroke: var(--axis); stroke-width: 1; }
+  .arch .box.hub { stroke: var(--out); stroke-width: 2; }
+  .arch .ico { fill: var(--wash); }
+  .arch .ico-t { font-size: 16px; text-anchor: middle; dominant-baseline: central; }
+  .arch .ttl { fill: var(--text-primary); font-size: 15px; font-weight: 600; }
+  .arch .sub { fill: var(--text-secondary); font-size: 12px; }
+  .arch .strong { fill: var(--text-primary); font-size: 12.5px; font-weight: 600; }
+  .arch .lbl rect { fill: var(--surface-1); stroke: var(--grid); }
+  .arch .lbl .n { fill: var(--text-primary); font-size: 12.5px; font-weight: 600; text-anchor: middle; }
+  .arch .lbl .v { fill: var(--text-secondary); font-size: 12px; text-anchor: middle; font-variant-numeric: tabular-nums; }
+  .arch .off { opacity: .35; }
+  .arch .glow { fill: none; stroke-linecap: round; opacity: .22; }
+  .arch .core { fill: none; stroke-linecap: round; opacity: .55; }
+  .arch .dot { fill: none; stroke-linecap: round; animation: flowdash 1.6s linear infinite; }
+  .arch .zero { fill: none; stroke: var(--axis); stroke-width: 1; }
+  .arch .hit { fill: none; stroke: transparent; stroke-width: 18; cursor: default; }
+  @keyframes flowdash { to { stroke-dashoffset: -28; } }
+  @media (prefers-reduced-motion: reduce) { .arch .dot { animation: none; } }
+  .arch-legend { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 10px 18px 16px; font-size: 12px; color: var(--text-secondary); align-items: center; }
+  .arch-legend .dots { display: inline-block; width: 26px; height: 8px; margin-right: 8px; vertical-align: 0;
+          background: radial-gradient(circle, var(--c) 3px, transparent 3.5px) 0 0 / 9px 8px repeat-x; }
+  .arch-legend .in { --c: var(--in); } .arch-legend .out { --c: var(--out); }
+  /* pies */
+  .pie { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+  .pie svg { flex: 0 0 auto; }
+  .pie .pl { flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+  td.small { font-size: 12px; max-width: 300px; }
+  .pie .pl div { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 8px; align-items: center; padding: 2px 4px; border-radius: 6px; }
+  .pie .pl div.hl { background: var(--wash); }
+  .pie .pl i { width: 10px; height: 10px; border-radius: 2px; }
+  .pie .pl .val { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+  .pie .pl .sh { font-variant-numeric: tabular-nums; color: var(--text-secondary); text-align: right; min-width: 48px; }
+  .pie .c-t { fill: var(--text-primary); font-size: 17px; font-weight: 600; text-anchor: middle; }
+  .pie .c-s { fill: var(--text-secondary); font-size: 11px; text-anchor: middle; }
+  @media (max-width: 1000px) { .top, .grid2 { grid-template-columns: 1fr; } }
+</style>
+<link rel="stylesheet" href="ui/filters.css">
+<link rel="stylesheet" href="ui/brand.css">
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <header>
+    <a class="brand" href="summary.html" aria-label="Fluid, back to Summary"><svg viewBox="0 0 85 24" fill="currentColor" aria-hidden="true"><path d="M16.0884 9.36535C16.4088 9.16266 16.6029 9.30404 16.685 9.6289C17.5263 12.9567 14.9498 14.8341 11.5837 14.8341C8.21757 14.8341 4.8913 15.0092 3.61632 18.4797C3.07619 19.95 3.3019 21.8941 4.03536 23.7419C4.09375 23.889 3.96721 24.0388 3.81717 23.9909C3.35236 23.8426 2.53222 23.5244 1.89037 22.9718C0.565537 21.831 -0.395451 19.6 0.161035 17.1515C1.16429 12.7373 4.94959 11.0407 9.7748 10.6437C12.1476 10.4486 14.4 10.4335 16.0884 9.36535Z"/><path d="M18.1427 0.109888C18.4362 -0.330085 19.7599 0.526463 18.9309 3.12586C17.0141 9.13626 10.4069 7.83996 6.49772 8.64066C5.08396 8.93023 3.55931 9.47213 2.54693 10.2733C2.31757 10.4548 2.07799 10.4272 1.9728 10.2733C1.66228 9.81906 1.47712 9.13934 1.4772 8.562C1.48301 3.78255 7.53317 4.44042 10.6614 3.97285C13.7735 3.507 15.977 2.53159 18.1427 0.109888Z"/><g transform="translate(25 0) scale(1.25)"><path d="M40.8579 19.2C39.6331 19.2 38.5549 18.9068 37.6233 18.3203C36.6917 17.7338 35.9672 16.923 35.4496 15.888C34.9493 14.8358 34.6992 13.6542 34.6992 12.3432C34.6992 10.9805 34.9752 9.78161 35.5273 8.74662C36.0793 7.69439 36.8384 6.88365 37.8044 6.3144C38.7878 5.74516 39.9005 5.46054 41.1426 5.46054C42.6779 5.46054 44.1874 5.90041 45.6711 6.78015V0.285601H48V18.9154H46.0333L45.8263 17.5181C44.1529 18.6394 42.4968 19.2 40.8579 19.2ZM37.0799 12.3432C37.0799 13.8094 37.468 14.9738 38.2443 15.8363C39.0379 16.6988 40.1334 17.13 41.5307 17.13C42.9626 17.13 44.3427 16.5953 45.6711 15.5258V8.82425C45.0328 8.41025 44.36 8.09113 43.6526 7.86689C42.9453 7.64264 42.238 7.53051 41.5307 7.53051C40.1679 7.53051 39.081 7.95313 38.2702 8.79837C37.4767 9.64361 37.0799 10.8252 37.0799 12.3432Z"/><path d="M30.2355 18.916V5.77101H32.5645V18.916H30.2355ZM31.4 3.36454C30.917 3.36454 30.5288 3.22653 30.2355 2.95052C29.9423 2.67451 29.7956 2.32087 29.7956 1.88961C29.7956 1.44109 29.9423 1.07883 30.2355 0.802816C30.5288 0.526806 30.917 0.388801 31.4 0.388801C31.8831 0.388801 32.2712 0.526806 32.5645 0.802816C32.8578 1.07883 33.0044 1.44109 33.0044 1.88961C33.0044 2.32087 32.8578 2.67451 32.5645 2.95052C32.2712 3.22653 31.8831 3.36454 31.4 3.36454Z"/><path d="M18.2149 5.7696V13.817C18.2149 14.8693 18.4995 15.6887 19.0689 16.2752C19.6382 16.8618 20.3886 17.155 21.3202 17.155C22.7694 17.155 24.2358 16.5426 25.7194 15.3178V5.7696H28.0484V18.9146H25.9523L25.7712 17.2585C24.2185 18.5523 22.5537 19.1992 20.7768 19.1992C19.8452 19.1992 19.0085 19.0009 18.2666 18.6041C17.5421 18.2073 16.9641 17.6122 16.5328 16.8186C16.1015 16.0251 15.8859 15.0677 15.8859 13.9464V5.7696H18.2149Z"/><path d="M11.5145 18.9163V0.285601H13.8435V18.9163H11.5145Z"/><path d="M2.82067 18.9153V7.73692H0V5.77034H2.82067V4.96819C2.82067 3.31213 3.20021 2.07008 3.95929 1.24205C4.73562 0.414016 5.90875 0 7.47866 0C8.11698 0 8.80705 0.0690026 9.54888 0.207007V2.32884C8.87606 2.13908 8.27225 2.0442 7.73744 2.0442C6.77134 2.0442 6.09852 2.27709 5.71898 2.74285C5.33944 3.20862 5.14967 3.96765 5.14967 5.01994V5.77034H9.41949V7.73692H5.14967V18.9153H2.82067Z"/></g></svg></a>
+    <div>
+      <h1>Financials</h1>
+      <p class="sub">Revenue, expenses and treasury on <span data-chain-name>Ethereum</span></p>
+    </div>
+  </header>
+  <nav class="tabs"><a href="summary.html">Summary</a><a href="lending.html">Lending</a><a href="vaults.html">Vaults</a><a href="dex.html">DEX</a><a href="liquidations.html">Liquidations</a><a class="on" aria-current="page" href="financials.html">Financials</a><a href="token.html">FLUID</a></nav>
+
+  <div class="filters">
+    <label for="f-range">Period</label>
+    <select id="f-range">
+      <option value="30">Last 30 days</option>
+      <option value="90">Last 90 days</option>
+      <option value="365">Last 12 months</option>
+      <option value="all" selected>All time</option>
+    </select>
+    <span class="meta" id="meta"></span>
+  </div>
+
+  <!-- Summary: KPI list + main chart -->
+  <div class="top">
+    <section class="card klist" id="kpis">
+      <div class="hero"><div class="l">Annualised revenue (current rates)</div><div class="v" id="k-rev">–</div><div class="d" id="k-rev-d"></div></div>
+      <div class="krow"><div class="l">Annualised expenses<small id="k-exp-d"></small></div><div class="v" id="k-exp">–</div></div>
+      <div class="krow"><div class="l">Revenues vs expenses in period<small id="k-net-d"></small></div><div class="v" id="k-net">–</div></div>
+      <div class="krow"><div class="l">Revenue in period<small id="k-per-d"></small></div><div class="v" id="k-per">–</div></div>
+      <div class="krow"><div class="l">Expenses in period<small id="k-pexp-d"></small></div><div class="v" id="k-pexp">–</div></div>
+      <div class="krow"><div class="l">Uncollected revenue</div><div class="v" id="k-uncol">–</div></div>
+      <div class="krow"><div class="l">Treasury value<small id="k-tre-d"></small></div><div class="v" id="k-tre">–</div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>Financials over time</h2><span class="hint" id="ts-hint"></span></div>
+      <div class="mtabs" id="ts-metric">
+        <button data-v="net" class="on">Revenue vs expenses</button>
+        <button data-v="rev">Revenue</button>
+        <button data-v="exp">Expenses</button>
+        <button data-v="bb">FLUID buyback</button>
+      </div>
+      <div class="controls">
+        <div class="seg" id="ts-mode"><button data-v="abs" class="on">Absolute</button><button data-v="cum">Cumulative</button><button data-v="pct">Percentage</button></div>
+        <div class="seg" id="ts-group"><button data-v="cat" class="on">Fee type</button><button data-v="asset">Asset</button></div>
+        <div class="seg" id="ts-gran"><button data-v="week">Weekly</button><button data-v="month" class="on">Monthly</button><button data-v="quarter">Quarterly</button></div>
+      </div>
+      <div class="chart" id="ts-chart"></div>
+      <div class="legend" id="ts-legend"></div>
+    </section>
+  </div>
+
+  <!-- Architecture: gains and losses of the protocol -->
+  <section class="card">
+    <div class="card-h"><h2 id="arch-title">Protocol gains and losses</h2>
+      <div class="seg" id="arch-mode" style="margin-left:auto"><button data-v="rev">Revenues</button><button data-v="exp">Expenses</button><button data-v="net" class="on">Net</button></div>
+      <div class="seg" id="arch-cap"><button data-v="0">Without withdrawals</button><button data-v="1" class="on">With withdrawals</button></div>
+    </div>
+    <div class="arch" id="arch"></div>
+    <div class="arch-legend"><span><i class="dots in"></i>Into the protocol</span><span><i class="dots out"></i>Out of the protocol</span><span>Line width = amount</span></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><h2>Treasury composition</h2><span class="hint" id="tre-hint">Current balances</span>
+      <div class="seg" id="tr-group" style="margin-left:auto"><button data-v="class" class="on">Asset type</button><button data-v="holder">Holder</button><button data-v="token">Token</button></div>
+    </div>
+    <div class="grid2" style="margin:0">
+      <div class="card-b"><div class="pie" id="tr-pie"></div></div>
+      <div class="scroll"><table id="t-treasury"></table></div>
+    </div>
+  </section>
+
+  <div class="grid2 sync">
+    <!-- Revenues by source and market -->
+    <section class="card">
+      <div class="card-h"><h2>Revenues</h2><span class="hint" id="rev-hint"></span>
+        <input type="search" id="rq" aria-label="Search market" placeholder="Search market" style="margin-left:auto">
+        <div class="seg" id="r-filter"><button data-v="all" class="on">All</button><button data-v="liq">Liquidity Layer</button><button data-v="vault">Vaults</button><button data-v="dex">DEX</button></div>
+      </div>
+      <div class="card-b"><div class="pie" id="rev-pie"></div></div>
+      <div class="scroll"><table id="t-revenues"></table></div>
+      <div class="pager" id="p-revenues"></div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2>Expenses</h2><span class="hint" id="exp-hint"></span></div>
+      <div class="card-b"><div class="pie" id="exp-pie"></div></div>
+      <div class="scroll"><table id="t-merkle"></table></div>
+      <div></div>
+    </section>
+  </div>
+
+  <div class="notes" id="notes"></div><div class="notes"><a href="methodology.html#m-financials">How these figures are computed →</a></div>
+</div>
+<div class="tip" id="tip"></div>
+</div>
+
+<script src="ui/chain.js"></script>
+<script src="ui/filters.js"></script>
+<script>
+"use strict";
+const CHAIN = FluidChain.id; // validated by ui/chain.js (unknown ids fall back to Ethereum)
+const DATA_URL = `../data/${CHAIN}/financials.json`;
+const EXPLORER = FluidChain.explorer;
+// Off Ethereum, rewards are paid in the CCIP-bridged FLUID (same address on Arbitrum, Base and Plasma).
+const ETH_MAIN = FluidChain.id === "1";
+const FLUID = ETH_MAIN ? "0x6f40d4a6237c257fff2db00fa0510deeecd303eb" : "0x61e030a56d33e8260fdd81f03b162a79fe3449cd";
+const SERIES = ["--s1","--s2","--s3","--s4","--s5","--s6","--s7","--s8"];
+const MAX_SERIES = 7;
+const DAY = 86400;
+
+let D = null, DEX = null, DEXH = null, DEX2 = null;
+const state = { range: "all", tsMetric: "net", tsMode: "abs", tsGroup: "cat", tsGran: "month", hidden: new Set(),
+                archMode: "net", archCap: "1",
+                rq: "", rFilter: "all", rSort: { k: "rev", dir: -1 }, rPage: 0, trGroup: "class" };
+
+// ---------- formatting ----------
+function usd(v) {
+  if (v == null || !isFinite(v)) return "–";
+  const a = Math.abs(v), s = v < 0 ? "−$" : "$";
+  if (a >= 1e9) return s + (a / 1e9).toFixed(2) + "B";
+  if (a >= 1e6) return s + (a / 1e6).toFixed(2) + "M";
+  if (a >= 1e3) return s + (a / 1e3).toFixed(1) + "K";
+  if (a >= 1) return s + a.toFixed(2);
+  return s + a.toFixed(a > 0 ? 4 : 0);
+}
+function num(v) {
+  if (v == null || !isFinite(v)) return "–";
+  const a = Math.abs(v);
+  if (a >= 1e9) return (v / 1e9).toFixed(2) + "B";
+  if (a >= 1e6) return (v / 1e6).toFixed(2) + "M";
+  if (a >= 1e3) return (v / 1e3).toFixed(1) + "K";
+  if (a >= 1) return v.toFixed(2).replace(/\.00$/, "");
+  return a ? v.toPrecision(3) : "0";
+}
+const pct = (v, d = 2) => v == null || !isFinite(v) ? "–" : v.toFixed(d).replace("-", "−") + "%"; // typographic minus, like usd()
+function axisFmt(v, kind) {
+  if (kind === "pct") return Math.round(v) + "%";
+  const a = Math.abs(v), s = v < 0 ? "−$" : "$";
+  if (a >= 1e9) return s + +(a / 1e9).toFixed(1) + "B";
+  if (a >= 1e6) return s + +(a / 1e6).toFixed(1) + "M";
+  if (a >= 1e3) return s + +(a / 1e3).toFixed(1) + "K";
+  return s + a;
+}
+const short = a => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
+const dateStr = ts => new Date(ts * 1000).toISOString().slice(0, 10);
+const css = name => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(name).trim();
+function el(tag, attrs = {}, text) {
+  const ns = ["svg","g","rect","line","path","text","circle","polyline"].includes(tag) ? "http://www.w3.org/2000/svg" : null;
+  const e = ns ? document.createElementNS(ns, tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+}
+const sym = a => (D.tokens[a] || {}).symbol || short(a);
+const link = (href, text) => el("a", { href, target: "_blank", rel: "noopener" }, text);
+const txLink = tx => link(`${EXPLORER}/tx/${tx}`, short(tx));
+const addrLink = (a, text) => link(`${EXPLORER}/address/${a}`, text || short(a));
+const sum = (arr, f) => arr.reduce((s, x) => s + (f(x) || 0), 0);
+
+// ---------- derived flows ----------
+// Every revenue or expense item: { ts, side: "rev"|"exp", cat, asset, usd }
+const CAT = {
+  liq: "Liquidity interest fee",
+  vmargin: "Vault margin (magnifiers)",
+  vreward: "Vault rewards",
+  freward: "fToken rewards",
+  mfluid: "Merkle incentives (FLUID)",
+  mpartner: "Merkle incentives (other tokens)",
+  dex2: "DEX V2 protocol fee",
+  fshare: "Revenue share to Fluid",
+};
+// Jupiter Lend shares its revenue with Fluid: 50% of all income from Fluid's contracts (borrow interest from the
+// standard vaults and isolated markets, Smart Vault / Smart Collateral fees), 45% on the Bitwise x Ethena isolated market.
+const SOL = FluidChain.id === "solana";
+const FLUID_SHARE = 50, FLUID_SHARE_EXCEPT = [{ re: /bitwise|ethena|\bs?USDe\b/i, pct: 45, label: "Bitwise x Ethena" }];
+const fluidSharePct = label => (FLUID_SHARE_EXCEPT.find(x => x.re.test(label || "")) || { pct: FLUID_SHARE }).pct;
+// DEX V1 revenue cut, per pool and day: { ts, pool, label, usd }. Estimated (volume × current fee × revenue cut);
+// it stays in the Liquidity balance and is collected with the Liquidity revenue, so it is never added to totals.
+let DEX1 = [];
+function buildDexFlows() {
+  DEX1 = [];
+  if (DEX && DEXH) {
+    const byAddr = new Map(DEX.dexes.map(d => [d.address, d]));
+    for (const [dayStr, per] of Object.entries(DEXH.days)) {
+      const day = Number(dayStr);
+      for (const [addr, st] of Object.entries(per)) {
+        const d = byAddr.get(addr);
+        if (!d) continue;
+        let c0 = d.token0.price_usd, c1 = d.token1.price_usd;
+        if (c0 == null && c1 != null) c0 = c1 * d.price;
+        if (c1 == null && c0 != null && d.price > 0) c1 = c0 / d.price;
+        let p0 = (DEXH.prices[d.token0.address] || {})[day], p1 = (DEXH.prices[d.token1.address] || {})[day];
+        if (p0 == null && p1 != null) p0 = p1 * d.price;
+        if (p1 == null && p0 != null && d.price > 0) p1 = p0 / d.price;
+        const vol = st.in0 * (p0 ?? c0 ?? 0) + st.in1 * (p1 ?? c1 ?? 0);
+        const v = vol * d.fee_pct / 100 * d.revenue_cut_pct / 100;
+        if (v > 0) DEX1.push({ ts: day * DAY + DAY / 2, pool: addr, label: `#${d.id} ${d.token0.symbol}/${d.token1.symbol}`, usd: v });
+      }
+    }
+  }
+  if (DEX2) {
+    const pair = new Map(DEX2.pools.map(p => [p.key, `D${p.dex_type} ${p.pair}`]));
+    for (const [key, days] of Object.entries(DEX2.daily))
+      for (const [day, st] of Object.entries(days))
+        if (st.proto_fee > 0) FLOWS.push({ ts: Number(day) * DAY + DAY / 2, side: "rev", cat: CAT.dex2, asset: pair.get(key) || key.slice(0, 12), usd: st.proto_fee, pool: key });
+  }
+}
+let FLOWS = [];
+const vaultById = new Map();
+const vaultLabel = v => `#${v.id} ${v.collateral.label} / ${v.debt.label}`;
+function buildFlows() {
+  FLOWS = [];
+  for (const c of D.collects) if (c.usd != null) FLOWS.push({ ts: c.ts, side: "rev", cat: CAT.liq, asset: sym(c.token), usd: c.usd, token: c.token });
+  for (const r of D.rebalances) {
+    if (r.kind === "vault") {
+      const v = vaultById.get(r.vault_id);
+      const asset = v ? vaultLabel(v) : short(r.protocol);
+      if (r.revenue_usd) FLOWS.push({ ts: r.ts, side: "rev", cat: CAT.vmargin, asset, usd: r.revenue_usd, vault: r.vault_id });
+      if (r.expense_usd) FLOWS.push({ ts: r.ts, side: "exp", cat: CAT.vreward, asset, usd: r.expense_usd });
+    } else if (r.kind === "ftoken" && r.expense_usd) {
+      const f = D.ftokens.find(x => x.address === r.protocol);
+      FLOWS.push({ ts: r.ts, side: "exp", cat: CAT.freward, asset: f ? f.symbol : short(r.protocol), usd: r.expense_usd });
+    }
+  }
+  for (const c of D.merkle_claims) if (c.usd != null)
+    FLOWS.push({ ts: c.day + DAY / 2, side: "exp", cat: c.token === FLUID ? CAT.mfluid : CAT.mpartner, asset: c.program, usd: c.usd });
+  addFluidShare();
+}
+/** Jupiter Lend: Fluid's share of every revenue item, booked as an expense on the same day. */
+function addFluidShare() {
+  if (!SOL) return;
+  for (const f of FLOWS.filter(x => x.side === "rev")) {
+    const sh = fluidSharePct(f.asset);
+    FLOWS.push({ ts: f.ts, side: "exp", cat: CAT.fshare, asset: f.asset, usd: f.usd * sh / 100, src: f.cat, sharePct: sh });
+  }
+}
+
+function rangeStart() { return state.range === "all" ? 0 : state.range === "custom" ? state.from : Date.now() / 1000 - Number(state.range) * DAY; }
+function rangeEnd() { return state.range === "custom" ? state.to : Infinity; }
+const inRange = ts => ts >= rangeStart() && ts < rangeEnd();
+
+// ---------- run-rates ----------
+function runRates() {
+  const liq = sum(D.markets, m => m.revenue_usd_year);
+  let vRev = 0, vExp = 0;
+  for (const v of D.vaults) for (const x of [v.supply_net_usd_year, v.borrow_net_usd_year]) {
+    if (x > 0) vRev += x; else if (x < 0) vExp -= x;
+  }
+  const fRew = sum(D.ftokens, f => f.rewards_usd_year);
+  const t30 = Date.now() / 1000 - 30 * DAY;
+  const merkle30 = sum(FLOWS.filter(f => f.ts >= t30 && (f.cat === CAT.mfluid || f.cat === CAT.mpartner)), f => f.usd);
+  const mFluid30 = sum(FLOWS.filter(f => f.ts >= t30 && f.cat === CAT.mfluid), f => f.usd);
+  const dex2 = sum(FLOWS.filter(f => f.ts >= t30 && f.cat === CAT.dex2), f => f.usd) * 365 / 30;
+  let fShare = 0;
+  if (SOL) {
+    fShare = liq * FLUID_SHARE / 100;
+    for (const v of D.vaults) fShare += (Math.max(0, v.supply_net_usd_year || 0) + Math.max(0, v.borrow_net_usd_year || 0)) * fluidSharePct(vaultLabel(v)) / 100;
+  }
+  return { liq, vRev, vExp, fRew, dex2, fShare, merkle: merkle30 * 365 / 30, mFluid: mFluid30 * 365 / 30 };
+}
+/** 30-day pace of a list of {ts, usd}, annualised, ending at the last data day. */
+function pace30(items, end) {
+  const t0 = end - 30 * DAY;
+  return sum(items.filter(x => x.ts >= t0 && x.ts < end), x => x.usd) * 365 / 30;
+}
+
+// ---------- tooltip ----------
+const tip = document.getElementById("tip");
+function showTip(evt, title, rows, total) {
+  tip.replaceChildren(el("div", { class: "t" }, title));
+  for (const r of rows) {
+    const row = el("div", { class: "r" });
+    const k = el("i", { class: "k" }); k.style.background = r.color;
+    row.append(k, el("b", {}, r.value), el("span", {}, r.label));
+    tip.append(row);
+  }
+  if (total) { const t = el("div", { class: "r tot" }); t.append(el("b", {}, total.value), el("span", {}, total.label)); tip.append(t); }
+  tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = evt.clientX + 14, y = evt.clientY + 14;
+  if (x + w > innerWidth - 8) x = evt.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = evt.clientY - h - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+
+// ---------- colours ----------
+function colorFor(key, colors) {
+  if (key.startsWith("Other")) return css("--other");
+  return css(colors.get(key) || "--other");
+}
+const FIXED = { [CAT.liq]: "--s1", [CAT.vmargin]: "--s3", [CAT.vreward]: "--s2", [CAT.freward]: "--s4",
+                [CAT.mfluid]: "--s7", [CAT.mpartner]: "--s5", [CAT.dex2]: "--s6", [CAT.fshare]: "--s7", Revenue: "--s3", Expenses: "--s8", "FLUID bought": "--s7" };
+/** Colour slots for one chart: fee types keep a fixed colour, other keys take the free slots in rank order. */
+function setColours(keys) {
+  const colors = new Map(), used = new Set();
+  for (const k of keys) if (FIXED[k]) { colors.set(k, FIXED[k]); used.add(FIXED[k]); }
+  const free = SERIES.filter(s => !used.has(s));
+  for (const k of keys) if (!colors.has(k) && !k.startsWith("Other")) colors.set(k, free.shift() || "--other");
+  return colors;
+}
+function topKeys(totals, max = MAX_SERIES, other = "Other") {
+  const keys = [...totals.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]);
+  if (keys.length <= max + 1) return keys;
+  return keys.slice(0, max).concat(other);
+}
+
+// ---------- charts ----------
+function niceMax(v) {
+  if (v <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+}
+/** Bar hanging below zero: flat top at y, rounded bottom corners. */
+function downPath(x, y, w, h, r) {
+  return `M${x},${y}V${y + h - r}Q${x},${y + h} ${x + r},${y + h}H${x + w - r}Q${x + w},${y + h} ${x + w},${y + h - r}V${y}Z`;
+}
+function barPath(x, y, w, h, r) {
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+/** cols: [{tipTitle, values: Map}]. Stacked bars; with opts.dual, keys in opts.down are drawn below zero. */
+function stackedBars(host, cols, keys, opts) {
+  const C = opts.colors;
+  host.replaceChildren();
+  if (!cols.length || !keys.length) { host.append(el("div", { class: "empty" }, "No data for this selection")); return; }
+  const down = new Set(opts.down || []);
+  const W = host.clientWidth - 36 || 800, H = opts.height || 320, m = { l: 60, r: 8, t: 10, b: 28 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const ups = cols.map(c => keys.filter(k => !down.has(k)).reduce((s, k) => s + Math.max(0, c.values.get(k) || 0), 0));
+  const dns = cols.map(c => keys.filter(k => down.has(k)).reduce((s, k) => s + Math.max(0, c.values.get(k) || 0), 0));
+  const totals = cols.map((c, i) => ups[i] + dns[i]);
+  // One "nice" step for both sides so that zero is always a gridline.
+  const upMax = opts.pct ? 100 : Math.max(...ups, 0), dnMax = opts.pct || !down.size ? 0 : Math.max(...dns, 0);
+  const step = niceMax((upMax + dnMax) / 5 || 1);
+  const ymax = Math.max(step, Math.ceil(upMax / step - 1e-9) * step), ymin = -Math.ceil(dnMax / step - 1e-9) * step;
+  const sy = v => ih - (v - ymin) / (ymax - ymin) * ih;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": opts.aria || "chart" });
+  const g = el("g", { transform: `translate(${m.l},${m.t})` });
+  svg.append(g);
+  const ticks = Math.round((ymax - ymin) / step);
+  for (let i = 0; i <= ticks; i++) {
+    const v = ymin + step * i, y = sy(v);
+    g.append(el("line", { x1: 0, x2: iw, y1: y, y2: y, stroke: Math.abs(v) < 1e-9 ? css("--axis") : css("--grid"), "stroke-width": 1 }));
+    g.append(el("text", { x: -8, y: y + 4, "text-anchor": "end" }, axisFmt(v, opts.pct ? "pct" : "usd")));
+  }
+  const band = iw / cols.length, bw = Math.max(1, Math.min(26, band - 2));
+  const labelEvery = Math.ceil(cols.length / Math.max(1, Math.floor(iw / 70)));
+  const hl = el("rect", { y: 0, height: ih, fill: css("--wash"), "pointer-events": "none" });
+  hl.style.display = "none"; g.append(hl);
+  const pi = FluidUI.partialIndex(cols, D.generated_at);
+  cols.forEach((c, i) => {
+    const n0 = g.childNodes.length, x = i * band + (band - bw) / 2;
+    const segsUp = keys.filter(k => !down.has(k)).map(k => [k, Math.max(0, c.values.get(k) || 0)]).filter(s => s[1] > 0);
+    const segsDn = keys.filter(k => down.has(k)).map(k => [k, Math.max(0, c.values.get(k) || 0)]).filter(s => s[1] > 0);
+    const draw = (segs, sign) => {
+      let acc = 0;
+      segs.forEach(([k, v], j) => {
+        const val = opts.pct ? (totals[i] ? v / totals[i] * 100 : 0) : v;
+        const a = sy(sign * acc), b = sy(sign * (acc + val));
+        let y = Math.min(a, b), h = Math.abs(b - a);
+        const gap = j > 0 && h > 2 ? 2 : 0;
+        if (sign > 0) h -= gap; else { y += gap; h -= gap; }
+        if (h > 0) {
+          const last = j === segs.length - 1;
+          const r = last ? Math.min(4, bw / 2, h) : 0;
+          const p = el("path", { d: sign > 0 ? barPath(x, y, bw, h, r) : downPath(x, y, bw, h, r), fill: colorFor(k, C) });
+          g.append(p);
+        }
+        acc += val;
+      });
+    };
+    draw(segsUp, 1); draw(segsDn, -1);
+    if (i === pi) FluidUI.markPartial(g, n0);
+    if (i % labelEvery === 0) g.append(el("text", { x: x + bw / 2, y: ih + 18, "text-anchor": "middle" }, opts.xLabel(c)));
+    const hit = el("rect", { x: i * band, y: 0, width: band, height: ih, fill: "transparent", tabindex: 0 });
+    const show = evt => {
+      hl.setAttribute("x", i * band); hl.setAttribute("width", band); hl.style.display = "block";
+      const rows = segsUp.slice().reverse().concat(segsDn).map(([k, v]) => ({ color: colorFor(k, C), label: k,
+        value: opts.pct ? (totals[i] ? (v / totals[i] * 100).toFixed(1) + "%" : "–") : (down.has(k) ? "−" : "") + opts.fmt(v) }));
+      const total = opts.pct ? null : down.size ? { value: usd(ups[i] - dns[i]), label: "Net" } : keys.length > 1 ? { value: opts.fmt(ups[i]), label: "Total" } : null;
+      const r = hit.getBoundingClientRect();
+      showTip(evt.clientX != null ? evt : { clientX: r.x, clientY: r.y }, FluidUI.partialTitle(c.tipTitle, i === pi, D.generated_at), rows, total);
+    };
+    hit.addEventListener("pointermove", show); hit.addEventListener("focus", show);
+    const hide = () => { hl.style.display = "none"; hideTip(); };
+    hit.addEventListener("pointerleave", hide); hit.addEventListener("blur", hide);
+    g.append(hit);
+  });
+  // Net (revenue − expenses) of each bar as a line on top.
+  if (opts.netLine && down.size && !opts.pct) {
+    const cx = i => i * band + band / 2;
+    const d = cols.map((c, i) => (i ? "L" : "M") + cx(i) + "," + sy(ups[i] - dns[i])).join("");
+    const line = el("path", { d, fill: "none", stroke: css("--text-primary"), "stroke-width": 2, "stroke-linejoin": "round", "pointer-events": "none" });
+    g.append(line);
+    if (band >= 6) cols.forEach((c, i) => g.append(el("circle", { cx: cx(i), cy: sy(ups[i] - dns[i]), r: 2.5, fill: css("--text-primary"), "pointer-events": "none" })));
+    // Keep the hit areas on top of the line.
+    for (const h of [...g.querySelectorAll("rect[tabindex]")]) g.append(h);
+  }
+  host.append(svg);
+}
+function legend(host, keys, colors, toggle) {
+  host.replaceChildren();
+  if (keys.length < 2) return;
+  for (const k of keys) {
+    const s = el(toggle ? "button" : "span"); const i = el("i"); i.style.background = colorFor(k, colors);
+    s.append(i, document.createTextNode(k));
+    if (toggle) {
+      s.type = "button";
+      if (state.hidden.has(k)) s.classList.add("off");
+      s.setAttribute("aria-pressed", String(!state.hidden.has(k)));
+      s.title = "Hide or show this series";
+      s.addEventListener("click", () => { state.hidden.has(k) ? state.hidden.delete(k) : state.hidden.add(k); toggle(); });
+    }
+    host.append(s);
+  }
+}
+
+// ---------- time buckets ----------
+function bucketStart(ts, gran) {
+  const d = new Date(ts * 1000);
+  if (gran === "month") return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) / 1000;
+  if (gran === "quarter") return Date.UTC(d.getUTCFullYear(), Math.floor(d.getUTCMonth() / 3) * 3, 1) / 1000;
+  const day = (d.getUTCDay() + 6) % 7;
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day) / 1000;
+}
+function nextBucket(t, gran) {
+  const d = new Date(t * 1000);
+  if (gran === "week") return t + 7 * DAY;
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + (gran === "quarter" ? 3 : 1), 1) / 1000;
+}
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtBucket(t, gran) {
+  const d = new Date(t * 1000);
+  if (gran === "month") return MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear();
+  if (gran === "quarter") return "Q" + (Math.floor(d.getUTCMonth() / 3) + 1) + " " + d.getUTCFullYear();
+  return "Week of " + MONTHS[d.getUTCMonth()] + " " + d.getUTCDate() + ", " + d.getUTCFullYear();
+}
+
+// ---------- renderers ----------
+function renderKpis() {
+  const rr = runRates();
+  const rev = rr.liq + rr.vRev + rr.dex2, exp = rr.vExp + rr.fRew + rr.merkle + rr.fShare;
+  document.getElementById("k-rev").textContent = usd(rev);
+  document.getElementById("k-rev-d").textContent = `Liquidity fee ${usd(rr.liq)} · vault margins ${usd(rr.vRev)}` + (rr.dex2 >= 1 ? ` · DEX V2 ${usd(rr.dex2)}` : "");
+  document.getElementById("k-exp").textContent = usd(exp);
+  document.getElementById("k-exp-d").textContent = SOL
+    ? `Fluid share ${usd(rr.fShare)} · vault rewards ${usd(rr.vExp)} · jlToken ${usd(rr.fRew)}`
+    : `vault rewards ${usd(rr.vExp)} · fToken ${usd(rr.fRew)} · Merkle ${usd(rr.merkle)}`;
+  const when = state.range === "all" ? "all time" : state.range === "custom" ? `${dateStr(rangeStart())} to ${dateStr(rangeEnd() - 1)}` : `since ${dateStr(rangeStart())}`;
+  const pRev = sum(FLOWS.filter(f => f.side === "rev" && inRange(f.ts)), f => f.usd);
+  const pExp = sum(FLOWS.filter(f => f.side === "exp" && inRange(f.ts)), f => f.usd);
+  document.getElementById("k-per").textContent = usd(pRev);
+  document.getElementById("k-per-d").textContent = when;
+  document.getElementById("k-pexp").textContent = usd(pExp);
+  document.getElementById("k-pexp-d").textContent = "";
+  const net = pRev - pExp;
+  const kn = document.getElementById("k-net"); kn.textContent = (net > 0 ? "+" : "") + usd(net); kn.className = "v " + (net >= 0 ? "pos" : "neg");
+  document.getElementById("k-net-d").textContent = pExp > 0 ? `revenue covers ${pct(pRev / pExp * 100, 0)} of expenses` : "no expenses in period";
+  const uncol = sum(D.markets, m => m.uncollected_usd) + sum(D.vaults, v => Math.max(0, v.pending_usd || 0));
+  document.getElementById("k-uncol").textContent = usd(uncol);
+  const byHolder = h => sum(D.holdings.filter(x => x.holder === h), x => x.usd);
+  document.getElementById("k-tre").textContent = usd(sum(D.holdings, x => x.usd));
+  document.getElementById("k-tre-d").textContent = ETH_MAIN
+    ? `Reserve ${usd(byHolder("reserve"))} · treasury ${usd(byHolder("treasury"))} · buyback ${usd(byHolder("buyback"))}`
+    : "Reserve only";
+}
+
+function renderTimeSeries() {
+  const { tsMetric: m, tsMode: mode, tsGroup: grp, tsGran: gran } = state;
+  const host = document.getElementById("ts-chart");
+  let items, down = [];
+  if (m === "bb") {
+    items = D.swaps.filter(s => s.kind === "buyback").map(s => ({ ts: s.ts, key: grp === "asset" ? sym(s.token_in) : "FLUID bought", usd: s.sell_usd || 0 }));
+  } else if (m === "net") {
+    // Revenue keys above zero, expense keys below; an asset on both sides gets a suffix on the expense side.
+    const revAssets = new Set(FLOWS.filter(f => f.side === "rev").map(f => f.asset));
+    items = FLOWS.map(f => ({ ts: f.ts, side: f.side,
+      key: grp === "asset" ? (f.side === "exp" && revAssets.has(f.asset) ? f.asset + " (rewards)" : f.asset) : f.cat, usd: f.usd }));
+  } else {
+    items = FLOWS.filter(f => f.side === m).map(f => ({ ts: f.ts, key: grp === "asset" ? f.asset : f.cat, usd: f.usd }));
+  }
+  items = items.filter(x => inRange(x.ts));
+  document.getElementById("ts-hint").textContent = m === "net" ? "Revenue above zero, expenses below" :
+    m === "bb" ? "USD spent on buybacks" : "";
+  let keys;
+  if (m === "net") {
+    // Each side keeps its own top keys and its own "Other" bucket.
+    const side = s => { const t = new Map(); for (const x of items.filter(x => x.side === s)) t.set(x.key, (t.get(x.key) || 0) + x.usd); return t; };
+    const per = grp === "asset" ? 3 : MAX_SERIES;
+    const up = topKeys(side("rev"), per, "Other revenue"), dn = topKeys(side("exp"), per, "Other expenses");
+    const upSet = new Set(up), dnSet = new Set(dn);
+    for (const x of items) {
+      if (x.side === "rev" && !upSet.has(x.key)) x.key = "Other revenue";
+      if (x.side === "exp" && !dnSet.has(x.key)) x.key = "Other expenses";
+    }
+    keys = [...up, ...dn];
+    down = dn;
+  } else {
+    const totals = new Map();
+    for (const x of items) totals.set(x.key, (totals.get(x.key) || 0) + x.usd);
+    keys = topKeys(totals);
+  }
+  const colors = setColours(keys);
+  const named = new Set(keys);
+  const visible = keys.filter(k => !state.hidden.has(k));
+  const buckets = new Map();
+  for (const x of items) {
+    const b = bucketStart(x.ts, gran);
+    const k = named.has(x.key) ? x.key : "Other";
+    if (!buckets.has(b)) buckets.set(b, new Map());
+    const mm = buckets.get(b); mm.set(k, (mm.get(k) || 0) + x.usd);
+  }
+  const cols = [];
+  if (buckets.size) {
+    const first = state.range === "all" ? Math.min(...buckets.keys()) : bucketStart(rangeStart(), gran);
+    const last = bucketStart(Math.min(Date.now() / 1000, rangeEnd() - 1), gran);
+    const run = new Map();
+    for (let t = first; t <= last; t = nextBucket(t, gran)) {
+      let values = buckets.get(t) || new Map();
+      if (mode === "cum") { for (const [k, v] of values) run.set(k, (run.get(k) || 0) + v); values = new Map(run); }
+      cols.push({ t, values, tipTitle: fmtBucket(t, gran) });
+    }
+  }
+  stackedBars(host, cols, visible, {
+    pct: mode === "pct", fmt: usd, height: 340, colors, down: mode === "pct" ? [] : down, aria: "Fluid financials over time", netLine: m === "net",
+    xLabel: c => { const d = new Date(c.t * 1000); return gran === "quarter" ? "Q" + (Math.floor(d.getUTCMonth() / 3) + 1) + " " + String(d.getUTCFullYear()).slice(2) : MONTHS[d.getUTCMonth()] + " " + String(d.getUTCFullYear()).slice(2); },
+  });
+  const lg = document.getElementById("ts-legend");
+  legend(lg, keys, colors, renderTimeSeries);
+  if (m === "net" && mode !== "pct") { const sp = el("span"), i = el("i"); i.style.cssText = `background:${css("--text-primary")};height:2px;vertical-align:3px`; sp.append(i, document.createTextNode("Net (revenue − expenses)")); lg.append(sp); }
+}
+
+// ---------- gains and losses diagram ----------
+const AW = 1160, AH = 650;
+function svgText(parent, x, y, cls, text, anchor) {
+  const t = el("text", { x, y, class: cls }, text);
+  if (anchor) t.setAttribute("text-anchor", anchor);
+  parent.append(t); return t;
+}
+function archBox(g, cx, y, w, h, icon, title, sub, color, extra) {
+  const b = el("g", {});
+  b.append(el("rect", { x: cx - w / 2, y, width: w, height: h, rx: 10, class: "box" + (extra && extra.hub ? " hub" : "") }));
+  const ix = cx - w / 2 + 14, iy = y + (h - 38) / 2;
+  b.append(el("rect", { x: ix, y: iy, width: 38, height: 38, rx: 8, class: "ico" }));
+  const it = svgText(b, ix + 19, iy + 19, "ico-t", icon); it.setAttribute("fill", color);
+  const tx = ix + 52;
+  if (extra && extra.lines) {
+    svgText(b, tx, y + 24, "ttl", title); svgText(b, tx, y + 42, "sub", sub); svgText(b, tx, y + 60, "strong", extra.lines);
+  } else {
+    svgText(b, tx, y + h / 2 - 3, "ttl", title); svgText(b, tx, y + h / 2 + 15, "sub", sub);
+  }
+  g.append(b); return b;
+}
+function renderArch() {
+  const host = document.getElementById("arch");
+  host.replaceChildren();
+  const f = FLOWS.filter(x => inRange(x.ts));
+  const by = cat => sum(f.filter(x => x.cat === cat), x => x.usd);
+  const other = sum(D.transfers.filter(t => inRange(t.ts) && t.kind === "reserve_withdraw" && t.receiver_label === "other"), t => t.usd);
+  const mode = state.archMode, cap = state.archCap === "1";
+  const IN = css("--in"), OUT = css("--out");
+  // Sources (top), destinations (bottom), and the flows between them and the hub.
+  // DEX V2 only exists on Ethereum: elsewhere two sources, spread over the width.
+  const SRC = ETH_MAIN ? [
+    { x: 175, icon: "≋", title: "Liquidity Layer", sub: "Lending markets · DEX V1" },
+    { x: 580, icon: "▣", title: "Vaults", sub: "Rate magnifiers" },
+    { x: 985, icon: "⇄", title: "DEX V2", sub: "Protocol fees" },
+  ] : [
+    { x: 290, icon: "≋", title: "Liquidity Layer", sub: "Lending markets · DEX V1" },
+    { x: 870, icon: "▣", title: "Vaults", sub: "Rate magnifiers" },
+  ];
+  const DST = [
+    { x: 145, icon: "▣", title: "Vault users", sub: "Vault rewards" },
+    { x: 435, icon: "%", title: "Lenders", sub: "fToken rewards" },
+    SOL ? { x: 725, icon: "◆", title: "Fluid", sub: `Revenue share (${FLUID_SHARE}%)` } : { x: 725, icon: "✦", title: "Merkle claimants", sub: "FLUID and partner incentives" },
+    { x: 1015, icon: "↗", title: "Other receivers", sub: "Grants and other withdrawals" },
+  ];
+  const ins = [
+    { s: 0, lx: SRC[0].x, name: "Interest & DEX V1 fees", v: by(CAT.liq), tipSub: "Liquidity revenue collected to the Reserve (borrow interest fee + DEX V1 revenue cut)" },
+    { s: 1, lx: SRC[1].x, name: "Vault margins", v: by(CAT.vmargin), tipSub: "Vault rates above (borrow) or below (supply) the Liquidity rates, rebalanced to the Reserve" },
+    { s: 2, lx: 985, name: "DEX V2 fees", v: by(CAT.dex2), tipSub: "Protocol share of DEX V2 swap fees" },
+  ].filter(x => x.s < SRC.length);
+  const outs = [
+    { d: 0, lx: 145, name: "Vault rewards", v: by(CAT.vreward), tipSub: "Vault rates below (borrow) or above (supply) the Liquidity rates" },
+    { d: 1, lx: 435, name: "fToken rewards", v: by(CAT.freward), tipSub: "Rewards paid into the fTokens by the Reserve" },
+    ...(SOL ? [{ d: 2, lx: 725, name: "Fluid share", v: by(CAT.fshare), tipSub: `${FLUID_SHARE}% of the revenue (45% on Bitwise x Ethena) goes to Fluid` }] : [
+    { d: 2, lx: 650, name: "Merkle · FLUID", v: by(CAT.mfluid), tipSub: "FLUID claimed from Merkle distributors" },
+    { d: 2, lx: 805, name: "Merkle · partner", v: by(CAT.mpartner), tipSub: "Partner tokens claimed (may be funded by the partner)" }]),
+    { d: 3, lx: 1015, name: "Reserve withdrawals", v: other, cap: true, tipSub: ETH_MAIN ? "LogWithdrawFunds to receivers other than the treasury and the buyback contract" : "LogWithdrawFunds from the Reserve" },
+  ];
+  for (const x of ins) x.on = mode !== "exp" && x.v > 0;
+  for (const x of outs) x.on = mode !== "rev" && (!x.cap || cap) && x.v > 0;
+  const shown = [...ins, ...outs].filter(x => x.on);
+  const vmax = Math.max(1, ...shown.map(x => x.v));
+  const width = v => Math.max(2, 26 * v / vmax);
+
+  const svg = el("svg", { viewBox: `0 0 ${AW} ${AH}`, role: "img", "aria-label": "Protocol gains and losses over the selected period" });
+  const gl = el("g", {}), gp = el("g", {}), gn = el("g", {});
+  svg.append(gp, gl, gn);
+  host.append(svg);
+
+  const HX = 580, HY = 271, HB = 349, HW = 330, HH = 78;
+  const drawFlow = (x, d, color, labelY) => {
+    if (!x.on) { gp.append(el("path", { d, class: "zero" })); }
+    else {
+      const w = width(x.v), dot = Math.max(3, Math.min(8, w * 0.55));
+      gp.append(el("path", { d, class: "glow", stroke: color, "stroke-width": w + 8 }));
+      gp.append(el("path", { d, class: "core", stroke: color, "stroke-width": w }));
+      gp.append(el("path", { d, class: "dot", stroke: color, "stroke-width": dot, "stroke-dasharray": "0 14" }));
+    }
+    const hit = el("path", { d, class: "hit" });
+    const sign = outs.includes(x) ? "−" : "+";
+    hit.addEventListener("pointermove", evt => showTip(evt, x.name, [{ color, label: "in the selected period", value: (x.v ? sign : "") + usd(x.v) }], { value: "", label: x.tipSub }));
+    hit.addEventListener("pointerleave", hideTip);
+    gp.append(hit);
+    // label pill on the line
+    const lab = el("g", { class: "lbl" + (x.on ? "" : " off") });
+    const n = svgText(lab, x.lx, labelY - 3, "n", x.name);
+    const v = svgText(lab, x.lx, labelY + 14, "v", x.v ? sign + usd(x.v) : usd(0));
+    gl.append(lab);
+    const tw = Math.max(n.getComputedTextLength(), v.getComputedTextLength()) + 22;
+    lab.insertBefore(el("rect", { x: x.lx - tw / 2, y: labelY - 20, width: tw, height: 42, rx: 6 }), n);
+  };
+  for (const x of ins) {
+    const s = SRC[x.s], sy = 88, ly = 190, ex = HX + (x.lx - HX) * 0.1;
+    drawFlow(x, `M${s.x},${sy} C${s.x},${sy + 50} ${x.lx},${ly - 50} ${x.lx},${ly} C${x.lx},${ly + 55} ${ex},${HY - 45} ${ex},${HY}`, IN, ly);
+  }
+  for (const x of outs) {
+    const dd = DST[x.d], ly = 445, dy = 560, ex = HX + (x.lx - HX) * 0.1;
+    drawFlow(x, `M${ex},${HB} C${ex},${HB + 45} ${x.lx},${ly - 55} ${x.lx},${ly} C${x.lx},${ly + 50} ${dd.x},${dy - 50} ${dd.x},${dy}`, OUT, ly);
+  }
+  SRC.forEach((s, i) => { const b = archBox(gn, s.x, 24, 270, 64, s.icon, s.title, s.sub, IN); if (!ins.some(x => x.s === i && x.on)) b.classList.add("off"); });
+  DST.forEach((s, i) => { const b = archBox(gn, s.x, 560, 262, 64, s.icon, s.title, s.sub, OUT); if (!outs.some(x => x.d === i && x.on)) b.classList.add("off"); });
+  const rIn = sum(ins.filter(x => x.on), x => x.v), rOut = sum(outs.filter(x => x.on), x => x.v);
+  const net = rIn - rOut;
+  const line = mode === "rev" ? `Revenue in period +${usd(rIn)}` : mode === "exp" ? `Expenses in period −${usd(rOut)}` : `Net in period ${net >= 0 ? "+" : ""}${usd(net)}`;
+  // The hub is green when the period nets positive (revenues shown, net ≥ 0), orange otherwise.
+  const shownNet = mode === "rev" ? rIn : mode === "exp" ? -rOut : net, HUB = shownNet > 0 ? IN : OUT;
+  const hub = archBox(gn, HX, HY, HW, HH, "◆", `Protocol · ${usd(sum(D.holdings, h => h.usd))}`, `${ETH_MAIN ? "Reserve, treasury and buyback" : "Reserve"}, at ${dateStr(D.generated_at)}`, HUB, { hub: true, lines: line });
+  hub.querySelector("rect.box").style.stroke = HUB;
+  hub.querySelector("text.strong").style.fill = HUB;
+  // title with the effective period
+  const first = Math.min(...FLOWS.map(x => x.ts));
+  const from = state.range === "all" ? first : rangeStart();
+  const to = Math.min(Date.now() / 1000, rangeEnd() - 1, D.generated_at);
+  const fmt = ts => { const d = new Date(ts * 1000); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+  document.getElementById("arch-title").textContent = `Protocol gains and losses · ${fmt(from)} – ${fmt(to)}`;
+}
+
+function sortHead(cols, sortState, rerender) {
+  const tr = el("tr");
+  for (const c of cols) {
+    const th = el("th", { class: (c.n ? "n " : "") + (c.k ? "sort" : "") }, c.label);
+    if (c.title) th.title = c.title;
+    if (c.k) {
+      if (sortState.k === c.k) th.classList.add(sortState.dir > 0 ? "asc" : "desc");
+      th.addEventListener("click", () => { sortState.dir = sortState.k === c.k ? -sortState.dir : -1; sortState.k = c.k; rerender(); });
+    }
+    tr.append(th);
+  }
+  const th = el("thead"); th.append(tr); return th;
+}
+const cmp = (a, b) => (a == null) - (b == null) || (typeof a === "string" ? a.localeCompare(b) : a - b);
+function pager(host, page, pages, go, count) {
+  host.replaceChildren();
+  if (pages <= 1) { if (count != null) host.append(el("span", {}, `${count} rows`)); return; }
+  const prev = el("button", {}, "Previous"), next = el("button", {}, "Next");
+  prev.disabled = page === 0; next.disabled = page >= pages - 1;
+  prev.onclick = () => go(page - 1); next.onclick = () => go(page + 1);
+  host.append(el("span", {}, `${count} rows · page ${page + 1} of ${pages}`), prev, next);
+}
+function td(text, cls) { return el("td", cls ? { class: cls } : {}, text); }
+function tdNode(node, cls) { const t = el("td", cls ? { class: cls } : {}); t.append(node); return t; }
+function signed(v) { const s = el("span", { class: v > 0 ? "pos" : v < 0 ? "neg" : "muted" }, v > 0 ? "+" + usd(v) : usd(v)); return s; }
+
+// ---------- revenues by source and market ----------
+const SRC_LABEL = { liq: "Liquidity Layer", vault: "Vault margin", dex1: "DEX V1", dex2: "DEX V2" };
+const SRC_BADGE = { liq: "b-blue", vault: "b-green", dex1: "b-grey", dex2: "b-grey" };
+function revenueRows() {
+  const rows = [];
+  const add = (map, k, v) => map.set(k, (map.get(k) || 0) + v);
+  // Liquidity Layer: collections per token in the period; current run-rate from rates and balances.
+  const liq = new Map();
+  for (const f of FLOWS) if (f.cat === CAT.liq && inRange(f.ts)) add(liq, f.token, f.usd);
+  for (const m of D.markets) if ((m.revenue_usd_year || 0) > 1 && !liq.has(m.token)) liq.set(m.token, 0);
+  const mk = new Map(D.markets.map(m => [m.token, m]));
+  for (const [t, v] of liq) {
+    const m = mk.get(t);
+    rows.push({ src: "liq", market: sym(t), rev: v, rate: m ? m.revenue_usd_year : null,
+      detail: m ? `${pct(m.fee_pct, 0)} fee on ${pct(m.borrow_apr_pct)} borrow APR · ${usd(m.borrow_usd)} borrowed` : "" });
+  }
+  // Vault margins: rebalanced revenue per vault; run-rate = positive margins at current rates.
+  const vr = new Map();
+  for (const f of FLOWS) if (f.cat === CAT.vmargin && inRange(f.ts)) add(vr, f.vault, f.usd);
+  const margin = v => Math.max(0, v.supply_net_usd_year || 0) + Math.max(0, v.borrow_net_usd_year || 0);
+  for (const v of D.vaults) if (margin(v) > 1 && !vr.has(v.id)) vr.set(v.id, 0);
+  for (const [id, x] of vr) {
+    const v = vaultById.get(id);
+    rows.push({ src: "vault", market: v ? vaultLabel(v) : "#" + id, rev: x, rate: v ? margin(v) : null, href: v && `${EXPLORER}/address/${v.address}`,
+      detail: v ? `borrow ${pct(v.borrow_rate_liquidity_pct)} → ${pct(v.borrow_rate_vault_pct)} · supply ${pct(v.supply_rate_liquidity_pct)} → ${pct(v.supply_rate_vault_pct)}` : "" });
+  }
+  // DEX V1 revenue cut (estimated, already inside the Liquidity collections).
+  if (DEX1.length) {
+    const end = Math.max(...DEX1.map(x => x.ts)) + DAY / 2;
+    const per = new Map();
+    for (const x of DEX1) { if (!per.has(x.pool)) per.set(x.pool, []); per.get(x.pool).push(x); }
+    const byAddr = new Map(DEX.dexes.map(d => [d.address, d]));
+    for (const [pool, list] of per) {
+      const d = byAddr.get(pool);
+      rows.push({ src: "dex1", market: list[0].label, rev: sum(list.filter(x => inRange(x.ts)), x => x.usd), rate: pace30(list, end), inLiq: true,
+        href: `${EXPLORER}/address/${pool}`, detail: d ? `${pct(d.fee_pct, d.fee_pct < 0.01 ? 4 : 3)} fee × ${pct(d.revenue_cut_pct, 0)} cut` : "" });
+    }
+  }
+  // DEX V2 protocol fees.
+  if (DEX2) {
+    const end = DEX2.block_ts;
+    for (const p of DEX2.pools) {
+      const list = FLOWS.filter(f => f.cat === CAT.dex2 && f.pool === p.key);
+      rows.push({ src: "dex2", market: `D${p.dex_type} ${p.pair}`, rev: sum(list.filter(x => inRange(x.ts)), x => x.usd), rate: pace30(list, end),
+        detail: `${pct(p.lp_fee_pct, 3)} LP fee · ${pct(p.protocol_cut_pct, 0)} protocol cut` });
+    }
+  }
+  return rows;
+}
+function revCell(v, sub, muted) { const c = td(v, "n" + (muted ? " muted" : "")); if (sub) c.append(el("span", { class: "sub2" }, sub)); return c; }
+function renderRevenues() {
+  const all = revenueRows();
+  const total = sum(all.filter(r => !r.inLiq), r => r.rev), totalRate = sum(all.filter(r => !r.inLiq), r => r.rate);
+  let rows = all.filter(r => r.rev >= 0.5 || (r.rate || 0) >= 1);
+  if (state.rFilter === "liq") rows = rows.filter(r => r.src === "liq");
+  if (state.rFilter === "vault") rows = rows.filter(r => r.src === "vault");
+  if (state.rFilter === "dex") rows = rows.filter(r => r.src === "dex1" || r.src === "dex2");
+  if (state.rq) { const q = state.rq.toLowerCase(); rows = rows.filter(r => r.market.toLowerCase().includes(q)); }
+  const key = { src: r => SRC_LABEL[r.src], market: r => r.market, rev: r => r.rev, rate: r => r.rate };
+  rows.sort((a, b) => state.rSort.dir * cmp(key[state.rSort.k](a), key[state.rSort.k](b)));
+  const per = 10, pages = Math.ceil(rows.length / per);
+  state.rPage = Math.min(state.rPage, Math.max(0, pages - 1));
+  const t = document.getElementById("t-revenues");
+  t.replaceChildren(sortHead([
+    { label: "Source", k: "src" }, { label: "Market", k: "market" },
+    { label: "Revenue", k: "rev", n: 1, title: "Realised in the selected period, with its share of the total" },
+    { label: "Run-rate", k: "rate", n: 1, title: "Liquidity and vaults: current rates and balances. DEX: last 30 days of the data, annualised" },
+  ], state.rSort, renderRevenues));
+  const tb = el("tbody");
+  for (const r of rows.slice(state.rPage * per, state.rPage * per + per)) {
+    const tr = el("tr");
+    const src = tdNode(el("span", { class: "badge " + SRC_BADGE[r.src] }, SRC_LABEL[r.src]));
+    if (r.inLiq) src.append(el("span", { class: "sub2", title: "Estimated from swap volume. The cut stays in the Liquidity balance and is collected with the Liquidity revenue, so it is not added to the total" }, "in Liquidity"));
+    const share = total ? r.rev / total * 100 : null;
+    const mk = r.href ? tdNode(link(r.href, r.market)) : td(r.market);
+    if (r.detail) mk.append(el("span", { class: "sub2" }, r.detail));
+    tr.append(src, mk,
+      revCell(usd(r.rev), r.inLiq ? "not in total" : share == null ? "" : pct(share, 1), r.inLiq), td(usd(r.rate), "n"));
+    tb.append(tr);
+  }
+  if (!rows.length) { const tr = el("tr"); tr.append(el("td", { colspan: 4, class: "muted" }, "No revenue in this period")); tb.append(tr); }
+  const tf = el("tfoot"), fr = el("tr");
+  fr.append(td("Total"), td(ETH_MAIN ? "Liquidity Layer + vault margins + DEX V2" : "Liquidity Layer + vault margins"), td(usd(total), "n"), td(usd(totalRate), "n"));
+  tf.append(fr);
+  t.append(tb, tf);
+  // Pie: by source, or by market inside one source (the DEX V1 cut is inside the Liquidity collections: left out).
+  {
+    let pr = all.filter(r => !r.inLiq && r.rev > 0);
+    if (state.rFilter === "liq") pr = pr.filter(r => r.src === "liq");
+    if (state.rFilter === "vault") pr = pr.filter(r => r.src === "vault");
+    if (state.rFilter === "dex") pr = pr.filter(r => r.src === "dex2");
+    const tot = new Map();
+    for (const r of pr) { const k = state.rFilter === "all" ? SRC_LABEL[r.src] : r.market; tot.set(k, (tot.get(k) || 0) + r.rev); }
+    const keys = topKeys(tot), named = new Set(keys), agg = new Map();
+    for (const [k, v] of tot) { const kk = named.has(k) ? k : "Other"; agg.set(kk, (agg.get(kk) || 0) + v); }
+    const colors = setColours(keys);
+    donut(document.getElementById("rev-pie"), keys.map(k => ({ label: k, value: agg.get(k) || 0, color: colorFor(k, colors) })).sort((a, b) => b.value - a.value),
+      { value: usd(sum(pr, r => r.rev)), sub: "revenue in period" }, "No revenue in this period");
+  }
+  const dex1 = sum(all.filter(r => r.inLiq), r => r.rev);
+  document.getElementById("rev-hint").textContent = `incl. ~${usd(dex1)} DEX V1 revenue cut`;
+  pager(document.getElementById("p-revenues"), state.rPage, pages, p => { state.rPage = p; renderRevenues(); }, rows.length);
+}
+
+// ---------- donut ----------
+function arcPath(cx, cy, r0, r1, a0, a1) {
+  const p = (r, a) => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
+  const large = a1 - a0 > Math.PI ? 1 : 0;
+  const [x0, y0] = p(r1, a0), [x1, y1] = p(r1, a1), [x2, y2] = p(r0, a1), [x3, y3] = p(r0, a0);
+  return `M${x0},${y0}A${r1},${r1} 0 ${large} 1 ${x1},${y1}L${x2},${y2}A${r0},${r0} 0 ${large} 0 ${x3},${y3}Z`;
+}
+/** rows: [{label, value, color}] */
+function donut(host, rows, center, empty) {
+  host.replaceChildren();
+  rows = rows.filter(r => r.value > 0);
+  const total = sum(rows, r => r.value);
+  if (!total) { host.append(el("div", { class: "empty", style: "flex:1" }, empty)); return; }
+  const S = 200, c = S / 2, R1 = 94, R0 = 60;
+  const svg = el("svg", { viewBox: `0 0 ${S} ${S}`, width: S, height: S, role: "img", "aria-label": center.sub });
+  const list = el("div", { class: "pl" });
+  let a = 0;
+  const surface = css("--surface-1");
+  rows.forEach(r => {
+    const span = r.value / total * Math.PI * 2;
+    const a1 = a + span;
+    const shape = rows.length === 1
+      ? el("circle", { cx: c, cy: c, r: (R0 + R1) / 2, fill: "none", stroke: r.color, "stroke-width": R1 - R0 })
+      : el("path", { d: arcPath(c, c, R0, R1, a, a1 - 1e-6), fill: r.color, stroke: surface, "stroke-width": 2, "stroke-linejoin": "round" });
+    const row = el("div");
+    const sw = el("i"); sw.style.background = r.color;
+    row.append(sw, el("span", {}, r.label), el("span", { class: "val" }, usd(r.value)), el("span", { class: "sh" }, pct(r.value / total * 100, 1)));
+    const on = evt => { row.classList.add("hl"); shape.style.opacity = 1; svg.querySelectorAll("path,circle").forEach(p => { if (p !== shape) p.style.opacity = .45; });
+      if (evt && evt.clientX != null) showTip(evt, r.label, [{ color: r.color, label: pct(r.value / total * 100, 1) + " of total", value: usd(r.value) }]); };
+    const off = () => { row.classList.remove("hl"); svg.querySelectorAll("path,circle").forEach(p => p.style.opacity = ""); hideTip(); };
+    shape.addEventListener("pointermove", on); shape.addEventListener("pointerleave", off);
+    row.addEventListener("pointerenter", () => on()); row.addEventListener("pointerleave", off);
+    svg.append(shape); list.append(row);
+    a = a1;
+  });
+  svgText(svg, c, c + 2, "c-t", center.value);
+  svgText(svg, c, c + 20, "c-s", center.sub);
+  host.append(svg, list);
+}
+
+function renderExpenses() {
+  const f = FLOWS.filter(x => x.side === "exp" && inRange(x.ts));
+  const cats = SOL ? [CAT.fshare, CAT.vreward, CAT.freward] : [CAT.vreward, CAT.freward, CAT.mfluid, CAT.mpartner];
+  const colors = setColours(cats);
+  const rows = cats.map(c => ({ label: c.replace("Merkle incentives (other tokens)", "Merkle (partner tokens)").replace("Merkle incentives (FLUID)", "Merkle (FLUID)"), value: sum(f.filter(x => x.cat === c), x => x.usd), color: colorFor(c, colors) })).sort((a, b) => b.value - a.value);
+  donut(document.getElementById("exp-pie"), rows, { value: usd(sum(f, x => x.usd)), sub: "expenses in period" }, "No expenses in this period");
+  document.getElementById("exp-hint").textContent = `${usd(sum(f, x => x.usd))} in the period`;
+  const t = document.getElementById("t-merkle");
+  t.replaceChildren();
+  if (SOL) { fluidShareTable(t, f); return; }
+  // Merkle programs
+  const head = el("thead"), hr = el("tr");
+  for (const [l, n] of [["Merkle program", 0], ["Token", 0], ["Claimed", 1], ["USD", 1], ["Last claim", 1]]) hr.append(el("th", n ? { class: "n" } : {}, l));
+  head.append(hr); t.append(head);
+  const tb = el("tbody");
+  const progs = D.merkle_programs.map(p => {
+    const c = D.merkle_claims.filter(x => x.program === p.id && inRange(x.day + DAY / 2));
+    return { p, amount: sum(c, x => x.amount), usd: sum(c, x => x.usd), last: Math.max(0, ...c.map(x => x.day)) };
+  }).filter(x => x.amount > 0).sort((a, b) => b.usd - a.usd);
+  for (const x of progs) {
+    const tr = el("tr");
+    const name = tdNode(addrLink(x.p.contract, x.p.id), "wrap");
+    if (x.p.reward_token !== FLUID) name.append(el("span", { class: "pill", title: "Partner token: may be funded by the partner" }, "partner"));
+    tr.append(name, td(sym(x.p.reward_token)), td(num(x.amount), "n"), td(usd(x.usd), "n"), td(x.last ? dateStr(x.last) : "–", "n"));
+    tb.append(tr);
+  }
+  if (!progs.length) { const tr = el("tr"); const c = el("td", { colspan: 5, class: "muted" }, "No Merkle claims in this period"); tr.append(c); tb.append(tr); }
+  t.append(tb);
+}
+
+/** Jupiter Lend: revenue shared with Fluid in the period, by source and share rate. */
+function fluidShareTable(t, f) {
+  const head = el("thead"), hr = el("tr");
+  for (const [l, n] of [["Revenue shared with Fluid", 0], ["Fluid share", 1], ["Revenue", 1], ["To Fluid", 1]]) hr.append(el("th", n ? { class: "n" } : {}, l));
+  head.append(hr); t.append(head);
+  const tb = el("tbody"), groups = new Map();
+  for (const x of f.filter(x => x.cat === CAT.fshare)) {
+    const exc = FLUID_SHARE_EXCEPT.find(e => e.pct === x.sharePct && e.re.test(x.asset));
+    const k = (exc ? exc.label : x.src === CAT.liq ? "Liquidity Layer (borrow interest)" : "Vault margins") + "|" + x.sharePct;
+    const g = groups.get(k) || { label: k.split("|")[0], pct: x.sharePct, rev: 0, out: 0 };
+    g.rev += x.usd * 100 / x.sharePct; g.out += x.usd; groups.set(k, g);
+  }
+  const rows = [...groups.values()].sort((a, b) => b.out - a.out);
+  for (const g of rows) { const tr = el("tr"); tr.append(td(g.label), td(pct(g.pct, 0), "n"), td(usd(g.rev), "n"), td(usd(g.out), "n")); tb.append(tr); }
+  if (!rows.length) { const tr = el("tr"); tr.append(el("td", { colspan: 4, class: "muted" }, "No revenue in this period")); tb.append(tr); }
+  t.append(tb);
+  if (rows.length) {
+    const tf = el("tfoot"), fr = el("tr"), rev = sum(rows, g => g.rev), out = sum(rows, g => g.out);
+    fr.append(td("Total"), td(rev ? pct(out / rev * 100, 1) : "–", "n"), td(usd(rev), "n"), td(usd(out), "n"));
+    tf.append(fr); t.append(tf);
+  }
+}
+
+function assetClass(h) {
+  const a = h.underlying || h.token;
+  const s = (sym(a) || "").toUpperCase();
+  if (h.token === FLUID) return "FLUID";
+  const t = D.tokens[a] || {}, p = t.price_usd;
+  const eth = (D.tokens["0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"] || {}).price_usd;
+  if (p && p > 0.9 && p < 1.3) return "Stablecoin";
+  if (s.includes("ETH") || (eth && p > eth * 0.9 && p < eth * 1.6)) return "ETH correlated";
+  if (s.includes("BTC")) return "BTC correlated";
+  return "Other";
+}
+function renderTreasury() {
+  const rows = D.holdings.filter(h => (h.usd || 0) >= 1);
+  const keyOf = h => state.trGroup === "holder" ? h.holder[0].toUpperCase() + h.holder.slice(1) : state.trGroup === "token" ? sym(h.token) : assetClass(h);
+  const totals = new Map();
+  for (const h of rows) totals.set(keyOf(h), (totals.get(keyOf(h)) || 0) + h.usd);
+  const keys = topKeys(totals);
+  const colors = setColours(keys);
+  const named = new Set(keys);
+  const agg = new Map();
+  for (const [k, v] of totals) { const kk = named.has(k) ? k : "Other"; agg.set(kk, (agg.get(kk) || 0) + v); }
+  const total = sum(rows, h => h.usd);
+  donut(document.getElementById("tr-pie"), keys.map(k => ({ label: k, value: agg.get(k) || 0, color: colorFor(k, colors) })),
+    { value: usd(total), sub: "treasury value" }, "No balances");
+  const t = document.getElementById("t-treasury");
+  t.replaceChildren();
+  const head = el("thead"), hr = el("tr");
+  for (const [l, n] of [["Token", 0], ["Holder", 0], ["Amount", 1], ["Value", 1]]) hr.append(el("th", n ? { class: "n" } : {}, l));
+  head.append(hr);
+  const tb = el("tbody");
+  for (const h of rows.slice().sort((a, b) => b.usd - a.usd).slice(0, 10)) {
+    const tr = el("tr");
+    const name = td(sym(h.token));
+    if (h.underlying) name.append(el("span", { class: "pill" }, "→ " + sym(h.underlying)));
+    tr.append(name, tdNode(addrLink(D.addresses[h.holder], h.holder)), td(num(h.amount), "n"), td(usd(h.usd), "n"));
+    tb.append(tr);
+  }
+  const tf = el("tfoot"), fr = el("tr");
+  fr.append(td(`Total (${rows.length} balances)`), td(""), td(""), td(usd(total), "n")); tf.append(fr);
+  t.append(head, tb, tf);
+}
+
+function renderAll() {
+  renderKpis(); renderTimeSeries(); renderArch(); renderRevenues(); renderExpenses(); renderTreasury();
+}
+function bindSeg(id, key, after) {
+  const host = document.getElementById(id);
+  host.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    host.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    state[key] = b.dataset.v;
+    (after || renderAll)();
+  });
+}
+async function loadJson(url, required) {
+  if (!url) return null;
+  try {
+    const r = await fetch(url, { cache: "no-cache" });
+    if (!r.ok) throw new Error(r.status + " " + r.statusText);
+    return await r.json();
+  } catch (e) { if (required) throw e; return null; }
+}
+
+async function main() {
+  try {
+    [D, DEX, DEXH, DEX2] = await Promise.all([DATA_URL, `../data/${CHAIN}/dex.json`, `../data/${CHAIN}/dex-history.json`, ETH_MAIN ? `../data/${CHAIN}/dex-v2.json` : null]
+      .map((u, i) => loadJson(u, i === 0)));
+  } catch (e) {
+    document.querySelector(".wrap").append(el("div", { class: "card empty" }, `Could not load ${DATA_URL} (${e.message}). Run: cargo run --release -- financials`));
+    return;
+  }
+  for (const v of D.vaults) vaultById.set(v.id, v);
+  buildFlows();
+  buildDexFlows();
+  const notes = [];
+  if (!DEX || !DEXH) notes.push("DEX V1 data not found (dex.json, dex-history.json): run cargo run --release -- dex.");
+  if (!DEX2 && FluidChain.id === "1") notes.push("DEX V2 data not found (dex-v2.json): run cargo run --release -- dex-v2.");
+  document.getElementById("meta").textContent = `Block ${D.block.toLocaleString("en-US")} · updated ${new Date(D.generated_at * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  document.getElementById("notes").replaceChildren(...notes.map(n => el("div", {}, "· " + n)));
+  FluidUI.rangePicker(document.getElementById("f-range"), {
+    min: () => FLOWS.length ? Math.min(...FLOWS.map(x => x.ts)) : null,
+    onChange: v => { state.range = v.range; state.from = v.from; state.to = v.to; state.rPage = 0; renderAll(); },
+  });
+  FluidUI.timeSlider(document.getElementById("ts-chart"), { sum: true, series: () => FLOWS.filter(f => f.side === "rev").map(f => [f.ts, f.usd]) });
+  if (!ETH_MAIN) {
+    document.querySelector('#ts-metric [data-v="bb"]').remove();
+    document.getElementById("tre-hint").textContent = "Current Reserve balances";
+  }
+  bindSeg("ts-metric", "tsMetric", () => { state.hidden.clear(); renderTimeSeries(); });
+  bindSeg("ts-mode", "tsMode", renderTimeSeries);
+  bindSeg("ts-group", "tsGroup", () => { state.hidden.clear(); renderTimeSeries(); });
+  bindSeg("ts-gran", "tsGran", renderTimeSeries);
+  bindSeg("arch-mode", "archMode", renderArch);
+  bindSeg("arch-cap", "archCap", renderArch);
+  bindSeg("r-filter", "rFilter", () => { state.rPage = 0; renderRevenues(); });
+  bindSeg("tr-group", "trGroup", renderTreasury);
+  document.getElementById("rq").addEventListener("input", e => { state.rq = e.target.value; state.rPage = 0; renderRevenues(); });
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderTimeSeries, 150); });
+  renderAll();
+}
+main();
+</script>
+</body>
+</html>

@@ -1,0 +1,4034 @@
+[
+ {
+  "type": "constructor",
+  "inputs": [
+   {
+    "name": "factory_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "liquidityResolver_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "name": "FACTORY",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "contract IFluidVaultFactory"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "LIQUIDITY_RESOLVER",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "contract IFluidLiquidityResolver"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "calculateDoubleIntUintMapping",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "slot_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "key1_",
+    "type": "int256",
+    "internalType": "int256"
+   },
+   {
+    "name": "key2_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "stateMutability": "pure"
+ },
+ {
+  "name": "calculateStorageSlotIntMapping",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "slot_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "key_",
+    "type": "int256",
+    "internalType": "int256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "stateMutability": "pure"
+ },
+ {
+  "name": "calculateStorageSlotUintMapping",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "slot_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "key_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "stateMutability": "pure"
+ },
+ {
+  "name": "getAbsorbedDustDebt",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getAbsorbedLiquidityRaw",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getAllVaultsAddresses",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "vaults_",
+    "type": "address[]",
+    "internalType": "address[]"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getAllVaultsLiquidation",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "liquidationsData_",
+    "type": "tuple[]",
+    "components": [
+     {
+      "name": "vault",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token0In",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token0Out",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token1In",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token1Out",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "inAmt",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "outAmt",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "inAmtWithAbsorb",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "outAmtWithAbsorb",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "absorbAvailable",
+      "type": "bool",
+      "internalType": "bool"
+     }
+    ],
+    "internalType": "struct Structs.LiquidationStruct[]"
+   }
+  ],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "name": "getBranchDataRaw",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "branch_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getContractForDeployerIndex",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "index_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getDexFromAddress",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getMultipleVaultsLiquidation",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vaults_",
+    "type": "address[]",
+    "internalType": "address[]"
+   },
+   {
+    "name": "tokensInAmt_",
+    "type": "uint256[]",
+    "internalType": "uint256[]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "liquidationsData_",
+    "type": "tuple[]",
+    "components": [
+     {
+      "name": "vault",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token0In",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token0Out",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token1In",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token1Out",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "inAmt",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "outAmt",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "inAmtWithAbsorb",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "outAmtWithAbsorb",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "absorbAvailable",
+      "type": "bool",
+      "internalType": "bool"
+     }
+    ],
+    "internalType": "struct Structs.LiquidationStruct[]"
+   }
+  ],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "name": "getPositionDataRaw",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "positionId_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getRateRaw",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getRebalancer",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getTickDataRaw",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "tick_",
+    "type": "int256",
+    "internalType": "int256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getTickHasDebtRaw",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "key_",
+    "type": "int256",
+    "internalType": "int256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getTickIdDataRaw",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "tick_",
+    "type": "int256",
+    "internalType": "int256"
+   },
+   {
+    "name": "id_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getTokenConfig",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "nftId_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getTotalVaults",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getVaultAbsorb",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "absorbData_",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "vault",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "absorbAvailable",
+      "type": "bool",
+      "internalType": "bool"
+     }
+    ],
+    "internalType": "struct Structs.AbsorbStruct"
+   }
+  ],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "name": "getVaultAddress",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vaultId_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getVaultEntireData",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "vaultData_",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "vault",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "isSmartCol",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "isSmartDebt",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "constantVariables",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "liquidity",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "factory",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "operateImplementation",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "adminImplementation",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "secondaryImplementation",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "deployer",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "supply",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "borrow",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "supplyToken",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "token0",
+          "type": "address",
+          "internalType": "address"
+         },
+         {
+          "name": "token1",
+          "type": "address",
+          "internalType": "address"
+         }
+        ],
+        "internalType": "struct IFluidVault.Tokens"
+       },
+       {
+        "name": "borrowToken",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "token0",
+          "type": "address",
+          "internalType": "address"
+         },
+         {
+          "name": "token1",
+          "type": "address",
+          "internalType": "address"
+         }
+        ],
+        "internalType": "struct IFluidVault.Tokens"
+       },
+       {
+        "name": "vaultId",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "vaultType",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyExchangePriceSlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "borrowExchangePriceSlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "userSupplySlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "userBorrowSlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       }
+      ],
+      "internalType": "struct IFluidVault.ConstantViews"
+     },
+     {
+      "name": "configs",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "supplyRateMagnifier",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "borrowRateMagnifier",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "collateralFactor",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "liquidationThreshold",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "liquidationMaxLimit",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "withdrawalGap",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "liquidationPenalty",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "borrowFee",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "oracle",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "oraclePriceOperate",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "oraclePriceLiquidate",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "rebalancer",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.Configs"
+     },
+     {
+      "name": "exchangePricesAndRates",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "lastStoredLiquiditySupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastStoredLiquidityBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastStoredVaultSupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastStoredVaultBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "liquiditySupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "liquidityBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "vaultSupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "vaultBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyRateLiquidity",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowRateLiquidity",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyRateVault",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "borrowRateVault",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "rewardsOrFeeRateSupply",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "rewardsOrFeeRateBorrow",
+        "type": "int256",
+        "internalType": "int256"
+       }
+      ],
+      "internalType": "struct Structs.ExchangePricesAndRates"
+     },
+     {
+      "name": "totalSupplyAndBorrow",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "totalSupplyVault",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBorrowVault",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalSupplyLiquidityOrDex",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBorrowLiquidityOrDex",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "absorbedSupply",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "absorbedBorrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.TotalSupplyAndBorrow"
+     },
+     {
+      "name": "limitsAndAvailability",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "withdrawLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimitUtilization",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "minimumBorrowing",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.LimitsAndAvailability"
+     },
+     {
+      "name": "vaultState",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "totalPositions",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "topTick",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "currentBranch",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBranch",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBorrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalSupply",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "currentBranchState",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "status",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "minimaTick",
+          "type": "int256",
+          "internalType": "int256"
+         },
+         {
+          "name": "debtFactor",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "partials",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "debtLiquidity",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "baseBranchId",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "baseBranchMinima",
+          "type": "int256",
+          "internalType": "int256"
+         }
+        ],
+        "internalType": "struct Structs.CurrentBranchState"
+       }
+      ],
+      "internalType": "struct Structs.VaultState"
+     },
+     {
+      "name": "liquidityUserSupplyData",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "modeWithInterest",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "supply",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawalLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandPercent",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandDuration",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "baseWithdrawalLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "decayEndTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "decayAmount",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.UserSupplyData"
+     },
+     {
+      "name": "liquidityUserBorrowData",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "modeWithInterest",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "borrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandPercent",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandDuration",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "baseBorrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "maxBorrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimitUtilization",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.UserBorrowData"
+     }
+    ],
+    "internalType": "struct Structs.VaultEntireData"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getVaultId",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "id_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getVaultLiquidation",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "tokenInAmt_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "liquidationData_",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "vault",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token0In",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token0Out",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token1In",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "token1Out",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "inAmt",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "outAmt",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "inAmtWithAbsorb",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "outAmtWithAbsorb",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "absorbAvailable",
+      "type": "bool",
+      "internalType": "bool"
+     }
+    ],
+    "internalType": "struct Structs.LiquidationStruct"
+   }
+  ],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "name": "getVaultState",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "vaultState_",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "totalPositions",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "topTick",
+      "type": "int256",
+      "internalType": "int256"
+     },
+     {
+      "name": "currentBranch",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "totalBranch",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "totalBorrow",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "totalSupply",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "currentBranchState",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "status",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "minimaTick",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "debtFactor",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "partials",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "debtLiquidity",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "baseBranchId",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "baseBranchMinima",
+        "type": "int256",
+        "internalType": "int256"
+       }
+      ],
+      "internalType": "struct Structs.CurrentBranchState"
+     }
+    ],
+    "internalType": "struct Structs.VaultState"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getVaultType",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "vaultType_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getVaultVariables2Raw",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getVaultVariablesRaw",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getVaultsAbsorb",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "absorbData_",
+    "type": "tuple[]",
+    "components": [
+     {
+      "name": "vault",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "absorbAvailable",
+      "type": "bool",
+      "internalType": "bool"
+     }
+    ],
+    "internalType": "struct Structs.AbsorbStruct[]"
+   }
+  ],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "name": "getVaultsAbsorb",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vaults_",
+    "type": "address[]",
+    "internalType": "address[]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "absorbData_",
+    "type": "tuple[]",
+    "components": [
+     {
+      "name": "vault",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "absorbAvailable",
+      "type": "bool",
+      "internalType": "bool"
+     }
+    ],
+    "internalType": "struct Structs.AbsorbStruct[]"
+   }
+  ],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "name": "getVaultsEntireData",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "vaults_",
+    "type": "address[]",
+    "internalType": "address[]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "vaultsData_",
+    "type": "tuple[]",
+    "components": [
+     {
+      "name": "vault",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "isSmartCol",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "isSmartDebt",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "constantVariables",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "liquidity",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "factory",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "operateImplementation",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "adminImplementation",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "secondaryImplementation",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "deployer",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "supply",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "borrow",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "supplyToken",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "token0",
+          "type": "address",
+          "internalType": "address"
+         },
+         {
+          "name": "token1",
+          "type": "address",
+          "internalType": "address"
+         }
+        ],
+        "internalType": "struct IFluidVault.Tokens"
+       },
+       {
+        "name": "borrowToken",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "token0",
+          "type": "address",
+          "internalType": "address"
+         },
+         {
+          "name": "token1",
+          "type": "address",
+          "internalType": "address"
+         }
+        ],
+        "internalType": "struct IFluidVault.Tokens"
+       },
+       {
+        "name": "vaultId",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "vaultType",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyExchangePriceSlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "borrowExchangePriceSlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "userSupplySlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "userBorrowSlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       }
+      ],
+      "internalType": "struct IFluidVault.ConstantViews"
+     },
+     {
+      "name": "configs",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "supplyRateMagnifier",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "borrowRateMagnifier",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "collateralFactor",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "liquidationThreshold",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "liquidationMaxLimit",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "withdrawalGap",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "liquidationPenalty",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "borrowFee",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "oracle",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "oraclePriceOperate",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "oraclePriceLiquidate",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "rebalancer",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.Configs"
+     },
+     {
+      "name": "exchangePricesAndRates",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "lastStoredLiquiditySupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastStoredLiquidityBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastStoredVaultSupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastStoredVaultBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "liquiditySupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "liquidityBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "vaultSupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "vaultBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyRateLiquidity",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowRateLiquidity",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyRateVault",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "borrowRateVault",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "rewardsOrFeeRateSupply",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "rewardsOrFeeRateBorrow",
+        "type": "int256",
+        "internalType": "int256"
+       }
+      ],
+      "internalType": "struct Structs.ExchangePricesAndRates"
+     },
+     {
+      "name": "totalSupplyAndBorrow",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "totalSupplyVault",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBorrowVault",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalSupplyLiquidityOrDex",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBorrowLiquidityOrDex",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "absorbedSupply",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "absorbedBorrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.TotalSupplyAndBorrow"
+     },
+     {
+      "name": "limitsAndAvailability",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "withdrawLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimitUtilization",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "minimumBorrowing",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.LimitsAndAvailability"
+     },
+     {
+      "name": "vaultState",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "totalPositions",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "topTick",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "currentBranch",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBranch",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBorrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalSupply",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "currentBranchState",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "status",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "minimaTick",
+          "type": "int256",
+          "internalType": "int256"
+         },
+         {
+          "name": "debtFactor",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "partials",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "debtLiquidity",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "baseBranchId",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "baseBranchMinima",
+          "type": "int256",
+          "internalType": "int256"
+         }
+        ],
+        "internalType": "struct Structs.CurrentBranchState"
+       }
+      ],
+      "internalType": "struct Structs.VaultState"
+     },
+     {
+      "name": "liquidityUserSupplyData",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "modeWithInterest",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "supply",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawalLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandPercent",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandDuration",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "baseWithdrawalLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "decayEndTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "decayAmount",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.UserSupplyData"
+     },
+     {
+      "name": "liquidityUserBorrowData",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "modeWithInterest",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "borrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandPercent",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandDuration",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "baseBorrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "maxBorrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimitUtilization",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.UserBorrowData"
+     }
+    ],
+    "internalType": "struct Structs.VaultEntireData[]"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "getVaultsEntireData",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "vaultsData_",
+    "type": "tuple[]",
+    "components": [
+     {
+      "name": "vault",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "isSmartCol",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "isSmartDebt",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "constantVariables",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "liquidity",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "factory",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "operateImplementation",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "adminImplementation",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "secondaryImplementation",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "deployer",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "supply",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "borrow",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "supplyToken",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "token0",
+          "type": "address",
+          "internalType": "address"
+         },
+         {
+          "name": "token1",
+          "type": "address",
+          "internalType": "address"
+         }
+        ],
+        "internalType": "struct IFluidVault.Tokens"
+       },
+       {
+        "name": "borrowToken",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "token0",
+          "type": "address",
+          "internalType": "address"
+         },
+         {
+          "name": "token1",
+          "type": "address",
+          "internalType": "address"
+         }
+        ],
+        "internalType": "struct IFluidVault.Tokens"
+       },
+       {
+        "name": "vaultId",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "vaultType",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyExchangePriceSlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "borrowExchangePriceSlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "userSupplySlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "userBorrowSlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       }
+      ],
+      "internalType": "struct IFluidVault.ConstantViews"
+     },
+     {
+      "name": "configs",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "supplyRateMagnifier",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "borrowRateMagnifier",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "collateralFactor",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "liquidationThreshold",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "liquidationMaxLimit",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "withdrawalGap",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "liquidationPenalty",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "borrowFee",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "oracle",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "oraclePriceOperate",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "oraclePriceLiquidate",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "rebalancer",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.Configs"
+     },
+     {
+      "name": "exchangePricesAndRates",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "lastStoredLiquiditySupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastStoredLiquidityBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastStoredVaultSupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastStoredVaultBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "liquiditySupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "liquidityBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "vaultSupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "vaultBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyRateLiquidity",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowRateLiquidity",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyRateVault",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "borrowRateVault",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "rewardsOrFeeRateSupply",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "rewardsOrFeeRateBorrow",
+        "type": "int256",
+        "internalType": "int256"
+       }
+      ],
+      "internalType": "struct Structs.ExchangePricesAndRates"
+     },
+     {
+      "name": "totalSupplyAndBorrow",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "totalSupplyVault",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBorrowVault",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalSupplyLiquidityOrDex",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBorrowLiquidityOrDex",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "absorbedSupply",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "absorbedBorrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.TotalSupplyAndBorrow"
+     },
+     {
+      "name": "limitsAndAvailability",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "withdrawLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimitUtilization",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "minimumBorrowing",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.LimitsAndAvailability"
+     },
+     {
+      "name": "vaultState",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "totalPositions",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "topTick",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "currentBranch",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBranch",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBorrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalSupply",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "currentBranchState",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "status",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "minimaTick",
+          "type": "int256",
+          "internalType": "int256"
+         },
+         {
+          "name": "debtFactor",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "partials",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "debtLiquidity",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "baseBranchId",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "baseBranchMinima",
+          "type": "int256",
+          "internalType": "int256"
+         }
+        ],
+        "internalType": "struct Structs.CurrentBranchState"
+       }
+      ],
+      "internalType": "struct Structs.VaultState"
+     },
+     {
+      "name": "liquidityUserSupplyData",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "modeWithInterest",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "supply",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawalLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandPercent",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandDuration",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "baseWithdrawalLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "decayEndTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "decayAmount",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.UserSupplyData"
+     },
+     {
+      "name": "liquidityUserBorrowData",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "modeWithInterest",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "borrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandPercent",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandDuration",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "baseBorrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "maxBorrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimitUtilization",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.UserBorrowData"
+     }
+    ],
+    "internalType": "struct Structs.VaultEntireData[]"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "normalSlot",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "slot_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "stateMutability": "pure"
+ },
+ {
+  "name": "positionByNftId",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "nftId_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "userPosition_",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "nftId",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "owner",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "isLiquidated",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "isSupplyPosition",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "tick",
+      "type": "int256",
+      "internalType": "int256"
+     },
+     {
+      "name": "tickId",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "beforeSupply",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "beforeBorrow",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "beforeDustBorrow",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "supply",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "borrow",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "dustBorrow",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ],
+    "internalType": "struct Structs.UserPosition"
+   },
+   {
+    "name": "vaultData_",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "vault",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "isSmartCol",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "isSmartDebt",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "constantVariables",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "liquidity",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "factory",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "operateImplementation",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "adminImplementation",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "secondaryImplementation",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "deployer",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "supply",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "borrow",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "supplyToken",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "token0",
+          "type": "address",
+          "internalType": "address"
+         },
+         {
+          "name": "token1",
+          "type": "address",
+          "internalType": "address"
+         }
+        ],
+        "internalType": "struct IFluidVault.Tokens"
+       },
+       {
+        "name": "borrowToken",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "token0",
+          "type": "address",
+          "internalType": "address"
+         },
+         {
+          "name": "token1",
+          "type": "address",
+          "internalType": "address"
+         }
+        ],
+        "internalType": "struct IFluidVault.Tokens"
+       },
+       {
+        "name": "vaultId",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "vaultType",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyExchangePriceSlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "borrowExchangePriceSlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "userSupplySlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "userBorrowSlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       }
+      ],
+      "internalType": "struct IFluidVault.ConstantViews"
+     },
+     {
+      "name": "configs",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "supplyRateMagnifier",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "borrowRateMagnifier",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "collateralFactor",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "liquidationThreshold",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "liquidationMaxLimit",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "withdrawalGap",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "liquidationPenalty",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "borrowFee",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "oracle",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "oraclePriceOperate",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "oraclePriceLiquidate",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "rebalancer",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.Configs"
+     },
+     {
+      "name": "exchangePricesAndRates",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "lastStoredLiquiditySupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastStoredLiquidityBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastStoredVaultSupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastStoredVaultBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "liquiditySupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "liquidityBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "vaultSupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "vaultBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyRateLiquidity",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowRateLiquidity",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyRateVault",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "borrowRateVault",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "rewardsOrFeeRateSupply",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "rewardsOrFeeRateBorrow",
+        "type": "int256",
+        "internalType": "int256"
+       }
+      ],
+      "internalType": "struct Structs.ExchangePricesAndRates"
+     },
+     {
+      "name": "totalSupplyAndBorrow",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "totalSupplyVault",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBorrowVault",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalSupplyLiquidityOrDex",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBorrowLiquidityOrDex",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "absorbedSupply",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "absorbedBorrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.TotalSupplyAndBorrow"
+     },
+     {
+      "name": "limitsAndAvailability",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "withdrawLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimitUtilization",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "minimumBorrowing",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.LimitsAndAvailability"
+     },
+     {
+      "name": "vaultState",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "totalPositions",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "topTick",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "currentBranch",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBranch",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBorrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalSupply",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "currentBranchState",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "status",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "minimaTick",
+          "type": "int256",
+          "internalType": "int256"
+         },
+         {
+          "name": "debtFactor",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "partials",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "debtLiquidity",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "baseBranchId",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "baseBranchMinima",
+          "type": "int256",
+          "internalType": "int256"
+         }
+        ],
+        "internalType": "struct Structs.CurrentBranchState"
+       }
+      ],
+      "internalType": "struct Structs.VaultState"
+     },
+     {
+      "name": "liquidityUserSupplyData",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "modeWithInterest",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "supply",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawalLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandPercent",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandDuration",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "baseWithdrawalLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "decayEndTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "decayAmount",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.UserSupplyData"
+     },
+     {
+      "name": "liquidityUserBorrowData",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "modeWithInterest",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "borrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandPercent",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandDuration",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "baseBorrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "maxBorrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimitUtilization",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.UserBorrowData"
+     }
+    ],
+    "internalType": "struct Structs.VaultEntireData"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "positionsByUser",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "user_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "userPositions_",
+    "type": "tuple[]",
+    "components": [
+     {
+      "name": "nftId",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "owner",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "isLiquidated",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "isSupplyPosition",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "tick",
+      "type": "int256",
+      "internalType": "int256"
+     },
+     {
+      "name": "tickId",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "beforeSupply",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "beforeBorrow",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "beforeDustBorrow",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "supply",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "borrow",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "dustBorrow",
+      "type": "uint256",
+      "internalType": "uint256"
+     }
+    ],
+    "internalType": "struct Structs.UserPosition[]"
+   },
+   {
+    "name": "vaultsData_",
+    "type": "tuple[]",
+    "components": [
+     {
+      "name": "vault",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "isSmartCol",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "isSmartDebt",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "constantVariables",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "liquidity",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "factory",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "operateImplementation",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "adminImplementation",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "secondaryImplementation",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "deployer",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "supply",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "borrow",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "supplyToken",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "token0",
+          "type": "address",
+          "internalType": "address"
+         },
+         {
+          "name": "token1",
+          "type": "address",
+          "internalType": "address"
+         }
+        ],
+        "internalType": "struct IFluidVault.Tokens"
+       },
+       {
+        "name": "borrowToken",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "token0",
+          "type": "address",
+          "internalType": "address"
+         },
+         {
+          "name": "token1",
+          "type": "address",
+          "internalType": "address"
+         }
+        ],
+        "internalType": "struct IFluidVault.Tokens"
+       },
+       {
+        "name": "vaultId",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "vaultType",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyExchangePriceSlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "borrowExchangePriceSlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "userSupplySlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       },
+       {
+        "name": "userBorrowSlot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+       }
+      ],
+      "internalType": "struct IFluidVault.ConstantViews"
+     },
+     {
+      "name": "configs",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "supplyRateMagnifier",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "borrowRateMagnifier",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "collateralFactor",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "liquidationThreshold",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "liquidationMaxLimit",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "withdrawalGap",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "liquidationPenalty",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "borrowFee",
+        "type": "uint16",
+        "internalType": "uint16"
+       },
+       {
+        "name": "oracle",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "oraclePriceOperate",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "oraclePriceLiquidate",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "rebalancer",
+        "type": "address",
+        "internalType": "address"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.Configs"
+     },
+     {
+      "name": "exchangePricesAndRates",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "lastStoredLiquiditySupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastStoredLiquidityBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastStoredVaultSupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastStoredVaultBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "liquiditySupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "liquidityBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "vaultSupplyExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "vaultBorrowExchangePrice",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyRateLiquidity",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowRateLiquidity",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "supplyRateVault",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "borrowRateVault",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "rewardsOrFeeRateSupply",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "rewardsOrFeeRateBorrow",
+        "type": "int256",
+        "internalType": "int256"
+       }
+      ],
+      "internalType": "struct Structs.ExchangePricesAndRates"
+     },
+     {
+      "name": "totalSupplyAndBorrow",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "totalSupplyVault",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBorrowVault",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalSupplyLiquidityOrDex",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBorrowLiquidityOrDex",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "absorbedSupply",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "absorbedBorrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.TotalSupplyAndBorrow"
+     },
+     {
+      "name": "limitsAndAvailability",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "withdrawLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimitUtilization",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "minimumBorrowing",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.LimitsAndAvailability"
+     },
+     {
+      "name": "vaultState",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "totalPositions",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "topTick",
+        "type": "int256",
+        "internalType": "int256"
+       },
+       {
+        "name": "currentBranch",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBranch",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalBorrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "totalSupply",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "currentBranchState",
+        "type": "tuple",
+        "components": [
+         {
+          "name": "status",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "minimaTick",
+          "type": "int256",
+          "internalType": "int256"
+         },
+         {
+          "name": "debtFactor",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "partials",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "debtLiquidity",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "baseBranchId",
+          "type": "uint256",
+          "internalType": "uint256"
+         },
+         {
+          "name": "baseBranchMinima",
+          "type": "int256",
+          "internalType": "int256"
+         }
+        ],
+        "internalType": "struct Structs.CurrentBranchState"
+       }
+      ],
+      "internalType": "struct Structs.VaultState"
+     },
+     {
+      "name": "liquidityUserSupplyData",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "modeWithInterest",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "supply",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawalLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandPercent",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandDuration",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "baseWithdrawalLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "withdrawable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "decayEndTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "decayAmount",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.UserSupplyData"
+     },
+     {
+      "name": "liquidityUserBorrowData",
+      "type": "tuple",
+      "components": [
+       {
+        "name": "modeWithInterest",
+        "type": "bool",
+        "internalType": "bool"
+       },
+       {
+        "name": "borrow",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "lastUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandPercent",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "expandDuration",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "baseBorrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "maxBorrowLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowableUntilLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowable",
+        "type": "uint256",
+        "internalType": "uint256"
+       },
+       {
+        "name": "borrowLimitUtilization",
+        "type": "uint256",
+        "internalType": "uint256"
+       }
+      ],
+      "internalType": "struct Structs.UserBorrowData"
+     }
+    ],
+    "internalType": "struct Structs.VaultEntireData[]"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "positionsNftIdOfUser",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "user_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "nftIds_",
+    "type": "uint256[]",
+    "internalType": "uint256[]"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "tickHelper",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "tickRaw_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "tick",
+    "type": "int256",
+    "internalType": "int256"
+   }
+  ],
+  "stateMutability": "pure"
+ },
+ {
+  "name": "totalPositions",
+  "type": "function",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "name": "vaultByNftId",
+  "type": "function",
+  "inputs": [
+   {
+    "name": "nftId_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "vault_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "view"
+ }
+]
