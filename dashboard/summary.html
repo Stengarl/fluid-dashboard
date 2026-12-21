@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#030d28">
+<title>Summary · Fluid</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10); --wash: rgba(11,11,11,0.04);
+    --accent: #257de0; --critical: #dc3c3d; --neg-text: #c93334; --serious: #f18a59; --warning: #f2a600; --other: #b3b3b3;
+    --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.05);
+      --accent: #338ced; --other: #5e5e5e; --neg-text: #eb6263;
+      --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.05);
+    --accent: #338ced; --other: #5e5e5e; --neg-text: #eb6263;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .viz-root { background: var(--page); color: var(--text-primary); min-height: 100vh; padding: 28px 32px 48px; font-size: 14px; }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; }
+  h1 { font-size: 28px; font-weight: 600; margin: 0; }
+  .sub { color: var(--text-secondary); margin: 2px 0 0; }
+  .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--grid); margin: 22px 0 18px; }
+  .tabs a, .tabs span { padding: 10px 0; color: var(--text-secondary); text-decoration: none; }
+  .tabs .on { color: var(--accent); border-bottom: 2px solid var(--accent); }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+  .filters label { color: var(--text-secondary); font-size: 13px; }
+  select { font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+  .meta { margin-left: auto; color: var(--text-secondary); font-size: 12px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 16px; }
+  .card-h { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--grid); }
+  .card-h h2 { font-size: 15px; font-weight: 600; margin: 0; }
+  .card-h .hint { color: var(--text-secondary); font-size: 12px; }
+  .card-h .more { margin-left: auto; font-size: 12px; }
+  .sect { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; row-gap: 2px; margin: 30px 0 12px; }
+  .sect h2 { font-size: 18px; font-weight: 600; margin: 0; }
+  .sect a { font-size: 13px; white-space: nowrap; padding: 4px 2px; } /* a 24 px target, the arrow stays with its word */
+  .sect:first-of-type { margin-top: 8px; }
+  .top { display: grid; grid-template-columns: 330px 1fr; gap: 16px; align-items: start; }
+  .top > .card { margin-bottom: 0; }
+  .klist { padding: 6px 0; }
+  .klist .hero { padding: 14px 18px 16px; border-bottom: 1px solid var(--grid); }
+  .klist .hero .l { color: var(--text-secondary); font-size: 13px; }
+  .klist .hero .v { font-size: 34px; font-weight: 600; margin-top: 6px; }
+  .klist .hero .d { color: var(--text-secondary); font-size: 12px; margin-top: 4px; }
+  .krow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--grid); }
+  .krow:last-child { border-bottom: 0; }
+  .krow .l { color: var(--text-secondary); font-size: 13px; }
+  .krow .l i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .krow .l small, .krow .v small { display: block; font-size: 12px; margin-top: 2px; font-weight: 400; color: var(--text-secondary); }
+  .krow .v { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+  .chg { font-size: 12px; font-weight: 600; margin-left: 8px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button { font: inherit; font-size: 12px; background: transparent; color: var(--text-secondary); border: 0; padding: 6px 10px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button.on { background: var(--wash); color: var(--text-primary); font-weight: 600; }
+  .seg button:disabled { opacity: .4; cursor: default; }
+  .seg[hidden], .sect[hidden], .top[hidden] { display: none; }
+  .mtabs { display: flex; border-bottom: 1px solid var(--grid); padding: 0 18px; }
+  .mtabs button { font: inherit; font-size: 13px; background: none; border: 0; padding: 12px 14px; color: var(--text-secondary); cursor: pointer; border-bottom: 2px solid transparent; }
+  .mtabs button.on { color: var(--text-primary); border-bottom-color: var(--text-primary); font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding: 12px 18px 0; }
+  .chart { position: relative; padding: 8px 18px 4px; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart text { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 6px 18px 16px; font-size: 12px; color: var(--text-secondary); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .legend span.off { opacity: .4; }
+  .tip { position: fixed; pointer-events: none; z-index: 70; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.12); padding: 10px 12px; font-size: 12px; min-width: 180px; display: none; }
+  .tip .t { color: var(--text-secondary); margin-bottom: 6px; }
+  .tip .r { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+  .tip .r b { font-weight: 600; min-width: 64px; }
+  .tip .r span { color: var(--text-secondary); }
+  .tip .k { display: inline-block; width: 12px; height: 2px; border-radius: 1px; }
+  .tip .tot { border-top: 1px solid var(--grid); margin-top: 6px; padding-top: 6px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .notes { color: var(--text-secondary); font-size: 12px; line-height: 1.6; padding: 12px 4px 0; }
+  .chart-note { color: var(--text-secondary); font-size: 12px; line-height: 1.5; padding: 0 18px 14px; margin-top: -6px; }
+  .empty { padding: 40px; text-align: center; color: var(--text-secondary); }
+  .pos { color: var(--s6); } .neg { color: var(--neg-text); }
+  .muted { color: var(--text-secondary); }
+  @media (max-width: 1000px) { .top { grid-template-columns: 1fr; } }
+</style>
+<link rel="stylesheet" href="ui/filters.css">
+<link rel="stylesheet" href="ui/brand.css">
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <header>
+    <a class="brand" href="summary.html" aria-label="Fluid, back to Summary"><svg viewBox="0 0 85 24" fill="currentColor" aria-hidden="true"><path d="M16.0884 9.36535C16.4088 9.16266 16.6029 9.30404 16.685 9.6289C17.5263 12.9567 14.9498 14.8341 11.5837 14.8341C8.21757 14.8341 4.8913 15.0092 3.61632 18.4797C3.07619 19.95 3.3019 21.8941 4.03536 23.7419C4.09375 23.889 3.96721 24.0388 3.81717 23.9909C3.35236 23.8426 2.53222 23.5244 1.89037 22.9718C0.565537 21.831 -0.395451 19.6 0.161035 17.1515C1.16429 12.7373 4.94959 11.0407 9.7748 10.6437C12.1476 10.4486 14.4 10.4335 16.0884 9.36535Z"/><path d="M18.1427 0.109888C18.4362 -0.330085 19.7599 0.526463 18.9309 3.12586C17.0141 9.13626 10.4069 7.83996 6.49772 8.64066C5.08396 8.93023 3.55931 9.47213 2.54693 10.2733C2.31757 10.4548 2.07799 10.4272 1.9728 10.2733C1.66228 9.81906 1.47712 9.13934 1.4772 8.562C1.48301 3.78255 7.53317 4.44042 10.6614 3.97285C13.7735 3.507 15.977 2.53159 18.1427 0.109888Z"/><g transform="translate(25 0) scale(1.25)"><path d="M40.8579 19.2C39.6331 19.2 38.5549 18.9068 37.6233 18.3203C36.6917 17.7338 35.9672 16.923 35.4496 15.888C34.9493 14.8358 34.6992 13.6542 34.6992 12.3432C34.6992 10.9805 34.9752 9.78161 35.5273 8.74662C36.0793 7.69439 36.8384 6.88365 37.8044 6.3144C38.7878 5.74516 39.9005 5.46054 41.1426 5.46054C42.6779 5.46054 44.1874 5.90041 45.6711 6.78015V0.285601H48V18.9154H46.0333L45.8263 17.5181C44.1529 18.6394 42.4968 19.2 40.8579 19.2ZM37.0799 12.3432C37.0799 13.8094 37.468 14.9738 38.2443 15.8363C39.0379 16.6988 40.1334 17.13 41.5307 17.13C42.9626 17.13 44.3427 16.5953 45.6711 15.5258V8.82425C45.0328 8.41025 44.36 8.09113 43.6526 7.86689C42.9453 7.64264 42.238 7.53051 41.5307 7.53051C40.1679 7.53051 39.081 7.95313 38.2702 8.79837C37.4767 9.64361 37.0799 10.8252 37.0799 12.3432Z"/><path d="M30.2355 18.916V5.77101H32.5645V18.916H30.2355ZM31.4 3.36454C30.917 3.36454 30.5288 3.22653 30.2355 2.95052C29.9423 2.67451 29.7956 2.32087 29.7956 1.88961C29.7956 1.44109 29.9423 1.07883 30.2355 0.802816C30.5288 0.526806 30.917 0.388801 31.4 0.388801C31.8831 0.388801 32.2712 0.526806 32.5645 0.802816C32.8578 1.07883 33.0044 1.44109 33.0044 1.88961C33.0044 2.32087 32.8578 2.67451 32.5645 2.95052C32.2712 3.22653 31.8831 3.36454 31.4 3.36454Z"/><path d="M18.2149 5.7696V13.817C18.2149 14.8693 18.4995 15.6887 19.0689 16.2752C19.6382 16.8618 20.3886 17.155 21.3202 17.155C22.7694 17.155 24.2358 16.5426 25.7194 15.3178V5.7696H28.0484V18.9146H25.9523L25.7712 17.2585C24.2185 18.5523 22.5537 19.1992 20.7768 19.1992C19.8452 19.1992 19.0085 19.0009 18.2666 18.6041C17.5421 18.2073 16.9641 17.6122 16.5328 16.8186C16.1015 16.0251 15.8859 15.0677 15.8859 13.9464V5.7696H18.2149Z"/><path d="M11.5145 18.9163V0.285601H13.8435V18.9163H11.5145Z"/><path d="M2.82067 18.9153V7.73692H0V5.77034H2.82067V4.96819C2.82067 3.31213 3.20021 2.07008 3.95929 1.24205C4.73562 0.414016 5.90875 0 7.47866 0C8.11698 0 8.80705 0.0690026 9.54888 0.207007V2.32884C8.87606 2.13908 8.27225 2.0442 7.73744 2.0442C6.77134 2.0442 6.09852 2.27709 5.71898 2.74285C5.33944 3.20862 5.14967 3.96765 5.14967 5.01994V5.77034H9.41949V7.73692H5.14967V18.9153H2.82067Z"/></g></svg></a>
+    <div>
+      <h1>Summary</h1>
+      <p class="sub">Deposits, borrows, rates, DEX volume, revenue and the FLUID token on <span data-chain-name>Ethereum</span></p>
+    </div>
+  </header>
+  <nav class="tabs"><a class="on" aria-current="page" href="summary.html">Summary</a><a href="lending.html">Lending</a><a href="vaults.html">Vaults</a><a href="dex.html">DEX</a><a href="liquidations.html">Liquidations</a><a href="financials.html">Financials</a><a href="token.html">FLUID</a></nav>
+
+  <div class="filters">
+    <label for="f-range">Period</label>
+    <select id="f-range">
+      <option value="30">Last 30 days</option>
+      <option value="90">Last 90 days</option>
+      <option value="365" selected>Last 12 months</option>
+      <option value="all">All time</option>
+    </select>
+    <span class="meta" id="meta"></span>
+  </div>
+
+  <!-- 1. Deposits and borrows -->
+  <div class="sect"><h2>Deposits and borrows</h2><a href="lending.html">Lending →</a><a href="vaults.html">Vaults →</a></div>
+  <div class="top">
+    <section class="card klist">
+      <div class="hero"><div class="l">Total deposits</div><div class="v"><span id="k-dep">–</span><span class="chg" id="k-dep-c"></span></div><div class="d" id="k-dep-d"></div></div>
+      <div class="krow"><div class="l">Total borrows<small id="k-bor-d"></small></div><div class="v"><span id="k-bor">–</span><span class="chg" id="k-bor-c"></span></div></div>
+      <div class="krow"><div class="l">Utilization</div><div class="v" id="k-util">–</div></div>
+      <div class="krow"><div class="l">Deposits change in period<small id="k-depn-d"></small></div><div class="v" id="k-depn">–</div></div>
+      <div class="krow"><div class="l">Borrows change in period<small id="k-born-d"></small></div><div class="v" id="k-born">–</div></div>
+      <div class="krow"><div class="l">Largest deposit type<small id="k-dtop-d"></small></div><div class="v" id="k-dtop">–</div></div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2>Deposits and borrows over time</h2><span class="hint" id="dep-hint"></span></div>
+      <div class="mtabs" id="dep-metric"><button data-v="sup">Deposits</button><button data-v="bor">Borrows</button></div>
+      <div class="controls">
+        <div class="seg" id="dep-mode"><button data-v="abs">Absolute</button><button data-v="pct">Percentage</button></div>
+        <div class="seg" id="dep-group"><button data-v="total">Total</button><button data-v="type">Asset type</button><button data-v="token">Token</button><button data-v="proto">Protocol</button></div>
+        <div class="seg" id="dep-gran"><button data-v="day">Daily</button><button data-v="week">Weekly</button><button data-v="month">Monthly</button></div>
+      </div>
+      <div class="chart" id="dep-chart"></div>
+      <div class="legend" id="dep-legend"></div>
+    </section>
+  </div>
+
+  <!-- 2. Rates -->
+  <div class="sect"><h2>Supply and borrow rates</h2><a href="lending.html">Lending →</a></div>
+  <div class="top">
+    <section class="card klist" id="apr-kpis"></section>
+    <section class="card">
+      <div class="card-h"><h2>Median APR over time</h2><span class="hint" id="apr-hint"></span></div>
+      <div class="mtabs" id="apr-side"><button data-v="sup">Supply APR</button><button data-v="bor">Borrow APR</button></div>
+      <div class="controls">
+        <div class="seg" id="apr-gran"><button data-v="day">Daily</button><button data-v="week">Weekly</button><button data-v="month">Monthly</button></div>
+      </div>
+      <div class="chart" id="apr-chart"></div>
+      <div class="legend" id="apr-legend"></div>
+    </section>
+  </div>
+
+  <!-- 3. DEX volume -->
+  <div class="sect"><h2>DEX volume</h2><a href="dex.html">DEX →</a></div>
+  <div class="top">
+    <section class="card klist">
+      <div class="hero"><div class="l">Swap volume</div><div class="v"><span id="k-vol">–</span><span class="chg" id="k-vol-c"></span></div><div class="d" id="k-vol-d"></div></div>
+      <div class="krow"><div class="l">Average daily volume<small id="k-avg-d"></small></div><div class="v" id="k-avg">–</div></div>
+      <div class="krow"><div class="l">Trading fees (est.)</div><div class="v" id="k-fee">–</div></div>
+      <div class="krow"><div class="l">Protocol share (est.)<small id="k-prot-d"></small></div><div class="v" id="k-prot">–</div></div>
+      <div class="krow"><div class="l">Most traded pool<small id="k-pool-d"></small></div><div class="v" id="k-pool">–</div></div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2>Volume over time</h2><span class="hint" id="vol-hint"></span></div>
+      <div class="mtabs" id="vol-metric"><button data-v="vol">Volume</button><button data-v="fee">Fees (est.)</button><button data-v="swaps">Swaps</button></div>
+      <div class="controls">
+        <div class="seg" id="vol-mode"><button data-v="abs">Absolute</button><button data-v="cum">Cumulative</button><button data-v="pct">Percentage</button></div>
+        <div class="seg" id="vol-group"><button data-v="total">Total</button><button data-v="pool">Pool</button><button data-v="type">Pair type</button></div>
+        <div class="seg" id="vol-gran"><button data-v="day">Daily</button><button data-v="week">Weekly</button><button data-v="month">Monthly</button></div>
+      </div>
+      <div class="chart" id="vol-chart"></div>
+      <div class="legend" id="vol-legend"></div>
+    </section>
+  </div>
+
+  <!-- 4. Revenues -->
+  <div class="sect"><h2>Revenues</h2><a href="financials.html">Financials →</a></div>
+  <div class="top">
+    <section class="card klist">
+      <div class="hero"><div class="l">Annualised revenue (current rates)</div><div class="v" id="k-rev">–</div><div class="d" id="k-rev-d"></div></div>
+      <div class="krow"><div class="l">Revenue in period<small id="k-per-d"></small></div><div class="v"><span id="k-per">–</span><span class="chg" id="k-per-c"></span></div></div>
+      <div class="krow"><div class="l">Expenses in period</div><div class="v" id="k-pexp">–</div></div>
+      <div class="krow"><div class="l">Revenues vs expenses in period<small id="k-net-d"></small></div><div class="v" id="k-net">–</div></div>
+      <div class="krow"><div class="l">Uncollected revenue</div><div class="v" id="k-uncol">–</div></div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2>Financials over time</h2><span class="hint" id="fin-hint"></span></div>
+      <div class="mtabs" id="fin-metric"><button data-v="net">Revenue vs expenses</button><button data-v="rev">Revenue</button><button data-v="exp">Expenses</button></div>
+      <div class="controls">
+        <div class="seg" id="fin-mode"><button data-v="abs">Absolute</button><button data-v="cum">Cumulative</button><button data-v="pct">Percentage</button></div>
+        <div class="seg" id="fin-group"><button data-v="cat">Fee type</button><button data-v="asset">Asset</button></div>
+        <div class="seg" id="fin-gran"><button data-v="week">Weekly</button><button data-v="month">Monthly</button><button data-v="quarter">Quarterly</button></div>
+      </div>
+      <div class="chart" id="fin-chart"></div>
+      <div class="legend" id="fin-legend"></div>
+    </section>
+  </div>
+
+  <!-- 5. Price and buybacks -->
+  <div class="sect"><h2 id="pb-sect">Price and buybacks</h2><a href="token.html">FLUID →</a></div>
+  <div class="top">
+    <section class="card klist">
+      <div class="hero"><div class="l">FLUID price</div><div class="v"><span id="k-price">–</span><span class="chg" id="k-price-c"></span></div><div class="d" id="k-price-d"></div></div>
+      <div class="krow"><div class="l"><span id="k-mcap-l">Market cap</span><small id="k-mcap-d"></small></div><div class="v" id="k-mcap">–</div></div>
+      <div class="krow"><div class="l"><span id="k-bb-l">Bought back in period</span><small id="k-bb-d"></small></div><div class="v" id="k-bb">–</div></div>
+      <div class="krow"><div class="l"><span id="k-lbb-l">Last buyback</span><small id="k-lbb-d"></small></div><div class="v" id="k-lbb">–</div></div>
+      <div class="krow"><div class="l"><span id="k-pe-l">Market cap / revenue</span><small id="k-pe-d"></small></div><div class="v" id="k-pe">–</div></div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2 id="pb-title">Price and buybacks</h2><span class="hint" id="pb-hint"></span></div>
+      <div class="mtabs" id="pb-tab"><button data-v="price">Price and buybacks</button><button data-v="bb">Buybacks</button></div>
+      <div class="controls">
+        <div class="seg" id="pr-unit" data-tab="price"><button data-v="price">Price</button><button data-v="fdv">Fully diluted value</button></div>
+        <div class="seg" id="bb-mode" data-tab="bb"><button data-v="abs">Absolute</button><button data-v="cum">Cumulative</button></div>
+        <div class="seg" id="bb-unit" data-tab="bb"><button data-v="usd">USD spent</button><button data-v="fluid">FLUID bought</button></div>
+        <div class="seg" id="bb-gran" data-tab="bb"><button data-v="week">Weekly</button><button data-v="month">Monthly</button><button data-v="quarter">Quarterly</button></div>
+      </div>
+      <div class="chart" id="pb-chart"></div>
+      <div class="legend" id="pb-legend"></div>
+    </section>
+  </div>
+
+  <div class="notes" id="notes"></div><div class="notes"><a href="methodology.html#m-liquidity">How these figures are computed →</a></div>
+</div>
+<div class="tip" id="tip"></div>
+</div>
+
+<script src="ui/chain.js"></script>
+<script src="ui/filters.js"></script>
+<script>
+"use strict";
+const CHAIN = FluidChain.id; // validated by ui/chain.js (unknown ids fall back to Ethereum)
+const BASE = `../data/${CHAIN}/`;
+const DAY = 86400;
+const ETH = "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+// Off Ethereum, rewards are paid in the CCIP-bridged FLUID (same address on Arbitrum, Base and Plasma).
+const ETH_MAIN = FluidChain.id === "1";
+const FLUID = ETH_MAIN ? "0x6f40d4a6237c257fff2db00fa0510deeecd303eb" : "0x61e030a56d33e8260fdd81f03b162a79fe3449cd";
+const SERIES = ["--s1","--s2","--s3","--s4","--s5","--s6","--s7","--s8"];
+const MAX_SERIES = 7;
+/** A market enters a median only above this size (deposits for the supply APR, borrows for the borrow APR). */
+const MIN_MARKET_USD = 100e3;
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+// Liquidity history, current markets, fTokens, DEX V1 + history, DEX V2, financials, token
+let LH = null, LT = null, LN = null, DX = null, DXH = null, DX2 = null, F = null, T = null;
+const state = {
+  range: "365",
+  depMetric: "sup", depMode: "abs", depGroup: "proto", depGran: "week", depHidden: new Set(),
+  aprSide: "bor", aprGran: "week", aprHidden: new Set(),
+  volMetric: "vol", volMode: "abs", volGroup: "type", volGran: "week", volHidden: new Set(),
+  finMetric: "net", finMode: "abs", finGroup: "cat", finGran: "month", finHidden: new Set(),
+  pbTab: "price", prUnit: "price", bbMode: "abs", bbUnit: "usd", bbGran: "month",
+};
+
+// ---------- formatting ----------
+function usd(v) {
+  if (v == null || !isFinite(v)) return "–";
+  const a = Math.abs(v), s = v < 0 ? "−$" : "$";
+  if (a >= 1e9) return s + (a / 1e9).toFixed(2) + "B";
+  if (a >= 1e6) return s + (a / 1e6).toFixed(2) + "M";
+  if (a >= 1e3) return s + (a / 1e3).toFixed(1) + "K";
+  if (a >= 1) return s + a.toFixed(2);
+  return s + a.toFixed(a > 0 ? 4 : 0);
+}
+function num(v) {
+  if (v == null || !isFinite(v)) return "–";
+  const a = Math.abs(v);
+  if (a >= 1e9) return (v / 1e9).toFixed(2) + "B";
+  if (a >= 1e6) return (v / 1e6).toFixed(2) + "M";
+  if (a >= 1e3) return (v / 1e3).toFixed(1) + "K";
+  if (a >= 1) return v.toFixed(2).replace(/\.00$/, "");
+  return a ? v.toPrecision(3) : "0";
+}
+const pct = (v, d = 2) => v == null || !isFinite(v) ? "–" : v.toFixed(d).replace("-", "−") + "%"; // typographic minus, like usd()
+const signedUsd = v => (v > 0 ? "+" : "") + usd(v);
+function axisFmt(v, kind) {
+  if (kind === "pct") return (+v.toFixed(2) + "%").replace("-", "−");
+  if (kind === "num") return num(v);
+  const a = Math.abs(v), s = v < 0 ? "−$" : "$";
+  if (a >= 1e9) return s + +(a / 1e9).toFixed(1) + "B";
+  if (a >= 1e6) return s + +(a / 1e6).toFixed(1) + "M";
+  if (a >= 1e3) return s + +(a / 1e3).toFixed(1) + "K";
+  return s + +a.toFixed(2);
+}
+const short = a => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
+const dateStr = ts => { const d = new Date(ts * 1000); return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
+const css = name => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(name).trim();
+function el(tag, attrs = {}, text) {
+  const ns = ["svg","g","rect","line","path","text","circle","polyline"].includes(tag) ? "http://www.w3.org/2000/svg" : null;
+  const e = ns ? document.createElementNS(ns, tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+}
+const sum = (arr, f) => arr.reduce((s, x) => s + (f(x) || 0), 0);
+const $ = id => document.getElementById(id);
+function setText(id, v) { $(id).textContent = v; }
+/** Change badge next to a KPI: relative change from a to b. */
+function setChg(id, a, b) {
+  const c = $(id);
+  if (!(a > 0) || b == null) { c.textContent = ""; return; }
+  const ch = (b / a - 1) * 100;
+  c.textContent = (ch >= 0 ? "+" : "") + pct(ch, 1); c.className = "chg " + (ch >= 0 ? "pos" : "neg");
+}
+function setSigned(id, v, f = signedUsd) { const e = $(id); e.textContent = f(v); e.className = "v " + (v > 0 ? "pos" : v < 0 ? "neg" : ""); }
+
+// ---------- period ----------
+const NOW = () => Date.now() / 1000;
+function rangeStart() { return state.range === "all" ? 0 : state.range === "custom" ? state.from : NOW() - Number(state.range) * DAY; }
+function rangeEnd() { return state.range === "custom" ? state.to : Infinity; }
+const inRange = ts => ts >= rangeStart() && ts < rangeEnd();
+/** Effective [start, end] of the period for data that runs from first to last (unix seconds). */
+function clampPeriod(first, last) { return [Math.max(rangeStart(), first), Math.min(rangeEnd() - 1, last, NOW())]; }
+const periodWord = () => state.range === "all" ? "all time" : state.range === "custom" ? "the selected period" : { "30": "the last 30 days", "90": "the last 90 days", "365": "the last 12 months" }[state.range];
+
+// ---------- time buckets ----------
+function bucketStart(ts, gran) {
+  const d = new Date(ts * 1000);
+  if (gran === "day") return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) / 1000;
+  if (gran === "month") return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) / 1000;
+  if (gran === "quarter") return Date.UTC(d.getUTCFullYear(), Math.floor(d.getUTCMonth() / 3) * 3, 1) / 1000;
+  const wd = (d.getUTCDay() + 6) % 7;
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - wd) / 1000;
+}
+function nextBucket(t, gran) {
+  if (gran === "day") return t + DAY;
+  if (gran === "week") return t + 7 * DAY;
+  const d = new Date(t * 1000);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + (gran === "quarter" ? 3 : 1), 1) / 1000;
+}
+function bucketLabel(t, gran) {
+  const d = new Date(t * 1000);
+  if (gran === "quarter") return "Q" + (Math.floor(d.getUTCMonth() / 3) + 1) + " " + String(d.getUTCFullYear()).slice(2);
+  if (gran === "month") return MONTHS[d.getUTCMonth()] + " " + String(d.getUTCFullYear()).slice(2);
+  return MONTHS[d.getUTCMonth()] + " " + d.getUTCDate();
+}
+function bucketTitle(t, gran) {
+  const d = new Date(t * 1000);
+  if (gran === "quarter") return "Q" + (Math.floor(d.getUTCMonth() / 3) + 1) + " " + d.getUTCFullYear();
+  if (gran === "month") return MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear();
+  if (gran === "day") return dateStr(t);
+  return "Week of " + dateStr(t);
+}
+/** Buckets covering [from, to]: [{t, end}] with end exclusive. */
+function bucketsOf(from, to, gran) {
+  const out = [];
+  for (let t = bucketStart(from, gran); t <= to; t = nextBucket(t, gran)) out.push({ t, end: nextBucket(t, gran) });
+  return out;
+}
+
+// ---------- tooltip ----------
+const tip = $("tip");
+function showTip(evt, title, rows, total) {
+  tip.replaceChildren(el("div", { class: "t" }, title));
+  for (const r of rows) {
+    const row = el("div", { class: "r" });
+    const k = el("i", { class: "k" }); k.style.background = r.color;
+    row.append(k, el("b", {}, r.value), el("span", {}, r.label));
+    tip.append(row);
+  }
+  if (total) { const t = el("div", { class: "r tot" }); t.append(el("b", {}, total.value), el("span", {}, total.label)); tip.append(t); }
+  tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = evt.clientX + 14, y = evt.clientY + 14;
+  if (x + w > innerWidth - 8) x = evt.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = evt.clientY - h - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+
+// ---------- charts ----------
+function niceStep(v) {
+  if (v <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+}
+const barPath = (x, y, w, h, r) => `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+const downPath = (x, y, w, h, r) => `M${x},${y}V${y + h - r}Q${x},${y + h} ${x + r},${y + h}H${x + w - r}Q${x + w},${y + h} ${x + w},${y + h - r}V${y}Z`;
+/**
+ * Stacked bars. cols: [{t, values: Map(key → value ≥ 0)}].
+ * opts: { gran, color(k), fmt, kind, pct, down: keys drawn below zero, netLine, height, aria, empty, totalLabel }
+ */
+function bars(host, cols, keys, opts) {
+  host.replaceChildren();
+  if (!cols.length || !keys.length || cols.every(c => keys.every(k => !(c.values.get(k) > 0)))) {
+    host.append(el("div", { class: "empty" }, opts.empty || "No data for this selection")); return;
+  }
+  const down = new Set(opts.down || []);
+  const W = host.clientWidth - 36 || 800, H = opts.height || 320, m = { l: 62, r: 8, t: 10, b: 28 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const ups = cols.map(c => keys.filter(k => !down.has(k)).reduce((s, k) => s + Math.max(0, c.values.get(k) || 0), 0));
+  const dns = cols.map(c => keys.filter(k => down.has(k)).reduce((s, k) => s + Math.max(0, c.values.get(k) || 0), 0));
+  const totals = cols.map((c, i) => ups[i] + dns[i]);
+  const upMax = opts.pct ? 100 : Math.max(...ups, 0), dnMax = opts.pct || !down.size ? 0 : Math.max(...dns, 0);
+  const step = niceStep((upMax + dnMax) / 5 || 1);
+  const ymax = Math.max(step, Math.ceil(upMax / step - 1e-9) * step), ymin = -Math.ceil(dnMax / step - 1e-9) * step;
+  const sy = v => ih - (v - ymin) / (ymax - ymin) * ih;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": opts.aria || "chart" });
+  const g = el("g", { transform: `translate(${m.l},${m.t})` });
+  svg.append(g);
+  for (let i = 0, n = Math.round((ymax - ymin) / step); i <= n; i++) {
+    const v = ymin + step * i, y = sy(v);
+    g.append(el("line", { x1: 0, x2: iw, y1: y, y2: y, stroke: Math.abs(v) < 1e-9 ? css("--axis") : css("--grid"), "stroke-width": 1 }));
+    g.append(el("text", { x: -8, y: y + 4, "text-anchor": "end" }, axisFmt(v, opts.pct ? "pct" : opts.kind || "usd")));
+  }
+  const band = iw / cols.length, bw = Math.max(1, Math.min(26, band - (band > 4 ? 2 : 0)));
+  const labelEvery = Math.ceil(cols.length / Math.max(1, Math.floor(iw / 70)));
+  const hl = el("rect", { y: 0, height: ih, fill: css("--wash"), "pointer-events": "none" });
+  hl.style.display = "none"; g.append(hl);
+  const hits = [], pi = FluidUI.partialIndex(cols, opts.dataEnd);
+  cols.forEach((c, i) => {
+    const x = i * band + (band - bw) / 2, n0 = g.childNodes.length;
+    const segsUp = keys.filter(k => !down.has(k)).map(k => [k, Math.max(0, c.values.get(k) || 0)]).filter(s => s[1] > 0);
+    const segsDn = keys.filter(k => down.has(k)).map(k => [k, Math.max(0, c.values.get(k) || 0)]).filter(s => s[1] > 0);
+    const draw = (segs, sign) => {
+      let acc = 0;
+      segs.forEach(([k, v], j) => {
+        const val = opts.pct ? (totals[i] ? v / totals[i] * 100 : 0) : v;
+        const a = sy(sign * acc), b = sy(sign * (acc + val));
+        let y = Math.min(a, b), h = Math.abs(b - a);
+        const gap = j > 0 && h > 2 ? (band > 8 ? 2 : 1) : 0;
+        if (sign > 0) h -= gap; else { y += gap; h -= gap; }
+        if (h > 0) {
+          const r = j === segs.length - 1 ? Math.min(4, bw / 2, h) : 0;
+          g.append(el("path", { d: sign > 0 ? barPath(x, y, bw, h, r) : downPath(x, y, bw, h, r), fill: opts.color(k) }));
+        }
+        acc += val;
+      });
+    };
+    draw(segsUp, 1); draw(segsDn, -1);
+    if (i === pi) FluidUI.markPartial(g, n0);
+    if (i % labelEvery === 0) g.append(el("text", { x: x + bw / 2, y: ih + 18, "text-anchor": "middle" }, bucketLabel(c.t, opts.gran)));
+    const hit = el("rect", { x: i * band, y: 0, width: band, height: ih, fill: "transparent", tabindex: 0 });
+    const show = evt => {
+      hl.setAttribute("x", i * band); hl.setAttribute("width", band); hl.style.display = "block";
+      const rows = segsUp.slice().reverse().concat(segsDn).map(([k, v]) => ({ color: opts.color(k), label: k,
+        value: opts.pct ? (totals[i] ? (v / totals[i] * 100).toFixed(1) + "%" : "–") : (down.has(k) ? "−" : "") + opts.fmt(v) }));
+      const total = opts.pct ? null : down.size ? { value: usd(ups[i] - dns[i]), label: "Net" } : rows.length > 1 ? { value: opts.fmt(ups[i]), label: opts.totalLabel || "Total" } : null;
+      const r = hit.getBoundingClientRect();
+      showTip(evt.clientX != null ? evt : { clientX: r.x, clientY: r.y }, FluidUI.partialTitle(bucketTitle(c.t, opts.gran), i === pi, opts.dataEnd), rows, total);
+    };
+    const hide = () => { hl.style.display = "none"; hideTip(); };
+    hit.addEventListener("pointermove", show); hit.addEventListener("focus", show);
+    hit.addEventListener("pointerleave", hide); hit.addEventListener("blur", hide);
+    hits.push(hit);
+  });
+  if (opts.netLine && down.size && !opts.pct) {
+    const cx = i => i * band + band / 2;
+    g.append(el("path", { d: cols.map((c, i) => (i ? "L" : "M") + cx(i) + "," + sy(ups[i] - dns[i])).join(""), fill: "none", stroke: css("--text-primary"), "stroke-width": 2, "stroke-linejoin": "round", "pointer-events": "none" }));
+    if (band >= 6) cols.forEach((c, i) => g.append(el("circle", { cx: cx(i), cy: sy(ups[i] - dns[i]), r: 2.5, fill: css("--text-primary"), "pointer-events": "none" })));
+  }
+  g.append(...hits);
+  host.append(svg);
+}
+/** Lines with gaps. cols: [{t, values: Map(key → value | null), n: Map(key → count)}]. */
+function lines(host, cols, keys, opts) {
+  host.replaceChildren();
+  const vals = cols.flatMap(c => keys.map(k => c.values.get(k))).filter(v => v != null && isFinite(v));
+  if (!cols.length || !vals.length) { host.append(el("div", { class: "empty" }, opts.empty || "No data for this selection")); return; }
+  const W = host.clientWidth - 36 || 800, H = opts.height || 320, m = { l: 52, r: 10, t: 10, b: 28 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const lo0 = Math.min(0, ...vals), hi0 = Math.max(...vals);
+  const step = niceStep((hi0 - lo0) / 5 || 1);
+  const lo = Math.floor(lo0 / step + 1e-9) * step, hi = Math.max(lo + step, Math.ceil(hi0 / step - 1e-9) * step);
+  const sy = v => ih - (v - lo) / (hi - lo) * ih;
+  const band = iw / cols.length, cx = i => i * band + band / 2;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": opts.aria || "chart" });
+  const g = el("g", { transform: `translate(${m.l},${m.t})` }); svg.append(g);
+  for (let v = lo; v <= hi + step / 2; v += step) {
+    const y = sy(v);
+    g.append(el("line", { x1: 0, x2: iw, y1: y, y2: y, stroke: Math.abs(v) < step / 1e6 ? css("--axis") : css("--grid") }));
+    g.append(el("text", { x: -8, y: y + 4, "text-anchor": "end" }, axisFmt(v, "pct")));
+  }
+  const labelEvery = Math.ceil(cols.length / Math.max(1, Math.floor(iw / 70)));
+  cols.forEach((c, i) => { if (i % labelEvery === 0) g.append(el("text", { x: cx(i), y: ih + 18, "text-anchor": "middle" }, bucketLabel(c.t, opts.gran))); });
+  for (const k of keys) {
+    let d = "", pen = false;
+    cols.forEach((c, i) => {
+      const v = c.values.get(k);
+      if (v == null || !isFinite(v)) { pen = false; return; }
+      d += (pen ? "L" : "M") + cx(i).toFixed(1) + "," + sy(v).toFixed(1); pen = true;
+    });
+    if (d) g.append(el("path", { d, fill: "none", stroke: opts.color(k), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    // lone points (a gap on both sides) stay visible as dots
+    cols.forEach((c, i) => {
+      const v = c.values.get(k), p = cols[i - 1]?.values.get(k), n = cols[i + 1]?.values.get(k);
+      if (v != null && p == null && n == null) g.append(el("circle", { cx: cx(i), cy: sy(v), r: 2.5, fill: opts.color(k) }));
+    });
+  }
+  const cross = el("line", { y1: 0, y2: ih, stroke: css("--axis"), "pointer-events": "none" }); cross.style.display = "none"; g.append(cross);
+  const hit = el("rect", { x: 0, y: 0, width: iw, height: ih, fill: "transparent", tabindex: 0, "data-steps": cols.length }); g.append(hit);
+  hit.addEventListener("pointermove", evt => {
+    const r = hit.getBoundingClientRect(), i = Math.max(0, Math.min(cols.length - 1, Math.floor((evt.clientX - r.left) / r.width * cols.length)));
+    const c = cols[i];
+    cross.setAttribute("x1", cx(i)); cross.setAttribute("x2", cx(i)); cross.style.display = "block";
+    const rows = keys.map(k => ({ k, v: c.values.get(k) })).filter(x => x.v != null).sort((a, b) => b.v - a.v)
+      .map(x => ({ color: opts.color(x.k), value: pct(x.v), label: `${x.k}${c.n && c.n.get(x.k) ? ` (${c.n.get(x.k)} market${c.n.get(x.k) > 1 ? "s" : ""})` : ""}` }));
+    showTip(evt, bucketTitle(c.t, opts.gran), rows.length ? rows : [{ color: css("--other"), value: "–", label: "no market above the size threshold" }]);
+  });
+  hit.addEventListener("pointerleave", () => { cross.style.display = "none"; hideTip(); });
+  host.append(svg);
+}
+function legend(host, keys, color, hidden, redraw, extra) {
+  host.replaceChildren();
+  if (keys.length < 2 && !extra) return;
+  for (const k of keys) {
+    const s = el("button", { type: "button", class: hidden.has(k) ? "off" : "", "aria-pressed": String(!hidden.has(k)), title: "Hide or show this series" });
+    const i = el("i"); i.style.background = color(k);
+    s.append(i, document.createTextNode(k));
+    s.addEventListener("click", () => { hidden.has(k) ? hidden.delete(k) : hidden.add(k); redraw(); });
+    host.append(s);
+  }
+  if (extra) host.append(extra);
+}
+/** Top keys by total, the rest folded into "Other". */
+function topKeys(totals, max = MAX_SERIES, other = "Other") {
+  const keys = [...totals.entries()].filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).map(e => e[0]);
+  return keys.length <= max + 1 ? keys : keys.slice(0, max).concat(other);
+}
+/** Colour per key: fixed colours first, then free slots in rank order; "Other…" is grey. */
+function palette(keys, fixed = {}) {
+  const m = new Map(), used = new Set();
+  for (const k of keys) if (fixed[k]) { m.set(k, fixed[k]); used.add(fixed[k]); }
+  const free = SERIES.filter(s => !used.has(s));
+  for (const k of keys) if (!m.has(k)) m.set(k, k.startsWith("Other") ? "--other" : free.shift() || "--other");
+  return k => css(m.get(k) || "--other");
+}
+
+// ---------- asset types ----------
+// On Jupiter Lend (Solana) SOL and its liquid staking tokens take the place of ETH.
+const MAJOR = FluidChain.id === "solana" ? "SOL" : "ETH";
+const MAJOR_RE = MAJOR === "SOL" ? /SOL|^INF$/i : /ETH/i;
+const CLASSES = ["Stablecoins", MAJOR, "BTC", "Gold", "Other"];
+const CLASS_COLOR = { Stablecoins: "--s1", [MAJOR]: "--s2", BTC: "--s4", Gold: "--s5", Other: "--s7" };
+/** Same rules as the DEX page's pair types, plus USR (Resolv) and euro coins as stablecoins. */
+function tokClass(s) { return MAJOR_RE.test(s) ? MAJOR : /BTC/i.test(s) ? "BTC" : /PAXG|XAU/i.test(s) ? "Gold" : /USD|GHO|DAI|BOLD|RLP|FRAX|PST|SOFID/i.test(s) ? "USD" : "Other"; }
+const mktClass = s => { const c = tokClass(s); return c === "USD" || /USR|EUR/i.test(s) ? "Stablecoins" : c; };
+const TYPE_NAME = { USD: "Stable pairs", [MAJOR]: `${MAJOR} pairs`, BTC: "BTC pairs", Gold: "Gold pairs" };
+const TYPE_COLOR = { "Stable pairs": "--s1", [`${MAJOR} pairs`]: "--s2", "BTC pairs": "--s4", "Gold pairs": "--s5", "Volatile pairs": "--s7" };
+function pairType(a, b) { const x = tokClass(a), y = tokClass(b); return x === y && TYPE_NAME[x] ? TYPE_NAME[x] : "Volatile pairs"; }
+
+// =====================================================================
+// 1. Deposits and borrows: every Liquidity Layer market, from lending-history.json
+// =====================================================================
+let MK = [];      // [{token, sym, cls, now}]
+let SAMP = [];    // [{ts, day, m, sup: Map(token → USD), bor: Map(token → USD)}]
+const PX = new Map();   // token → Map(day → USD price), known prices only
+let PXS = new Map();    // token → {days: [], vals: []} sorted
+function addPx(tok, day, p) { if (!(p > 0) || !isFinite(p)) return; let m = PX.get(tok); if (!m) PX.set(tok, m = new Map()); if (!m.has(day)) m.set(day, p); }
+function indexPrices() {
+  PXS = new Map();
+  for (const [tok, m] of PX) { const days = [...m.keys()].sort((a, b) => a - b); PXS.set(tok, { days, vals: days.map(d => m.get(d)) }); }
+}
+/** Price of a token on a day: last known price on or before it, else the first known one, else today's (1 for stablecoins). */
+function priceOn(k, day) {
+  const e = PXS.get(k.token);
+  if (e && e.days.length) {
+    let lo = 0, hi = e.days.length - 1, best = -1;
+    while (lo <= hi) { const mid = (lo + hi) >> 1; if (e.days[mid] <= day) { best = mid; lo = mid + 1; } else hi = mid - 1; }
+    return e.vals[best < 0 ? 0 : best];
+  }
+  return k.now ?? (k.cls === "Stablecoins" ? 1 : 0);
+}
+function buildMarkets() {
+  const meta = new Map(LT.markets.map(m => [m.token, m]));
+  for (const m of (LN ? LN.markets : [])) meta.set(m.token, { ...meta.get(m.token), ...m });
+  MK = LH.m_tokens.map(t => { const m = meta.get(t) || {}; return { token: t, sym: m.symbol || short(t), cls: mktClass(m.symbol || ""), now: m.price_usd }; });
+  SAMP = LH.points.filter(p => p.m && Object.keys(p.m).length).map(p => ({ ts: p.ts, day: Math.floor(p.ts / DAY), m: p.m, v: p.v || {} }));
+  // Known prices: DEX daily prices, then the fTokens' own asset prices.
+  if (DXH) for (const k of MK) for (const [d, p] of Object.entries(DXH.prices[k.token] || {})) addPx(k.token, Number(d), p);
+  const ftMarket = new Map((LN ? LN.ftokens : []).map(f => [f.address, f.market]));
+  for (const p of LH.points) for (const [addr, v] of Object.entries(p.v)) { const t = ftMarket.get(addr); if (t && v[2] != null) addPx(t, Math.floor(p.ts / DAY), v[2]); }
+  indexPrices();
+  valueSamples();
+}
+function valueSamples() {
+  for (const s of SAMP) {
+    s.sup = new Map(); s.bor = new Map();
+    for (const k of MK) {
+      const a = s.m[k.token]; if (!a) continue;
+      const p = priceOn(k, s.day);
+      s.sup.set(k.token, (a[0] * a[4] + a[1]) * p);
+      s.bor.set(k.token, (a[2] * a[5] + a[3]) * p);
+    }
+  }
+}
+/** Historical prices the DEX history does not cover (before the first DEX, Oct 2024): DefiLlama daily prices. */
+let llamaFilled = 0;
+async function fillPricesFromLlama() {
+  const last = SAMP.length ? SAMP[SAMP.length - 1].day : 0;
+  const need = [];
+  for (const k of MK) {
+    const first = SAMP.find(s => { const a = s.m[k.token]; return a && (a[0] * a[4] + a[1] > 0 || a[2] * a[5] + a[3] > 0); });
+    if (!first) continue;
+    const e = PXS.get(k.token), fk = e && e.days.length ? e.days[0] : last + 1;
+    if (fk - first.day > 3) need.push({ k, from: first.day, to: fk, ok: true, got: 0 });
+  }
+  await Promise.all(need.map(async n => {
+    const coin = n.k.token === ETH ? "coingecko:ethereum" : FluidChain.llama + ":" + n.k.token;
+    for (let d = n.from; d < n.to; d += 450) {
+      try {
+        const r = await fetch(`https://coins.llama.fi/chart/${coin}?start=${d * DAY}&span=${Math.min(450, n.to - d)}&period=1d`);
+        if (!r.ok) { n.ok = false; continue; }
+        const j = await r.json();
+        for (const x of (j.coins && j.coins[coin] ? j.coins[coin].prices : [])) { addPx(n.k.token, Math.floor(x.timestamp / DAY), x.price); llamaFilled++; n.got++; }
+      } catch (e) { n.ok = false; } // keep the fallback price, and say so (llamaNote)
+    }
+  }));
+  return need;
+}
+/** Tokens DefiLlama gave no or partial history for: their USD values before the first DEX price use their earliest known price.
+ *  Stablecoins are left out of the note: their fallback is about $1 either way. */
+function llamaNote(need) {
+  const missed = need.filter(n => (!n.ok || !n.got) && n.k.cls !== "Stablecoins");
+  if (!missed.length) return;
+  const last = SAMP.length ? SAMP[SAMP.length - 1].day : 0;
+  const names = ns => { const s = ns.map(n => n.k.sym); return s.length > 6 ? s.slice(0, 6).join(", ") + ` and ${s.length - 6} more` : s.join(", "); };
+  // no DEX price at all (`to` past the last sample): priceOn() falls back to today's price for every date
+  const none = missed.filter(n => n.to > last), some = missed.filter(n => n.to <= last);
+  const parts = [];
+  if (some.length) parts.push(`${names(some)} use${some.length === 1 ? "s" : ""} the first DEX price for the days before it (${some.length === 1 ? "until" : "at the latest until"} ${dateStr(Math.max(...some.map(n => n.to)) * DAY)})`);
+  if (none.length) parts.push(`${names(none)} use${none.length === 1 ? "s" : ""} today's price for every date`);
+  // under the deposits chart, the one these prices feed
+  $("dep-legend").after(el("div", { class: "chart-note", role: "note" },
+    `Approximate USD values: ${parts.join("; ")}.`));
+}
+/** Index of the last sample at or before ts (−1 if none). */
+function sampleAt(ts) {
+  let lo = 0, hi = SAMP.length - 1, best = -1;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (SAMP[mid].ts <= ts) { best = mid; lo = mid + 1; } else hi = mid - 1; }
+  return best;
+}
+// ---------- deposits and borrows by protocol ----------
+// Lending: fToken assets. DEX: real collateral reserves (supplied) and real debt reserves (borrowed) of the DEX V1
+// pools, from dex-pool-days.json (loaded on demand). Vaults and other: the rest of the Liquidity totals.
+// Not split: days before the first fToken/jlToken history point (Jupiter Lend: DefiLlama Earn charts start
+// 2026-02-27), where Lending cannot be told apart from the vaults.
+const PROTOS = ["Lending", "DEX", "Vaults and other", "Not split"];
+const PROTO_COLOR = { Lending: "--s1", DEX: "--s3", "Vaults and other": "--s2", "Not split": "--other" };
+let LEND_FROM = null; // first sample with fToken assets, when fTokens exist
+let PD = null, pdLoading = null;
+function loadPoolDays() {
+  if (!pdLoading) pdLoading = load("dex-pool-days.json", false).then(j => {
+    PD = j && j.samples ? j.samples.filter(x => x.pools && Object.keys(x.pools).length).sort((a, b) => a.ts - b.ts) : [];
+    protoValues(); return PD;
+  });
+  return pdLoading;
+}
+function tokRef(t) { return MK.find(k => k.token === t) || { token: t, cls: "", now: DXH && DXH.tokens[t] ? DXH.tokens[t].price_usd : null }; }
+/** Adds s.proto = {sup: Map, bor: Map} to every sample (needs PD). */
+function protoValues() {
+  if (!PD) return;
+  const ftMarket = new Map((LN ? LN.ftokens : []).map(f => [f.address, f.market]));
+  const pairs = DXH ? DXH.dex_tokens : {};
+  const refs = new Map();
+  const ref = t => { if (!refs.has(t)) refs.set(t, tokRef(t)); return refs.get(t); };
+  const firstV = SAMP.find(s => Object.keys(s.v).length);
+  LEND_FROM = ftMarket.size && firstV && firstV !== SAMP[0] ? firstV.ts : null;
+  let j = -1;
+  for (const s of SAMP) {
+    while (j + 1 < PD.length && PD[j + 1].day <= s.day) j++;
+    let lend = 0, dexS = 0, dexB = 0;
+    for (const [addr, v] of Object.entries(s.v)) { const t = ftMarket.get(addr); if (t && v[0] > 0) lend += v[0] * priceOn(ref(t), s.day); }
+    if (j >= 0 && s.day - PD[j].day <= 3) for (const [addr, r] of Object.entries(PD[j].pools)) {
+      const tk = pairs[addr]; if (!tk) continue;
+      const p0 = priceOn(ref(tk[0]), s.day), p1 = priceOn(ref(tk[1]), s.day);
+      const c = (r[8] || 0) * p0 + (r[9] || 0) * p1, d = (r[12] || 0) * p0 + (r[13] || 0) * p1;
+      if (isFinite(c)) dexS += c; if (isFinite(d)) dexB += d;
+    }
+    const ts = totalOf(s, "sup"), tb = totalOf(s, "bor");
+    lend = Math.min(lend, ts); dexS = Math.min(dexS, ts - lend); dexB = Math.min(dexB, tb);
+    const split = LEND_FROM == null || s.ts >= LEND_FROM;
+    s.proto = {
+      sup: new Map([["Lending", lend], ["DEX", dexS], [split ? "Vaults and other" : "Not split", Math.max(0, ts - lend - dexS)]]),
+      bor: new Map([["DEX", dexB], ["Vaults and other", Math.max(0, tb - dexB)]]),
+    };
+  }
+}
+function depPeriod() { return clampPeriod(SAMP[0].ts, SAMP[SAMP.length - 1].ts); }
+const totalOf = (s, side) => { let t = 0; for (const v of s[side].values()) t += v; return t; };
+function byClass(s, side) { const m = new Map(); for (const k of MK) { const v = s[side].get(k.token) || 0; if (v > 0) m.set(k.cls, (m.get(k.cls) || 0) + v); } return m; }
+
+function depKpis() {
+  const [t0, t1] = depPeriod();
+  const a = SAMP[Math.max(0, sampleAt(t0))], b = SAMP[Math.max(0, sampleAt(t1))];
+  const d0 = totalOf(a, "sup"), d1 = totalOf(b, "sup"), b0 = totalOf(a, "bor"), b1 = totalOf(b, "bor");
+  setText("k-dep", usd(d1)); setChg("k-dep-c", d0, d1);
+  setText("k-dep-d", `on ${dateStr(b.ts)}`);
+  setText("k-bor", usd(b1)); setChg("k-bor-c", b0, b1);
+  setText("k-bor-d", "");
+  setText("k-util", pct(d1 ? b1 / d1 * 100 : null, 1));
+  setSigned("k-depn", d1 - d0); setText("k-depn-d", `from ${usd(d0)} on ${dateStr(a.ts)}`);
+  setSigned("k-born", b1 - b0); setText("k-born-d", `from ${usd(b0)} on ${dateStr(a.ts)}`);
+  const cls = [...byClass(b, "sup").entries()].sort((x, y) => y[1] - x[1]);
+  if (cls.length) { setText("k-dtop", cls[0][0]); setText("k-dtop-d", `${usd(cls[0][1])} · ${pct(cls[0][1] / d1 * 100, 0)} of deposits` + (cls[1] ? ` · then ${cls[1][0]} ${pct(cls[1][1] / d1 * 100, 0)}` : "")); }
+}
+function drawDep() {
+  const side = state.depMetric, grp = state.depGroup;
+  if (grp === "total" && state.depMode === "pct") state.depMode = "abs";
+  syncSeg("dep-mode", "depMode", b => b.dataset.v === "pct" && grp === "total" ? "Pick Asset type or Token to see each one's share" : null);
+  const [t0, t1] = depPeriod();
+  const end = SAMP[Math.max(0, sampleAt(t1))];
+  let keyOf, keysAll, color;
+  if (grp === "type") {
+    keyOf = k => k.cls;
+    const tot = byClass(end, side);
+    keysAll = CLASSES.filter(c => tot.get(c) > 0);
+    color = k => css(CLASS_COLOR[k] || "--other");
+  } else if (grp === "proto") {
+    if (!PD) {
+      $("dep-legend").replaceChildren();
+      $("dep-chart").replaceChildren(el("div", { class: "empty" }, "Loading the DEX pool history…"));
+      loadPoolDays().then(() => { if (state.depGroup === "proto") drawDep(); });
+      return;
+    }
+    keysAll = PROTOS.filter(k => SAMP.some(s => s.proto && (s.proto[side].get(k) || 0) > 0));
+    color = k => css(PROTO_COLOR[k] || "--other");
+  } else if (grp === "token") {
+    const tot = new Map(MK.map(k => [k.sym, end[side].get(k.token) || 0]));
+    keysAll = topKeys(tot);
+    const named = new Set(keysAll);
+    keyOf = k => named.has(k.sym) ? k.sym : "Other";
+    color = palette(keysAll);
+  } else {
+    keyOf = () => "Total"; keysAll = ["Total"]; color = () => css(side === "sup" ? "--s1" : "--s2");
+  }
+  const cols = [];
+  for (const b of bucketsOf(t0, t1, state.depGran)) {
+    const i = sampleAt(Math.min(b.end - 1, t1));
+    if (i < 0 || SAMP[i].ts < Math.max(b.t, t0) - DAY) { cols.push({ t: b.t, values: new Map() }); continue; }
+    const s = SAMP[i], values = new Map();
+    if (grp === "proto") { for (const [k, v] of s.proto ? s.proto[side] : []) if (v > 0) values.set(k, v); cols.push({ t: b.t, values }); continue; }
+    for (const k of MK) { const v = s[side].get(k.token) || 0; if (v > 0) values.set(keyOf(k), (values.get(keyOf(k)) || 0) + v); }
+    cols.push({ t: b.t, values });
+  }
+  const keys = keysAll.filter(k => !state.depHidden.has(k));
+  bars($("dep-chart"), cols, keys, { dataEnd: SAMP.length ? SAMP[SAMP.length - 1].ts : undefined, gran: state.depGran, color, fmt: usd, pct: state.depMode === "pct", height: 330,
+    aria: side === "sup" ? "Total deposits over time" : "Total borrows over time" });
+  legend($("dep-legend"), keysAll, color, state.depHidden, drawDep);
+  const what = side === "sup" ? "Supplied" : "Borrowed";
+  $("dep-hint").textContent = `${what}, end of each ${state.depGran === "day" ? "day" : state.depGran}` + (state.depMode === "pct" ? " · share of each" : "")
+    + (grp === "proto" && side === "sup" && LEND_FROM != null && t0 < LEND_FROM ? ` · Lending history from ${dateStr(LEND_FROM)}` : "");
+}
+
+// =====================================================================
+// 2. Median supply and borrow APR per asset type, from the Liquidity exchange prices
+// =====================================================================
+/** APR of one market between two samples, from the growth of its supply (4) or borrow (5) exchange price. */
+function marketApr(tok, sA, sB, side) {
+  const a = sA.m[tok], b = sB.m[tok], i = side === "sup" ? 4 : 5;
+  if (!a || !b || !(a[i] > 0) || !(b[i] > 0)) return null;
+  const yrs = (sB.ts - sA.ts) / (365 * DAY);
+  if (yrs <= 0) return null;
+  const r = (b[i] / a[i] - 1) / yrs * 100;
+  return isFinite(r) && r > -1 && r < 1000 ? r : null;
+}
+const median = a => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
+/**
+ * Median APR per asset type between two samples. Borrow: markets with more than MIN_MARKET_USD borrowed.
+ * Supply: markets that are lent out (more than MIN_MARKET_USD deposited and borrowed); collateral-only markets earn 0 %.
+ */
+function medians(sA, sB, side) {
+  const lists = new Map();
+  for (const k of MK) {
+    if (!((sB.bor.get(k.token) || 0) >= MIN_MARKET_USD)) continue;
+    if (side === "sup" && !((sB.sup.get(k.token) || 0) >= MIN_MARKET_USD)) continue;
+    const r = marketApr(k.token, sA, sB, side);
+    if (r == null) continue;
+    if (!lists.has(k.cls)) lists.set(k.cls, []);
+    lists.get(k.cls).push({ r, sym: k.sym });
+  }
+  const out = new Map();
+  for (const [c, l] of lists) out.set(c, { v: median(l.map(x => x.r)), n: l.length, syms: l.sort((a, b) => b.r - a.r).map(x => x.sym) });
+  return out;
+}
+function aprKpis() {
+  const [t0, t1] = depPeriod();
+  const iB = Math.max(1, sampleAt(t1)), sB = SAMP[iB];
+  const s7 = SAMP[Math.max(0, Math.min(iB - 1, sampleAt(sB.ts - 7 * DAY)))], sP = SAMP[Math.max(0, Math.min(iB - 1, sampleAt(t0)))];
+  const now = { sup: medians(s7, sB, "sup"), bor: medians(s7, sB, "bor") };
+  const per = { sup: medians(sP, sB, "sup"), bor: medians(sP, sB, "bor") };
+  const host = $("apr-kpis"); host.replaceChildren();
+  const g = (m, c) => m.get(c) ? m.get(c).v : null;
+  const st = "Stablecoins";
+  const hero = el("div", { class: "hero" });
+  hero.append(el("div", { class: "l" }, "Stablecoins · median borrow APR"));
+  hero.append(el("div", { class: "v" }, pct(g(now.bor, st))));
+  hero.append(el("div", { class: "d" }, `Supply ${pct(g(now.sup, st))} · last 7 days to ${dateStr(sB.ts)} · over ${periodWord()}: supply ${pct(g(per.sup, st))}, borrow ${pct(g(per.bor, st))}`));
+  host.append(hero);
+  // asset types with no market lent out, now or over the period, share one line instead of empty rows
+  const idle = CLASSES.filter(c => !now.bor.get(c) && !now.sup.get(c) && !per.bor.get(c) && !per.sup.get(c));
+  for (const c of CLASSES) {
+    if (idle.includes(c)) continue;
+    const row = el("div", { class: "krow" }), l = el("div", { class: "l" }), v = el("div", { class: "v" });
+    const i = el("i"); i.style.background = css(CLASS_COLOR[c]);
+    const nS = now.sup.get(c), nB = now.bor.get(c);
+    l.append(i, document.createTextNode(c), el("small", {}, nB ? `${nB.n} market${nB.n === 1 ? "" : "s"} lent out` + (nB.syms.length <= 4 ? `: ${nB.syms.join(", ")}` : "") : "no market lent out"));
+    v.append(document.createTextNode(`${pct(g(now.sup, c))} · ${pct(g(now.bor, c))}`), el("small", {}, `period ${pct(g(per.sup, c))} · ${pct(g(per.bor, c))}`));
+    row.append(l, v); host.append(row);
+  }
+  if (idle.length) {
+    const row = el("div", { class: "krow" }), l = el("div", { class: "l" });
+    l.append(el("small", {}, `${idle.join(" and ")}: no rate`));
+    row.append(l); host.append(row);
+  }
+  const foot = el("div", { class: "krow" }), fl = el("div", { class: "l" });
+  fl.append(el("small", {}, `Median supply · borrow APR, last 7 days, then over ${periodWord()}`));
+  foot.append(fl);
+  host.append(foot);
+}
+function drawApr() {
+  const side = state.aprSide, [t0, t1] = depPeriod();
+  const cols = [];
+  for (const b of bucketsOf(t0, t1, state.aprGran)) {
+    const iB = sampleAt(Math.min(b.end - 1, t1));
+    let iA = sampleAt(Math.max(b.t, t0));
+    if (iA >= iB) iA = iB - 1;
+    if (iB < 1 || iA < 0 || SAMP[iB].ts < Math.max(b.t, t0) - DAY) { cols.push({ t: b.t, values: new Map(), n: new Map() }); continue; }
+    const med = medians(SAMP[iA], SAMP[iB], side);
+    cols.push({ t: b.t, values: new Map([...med].map(([c, x]) => [c, x.v])), n: new Map([...med].map(([c, x]) => [c, x.n])) });
+  }
+  const keysAll = CLASSES.filter(c => cols.some(x => x.values.get(c) != null));
+  const color = k => css(CLASS_COLOR[k]);
+  lines($("apr-chart"), cols, keysAll.filter(k => !state.aprHidden.has(k)), { gran: state.aprGran, color, height: 330, aria: `Median ${side === "sup" ? "supply" : "borrow"} APR by asset type` });
+  legend($("apr-legend"), keysAll, color, state.aprHidden, drawApr);
+  $("apr-hint").textContent = `Median ${side === "sup" ? "supply" : "borrow"} APR`;
+}
+
+// =====================================================================
+// 3. DEX volume: DEX V1 (dex-history.json) + DEX V2 (dex-v2.json)
+// =====================================================================
+const POOLS = [];          // [{key, label, type}]
+const DAILY = new Map();   // pool key → Map(day → {vol, fee, rev, swaps})
+function buildDex() {
+  if (DX && DXH) {
+    const byAddr = new Map(DX.dexes.map(d => [d.address, d]));
+    for (const d of DX.dexes) POOLS.push({ key: d.address, label: `${d.token0.symbol}/${d.token1.symbol} #${d.id}`, type: pairType(d.token0.symbol, d.token1.symbol) });
+    for (const [dayStr, per] of Object.entries(DXH.days)) {
+      const day = Number(dayStr);
+      for (const [addr, st] of Object.entries(per)) {
+        const d = byAddr.get(addr); if (!d) continue;
+        let c0 = d.token0.price_usd, c1 = d.token1.price_usd;
+        if (c0 == null && c1 != null) c0 = c1 * d.price;
+        if (c1 == null && c0 != null && d.price > 0) c1 = c0 / d.price;
+        let p0 = (DXH.prices[d.token0.address] || {})[day], p1 = (DXH.prices[d.token1.address] || {})[day];
+        if (p0 == null && p1 != null) p0 = p1 * d.price;
+        if (p1 == null && p0 != null && d.price > 0) p1 = p0 / d.price;
+        const vol = st.in0 * (p0 ?? c0 ?? 0) + st.in1 * (p1 ?? c1 ?? 0), fee = vol * d.fee_pct / 100;
+        if (!DAILY.has(addr)) DAILY.set(addr, new Map());
+        DAILY.get(addr).set(day, { vol, fee, rev: fee * d.revenue_cut_pct / 100, swaps: st.swaps });
+      }
+    }
+  }
+  if (DX2) {
+    for (const p of DX2.pools) {
+      const [a, b] = p.pair.split("/");
+      POOLS.push({ key: p.key, label: `D${p.dex_type} ${p.pair} (V2)`, type: pairType(a || "", b || "") });
+      const m = new Map();
+      for (const [day, st] of Object.entries(DX2.daily[p.key] || {})) m.set(Number(day), { vol: st.vol || 0, fee: (st.lp_fee || 0) + (st.proto_fee || 0), rev: st.proto_fee || 0, swaps: st.swaps || 0 });
+      DAILY.set(p.key, m);
+    }
+  }
+}
+function dexDays() {
+  let lo = Infinity, hi = -Infinity;
+  for (const m of DAILY.values()) for (const d of m.keys()) { if (d < lo) lo = d; if (d > hi) hi = d; }
+  return [lo, hi];
+}
+function dexPeriod() {
+  const [lo, hi] = dexDays();
+  const [t0, t1] = clampPeriod(lo * DAY, (hi + 1) * DAY - 1);
+  return [Math.floor(t0 / DAY), Math.floor(t1 / DAY)];
+}
+function poolSum(key, field, from, to) { let s = 0; const m = DAILY.get(key); if (m) for (const [d, v] of m) if (d >= from && d <= to) s += v[field]; return s; }
+function volKpis() {
+  const [from, to] = dexPeriod(), n = to - from + 1;
+  const tot = f => sum(POOLS, p => poolSum(p.key, f, from, to));
+  const vol = tot("vol");
+  setText("k-vol", usd(vol));
+  const prev = state.range === "all" ? null : sum(POOLS, p => poolSum(p.key, "vol", from - n, from - 1));
+  setChg("k-vol-c", prev, vol);
+  setText("k-vol-d", `${n} days to ${dateStr(to * DAY)}` + (prev > 0 ? ` · previous ${n} days ${usd(prev)}` : ""));
+  setText("k-avg", usd(vol / n)); setText("k-avg-d", `${Math.round(tot("swaps")).toLocaleString("en-US")} swaps`);
+  const fee = tot("fee"), rev = tot("rev");
+  $("k-fee").replaceChildren(document.createTextNode(usd(fee)), el("small", {}, vol ? `${(fee / vol * 1e4).toFixed(2)} bps of volume` : ""));
+    $("k-prot").replaceChildren(document.createTextNode(usd(rev)), el("small", {}, fee ? pct(rev / fee * 100, 0) + " of fees" : ""));
+  const best = POOLS.map(p => ({ p, v: poolSum(p.key, "vol", from, to) })).sort((a, b) => b.v - a.v)[0];
+  if (best && best.v > 0) { setText("k-pool", best.p.label); setText("k-pool-d", `${usd(best.v)} · ${pct(best.v / vol * 100, 0)} of volume`); }
+  else { setText("k-pool", "–"); setText("k-pool-d", ""); }
+}
+function drawVol() {
+  const field = state.volMetric, grp = state.volGroup;
+  if (grp === "total" && state.volMode === "pct") state.volMode = "abs";
+  syncSeg("vol-mode", "volMode", b => b.dataset.v === "pct" && grp === "total" ? "Pick Pool or Pair type to see each one's share" : null);
+  const [from, to] = dexPeriod();
+  const keyOf = new Map();
+  let keysAll, color;
+  if (grp === "pool") {
+    const tot = new Map(POOLS.map(p => [p.label, poolSum(p.key, field, from, to)]));
+    keysAll = topKeys(tot);
+    const named = new Set(keysAll);
+    for (const p of POOLS) keyOf.set(p.key, named.has(p.label) ? p.label : "Other");
+    color = palette(keysAll);
+  } else if (grp === "type") {
+    const tot = new Map();
+    for (const p of POOLS) { keyOf.set(p.key, p.type); tot.set(p.type, (tot.get(p.type) || 0) + poolSum(p.key, field, from, to)); }
+    keysAll = [...tot.entries()].filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).map(e => e[0]);
+    color = k => css(TYPE_COLOR[k] || "--other");
+  } else {
+    for (const p of POOLS) keyOf.set(p.key, "Total");
+    keysAll = ["Total"]; color = () => css("--s1");
+  }
+  const cols = [], run = new Map();
+  for (const b of bucketsOf(from * DAY, to * DAY, state.volGran)) {
+    const values = new Map(), e = Math.min(to, b.end / DAY - 1);
+    for (let day = Math.max(from, b.t / DAY); day <= e; day++)
+      for (const p of POOLS) { const v = DAILY.get(p.key)?.get(day); if (v && v[field]) values.set(keyOf.get(p.key), (values.get(keyOf.get(p.key)) || 0) + v[field]); }
+    if (state.volMode === "cum") { for (const [k, v] of values) run.set(k, (run.get(k) || 0) + v); cols.push({ t: b.t, values: new Map(run) }); }
+    else cols.push({ t: b.t, values });
+  }
+  const fmt = field === "swaps" ? v => Math.round(v).toLocaleString("en-US") : usd;
+  bars($("vol-chart"), cols, keysAll.filter(k => !state.volHidden.has(k)), { dataEnd: Math.min((dexDays()[1] + 1) * DAY, DX && DX.block_timestamp || Infinity), gran: state.volGran, color, fmt, kind: field === "swaps" ? "num" : "usd",
+    pct: state.volMode === "pct", height: 330, aria: "DEX volume over time", empty: "No swaps in this period", totalLabel: state.volMode === "cum" ? "Cumulative total" : "Total" });
+  legend($("vol-legend"), keysAll, color, state.volHidden, drawVol);
+  $("vol-hint").textContent = (ETH_MAIN ? "DEX V1 and V2" : "") + (state.volMode === "cum" ? (ETH_MAIN ? ", running total" : "Running total") : state.volMode === "pct" ? (ETH_MAIN ? ", share of each" : "Share of each") : "");
+}
+
+// =====================================================================
+// 4. Revenues (financials.json + DEX V2 protocol fees), as on the Financials page
+// =====================================================================
+const CAT = {
+  liq: "Liquidity interest fee", vmargin: "Vault margin (magnifiers)", vreward: "Vault rewards", freward: "fToken rewards",
+  mfluid: "Merkle incentives (FLUID)", mpartner: "Merkle incentives (other tokens)", dex2: "DEX V2 protocol fee",
+};
+const FIN_FIXED = { [CAT.liq]: "--s1", [CAT.vmargin]: "--s3", [CAT.vreward]: "--s2", [CAT.freward]: "--s4", [CAT.mfluid]: "--s7", [CAT.mpartner]: "--s5", [CAT.dex2]: "--s6" };
+let FLOWS = [];
+function buildFlows() {
+  FLOWS = [];
+  if (!F) return;
+  const sym = a => (F.tokens[a] || {}).symbol || short(a);
+  const vaultById = new Map(F.vaults.map(v => [v.id, v]));
+  for (const c of F.collects) if (c.usd != null) FLOWS.push({ ts: c.ts, side: "rev", cat: CAT.liq, asset: sym(c.token), usd: c.usd });
+  for (const r of F.rebalances) {
+    if (r.kind === "vault") {
+      const v = vaultById.get(r.vault_id), asset = v ? `#${v.id} ${v.collateral.label} / ${v.debt.label}` : short(r.protocol);
+      if (r.revenue_usd) FLOWS.push({ ts: r.ts, side: "rev", cat: CAT.vmargin, asset, usd: r.revenue_usd });
+      if (r.expense_usd) FLOWS.push({ ts: r.ts, side: "exp", cat: CAT.vreward, asset, usd: r.expense_usd });
+    } else if (r.kind === "ftoken" && r.expense_usd) {
+      const f = F.ftokens.find(x => x.address === r.protocol);
+      FLOWS.push({ ts: r.ts, side: "exp", cat: CAT.freward, asset: f ? f.symbol : short(r.protocol), usd: r.expense_usd });
+    }
+  }
+  for (const c of F.merkle_claims) if (c.usd != null)
+    FLOWS.push({ ts: c.day + DAY / 2, side: "exp", cat: c.token === FLUID ? CAT.mfluid : CAT.mpartner, asset: c.program, usd: c.usd });
+  if (DX2) {
+    const pair = new Map(DX2.pools.map(p => [p.key, `D${p.dex_type} ${p.pair}`]));
+    for (const [key, days] of Object.entries(DX2.daily))
+      for (const [day, st] of Object.entries(days))
+        if (st.proto_fee > 0) FLOWS.push({ ts: Number(day) * DAY + DAY / 2, side: "rev", cat: CAT.dex2, asset: pair.get(key) || key.slice(0, 12), usd: st.proto_fee });
+  }
+}
+function runRates() {
+  const liq = sum(F.markets, m => m.revenue_usd_year);
+  let vRev = 0, vExp = 0;
+  for (const v of F.vaults) for (const x of [v.supply_net_usd_year, v.borrow_net_usd_year]) { if (x > 0) vRev += x; else if (x < 0) vExp -= x; }
+  const t30 = NOW() - 30 * DAY;
+  const dex2 = sum(FLOWS.filter(f => f.ts >= t30 && f.cat === CAT.dex2), f => f.usd) * 365 / 30;
+  return { liq, vRev, vExp, dex2, rev: liq + vRev + dex2 };
+}
+function finKpis() {
+  if (!F) return;
+  const rr = runRates();
+  setText("k-rev", usd(rr.rev));
+  setText("k-rev-d", `Liquidity fee ${usd(rr.liq)} · vault margins ${usd(rr.vRev)}` + (rr.dex2 >= 1 ? ` · DEX V2 ${usd(rr.dex2)}` : ""));
+  const pRev = sum(FLOWS.filter(f => f.side === "rev" && inRange(f.ts)), f => f.usd);
+  const pExp = sum(FLOWS.filter(f => f.side === "exp" && inRange(f.ts)), f => f.usd);
+  setText("k-per", usd(pRev));
+  if (state.range !== "all") {
+    const n = (Math.min(rangeEnd(), NOW()) - rangeStart());
+    const t0 = rangeStart();
+    setChg("k-per-c", sum(FLOWS.filter(f => f.side === "rev" && f.ts >= t0 - n && f.ts < t0), f => f.usd), pRev);
+  } else setChg("k-per-c", null, null);
+  setText("k-per-d", state.range === "all" ? "all time, realised" : `${periodWord()} · vs the previous period`);
+  setText("k-pexp", usd(pExp));
+  setSigned("k-net", pRev - pExp);
+  setText("k-net-d", pExp > 0 ? `revenue covers ${pct(pRev / pExp * 100, 0)} of expenses` : "no expenses in period");
+  setText("k-uncol", usd(sum(F.markets, m => m.uncollected_usd) + sum(F.vaults, v => Math.max(0, v.pending_usd || 0))));
+}
+function drawFin() {
+  const host = $("fin-chart");
+  if (!F) { host.replaceChildren(el("div", { class: "empty" }, "financials.json not found: run cargo run --release -- financials")); return; }
+  const { finMetric: m, finMode: mode, finGroup: grp, finGran: gran } = state;
+  let items;
+  if (m === "net") {
+    const revAssets = new Set(FLOWS.filter(f => f.side === "rev").map(f => f.asset));
+    items = FLOWS.map(f => ({ ts: f.ts, side: f.side, key: grp === "asset" ? (f.side === "exp" && revAssets.has(f.asset) ? f.asset + " (rewards)" : f.asset) : f.cat, usd: f.usd }));
+  } else items = FLOWS.filter(f => f.side === m).map(f => ({ ts: f.ts, side: f.side, key: grp === "asset" ? f.asset : f.cat, usd: f.usd }));
+  items = items.filter(x => inRange(x.ts));
+  let keys, down = [];
+  if (m === "net") {
+    const side = s => { const t = new Map(); for (const x of items.filter(x => x.side === s)) t.set(x.key, (t.get(x.key) || 0) + x.usd); return t; };
+    const per = grp === "asset" ? 3 : MAX_SERIES;
+    const up = topKeys(side("rev"), per, "Other revenue"), dn = topKeys(side("exp"), per, "Other expenses");
+    const upSet = new Set(up), dnSet = new Set(dn);
+    for (const x of items) { if (x.side === "rev" && !upSet.has(x.key)) x.key = "Other revenue"; if (x.side === "exp" && !dnSet.has(x.key)) x.key = "Other expenses"; }
+    keys = [...up, ...dn]; down = dn;
+  } else {
+    const tot = new Map(); for (const x of items) tot.set(x.key, (tot.get(x.key) || 0) + x.usd);
+    keys = topKeys(tot);
+    const named = new Set(keys); for (const x of items) if (!named.has(x.key)) x.key = "Other";
+  }
+  const color = palette(keys, grp === "cat" ? FIN_FIXED : {});
+  const cols = [];
+  if (items.length) {
+    const first = state.range === "all" ? Math.min(...items.map(x => x.ts)) : rangeStart();
+    const last = Math.min(NOW(), rangeEnd() - 1);
+    const idx = new Map(), run = new Map();
+    for (const b of bucketsOf(first, last, gran)) { idx.set(b.t, cols.length); cols.push({ t: b.t, values: new Map() }); }
+    for (const x of items) { const c = cols[idx.get(bucketStart(x.ts, gran))]; if (c) c.values.set(x.key, (c.values.get(x.key) || 0) + x.usd); }
+    if (mode === "cum") for (const c of cols) { for (const [k, v] of c.values) run.set(k, (run.get(k) || 0) + v); c.values = new Map(run); }
+  }
+  bars(host, cols, keys.filter(k => !state.finHidden.has(k)), { dataEnd: F ? F.generated_at : undefined, gran, color, fmt: usd, pct: mode === "pct", down: mode === "pct" ? [] : down,
+    netLine: m === "net", height: 330, aria: "Fluid revenue and expenses over time", empty: "No revenue or expenses in this period" });
+  let extra = null;
+  if (m === "net" && mode !== "pct") { extra = el("span"); const i = el("i"); i.style.cssText = `background:${css("--text-primary")};height:2px;vertical-align:3px`; extra.append(i, document.createTextNode("Net (revenue − expenses)")); }
+  legend($("fin-legend"), keys, color, state.finHidden, drawFin, extra);
+  $("fin-hint").textContent = m === "net" ? "Revenue above zero, expenses below" : "";
+}
+
+// =====================================================================
+// 5. FLUID price and buybacks (token.json + financials.json)
+// =====================================================================
+/** token.json of a chain where FLUID is bridged (Arbitrum): no buybacks or supply rules, bridge flows instead. */
+const BRIDGED = () => !!T && T.kind === "bridged";
+/** token.json of Jupiter Lend: the JUP token (no buybacks tracked, JUP supplied to Jupiter Lend instead). */
+const JUPK = () => !!T && T.kind === "jup";
+/** Daily bridge flows of a bridged token.json: net FLUID minted (bridged in) minus burned, valued at the day's price. */
+function bridgeFlows() { return BRIDGED() ? T.bridge_daily.map(([d, m, b]) => ({ ts: d, fluid: m - b, usd: (m - b) * fluidPriceAt(d), m, b })) : []; }
+function buybacks() { return BRIDGED() ? [] : F ? F.swaps.filter(s => s.kind === "buyback").map(s => ({ ts: s.ts, fluid: s.buy_amount, usd: s.sell_usd ?? s.buy_usd, token: s.token_in })) : []; }
+let PRICE_IDX = null;
+function fluidPriceAt(ts) {
+  if (!PRICE_IDX) PRICE_IDX = new Map(T.price_history.map(([t, p]) => [Math.floor(t / DAY), p]));
+  const d = Math.floor(ts / DAY);
+  for (let i = 0; i < 7; i++) { const p = PRICE_IDX.get(d - i); if (p != null) return p; }
+  return T.price_usd;
+}
+function pbKpisBridged() {
+  const p = T.price_usd, ph = T.price_history, s = T.supply;
+  setText("k-price", p != null ? "$" + p.toFixed(3) : "–");
+  const t0 = Math.max(rangeStart(), ph[0][0]), first = ph.find(x => x[0] >= t0);
+  setChg("k-price-c", first ? first[1] : null, p);
+  const inP = ph.filter(x => inRange(x[0]));
+  if (inP.length) {
+    const hi = Math.max(...inP.map(x => x[1])), lo = Math.min(...inP.map(x => x[1]));
+    setText("k-price-d", `${first ? `from $${first[1].toFixed(3)} on ${dateStr(first[0])} · ` : ""}range $${lo.toFixed(2)} – $${hi.toFixed(2)} in ${periodWord()}`);
+  }
+  setText("k-mcap", num(s.bridged) + " FLUID");
+  setText("k-mcap-d", `${usd(s.bridged * p)}${s.global_total ? " · " + pct(s.bridged / s.global_total * 100, 2) + " of the " + num(s.global_total) + " FLUID supply" : ""}`);
+  const fl = bridgeFlows().filter(f => inRange(f.ts));
+  const net = sum(fl, f => f.fluid);
+  setText("k-bb", (net >= 0 ? "+" : "−") + num(Math.abs(net)) + " FLUID");
+  setText("k-bb-d", `${num(sum(fl, f => f.m))} bridged in, ${num(sum(fl, f => f.b))} bridged out in ${periodWord()}`);
+  setText("k-lbb", num(s.in_liquidity) + " FLUID");
+  setText("k-lbb-d", `${pct(s.in_liquidity / s.bridged * 100, 1)} of the bridged supply · ${usd(s.in_liquidity * p)}`);
+  setText("k-pe", s.holders_count != null ? s.holders_count.toLocaleString("en-US") : "–");
+  setText("k-pe-d", "addresses with a balance");
+}
+function pbKpisJup() {
+  const p = T.price_usd, ph = T.price_history, s = T.supply, L = T.lend || {};
+  setText("k-price", p != null ? "$" + p.toFixed(4) : "–");
+  const t0 = Math.max(rangeStart(), ph[0][0]), first = ph.find(x => x[0] >= t0);
+  setChg("k-price-c", first ? first[1] : null, p);
+  const inP = ph.filter(x => inRange(x[0]));
+  if (inP.length) {
+    const hi = Math.max(...inP.map(x => x[1])), lo = Math.min(...inP.map(x => x[1]));
+    setText("k-price-d", `${first ? `from $${first[1].toFixed(4)} on ${dateStr(first[0])} · ` : ""}range $${lo.toFixed(3)} – $${hi.toFixed(3)} in ${periodWord()}`);
+  }
+  setText("k-mcap", usd(s.market_cap ?? s.circulating * p)); setText("k-mcap-d", `${num(s.circulating)} JUP circulating`);
+  setText("k-bb", num(L.supplied) + " JUP"); setText("k-bb-d", `${usd((L.supplied || 0) * p)} supplied to the Liquidity market · ${num(L.borrowed)} borrowed`);
+  setText("k-lbb", usd(s.fdv ?? s.total_supply * p)); setText("k-lbb-d", `${num(s.total_supply)} JUP total supply`);
+  setText("k-pe", num(s.circulating / s.max_supply * 100) + "%"); setText("k-pe-d", `of the ${num(s.max_supply)} JUP max supply`);
+}
+function pbKpis() {
+  if (!T) return;
+  if (BRIDGED()) return pbKpisBridged();
+  if (JUPK()) return pbKpisJup();
+  const p = T.price_usd, ph = T.price_history, s = T.supply;
+  setText("k-price", p != null ? "$" + p.toFixed(3) : "–");
+  const t0 = Math.max(rangeStart(), ph[0][0]), first = ph.find(x => x[0] >= t0);
+  setChg("k-price-c", first ? first[1] : null, p);
+  const inP = ph.filter(x => inRange(x[0]));
+  if (inP.length) {
+    const hi = Math.max(...inP.map(x => x[1])), lo = Math.min(...inP.map(x => x[1]));
+    setText("k-price-d", `${first ? `from $${first[1].toFixed(3)} on ${dateStr(first[0])} · ` : ""}range $${lo.toFixed(2)} – $${hi.toFixed(2)} in ${periodWord()}`);
+  }
+  const mcap = s.circulating * p, fdv = (s.total_supply - (s.burned || 0)) * p;
+  setText("k-mcap", usd(mcap)); setText("k-mcap-d", `FDV ${usd(fdv)} · ${num(s.circulating)} FLUID circulating`);
+  const bb = buybacks(), bbP = bb.filter(b => inRange(b.ts));
+  const bbUsd = sum(bbP, b => b.usd), bbFl = sum(bbP, b => b.fluid);
+  setText("k-bb", usd(bbUsd));
+  setText("k-bb-d", bbP.length ? `${num(bbFl)} FLUID in ${bbP.length} swaps · avg $${(bbUsd / bbFl).toFixed(3)} · ${pct(bbFl / s.circulating * 100, 2)} of circulating` : `none in ${periodWord()}`);
+  const last = bb.slice().sort((a, b) => b.ts - a.ts)[0];
+  if (last) { setText("k-lbb", dateStr(last.ts)); setText("k-lbb-d", `${Math.floor((NOW() - last.ts) / DAY)} days ago · ${num(last.fluid)} FLUID for ${usd(last.usd)}`); }
+  else { setText("k-lbb", "–"); setText("k-lbb-d", "no buyback found"); }
+  if (F) {
+    const rr = runRates();
+    setText("k-pe", rr.rev ? (mcap / rr.rev).toFixed(1) + "×" : "–");
+    setText("k-pe-d", `revenue run-rate ${usd(rr.rev)}`);
+  }
+}
+function drawPrice() {
+  const host = $("pb-chart"); host.replaceChildren();
+  const t0 = rangeStart(), t1 = rangeEnd();
+  const fdv = state.prUnit === "fdv", mult = !fdv ? 1 : BRIDGED() ? (T.supply.global_total || 0) : T.supply.total_supply - (T.supply.burned || 0);
+  const pts = T.price_history.filter(p => p[0] >= t0 && p[0] < t1).map(p => [p[0], p[1] * mult]);
+  if (pts.length < 2) { host.append(el("div", { class: "empty" }, "No price data for this period")); $("pb-legend").replaceChildren(); return; }
+  const bbDays = new Map();
+  for (const b of buybacks().filter(b => b.ts >= t0 && b.ts < t1)) {
+    const d = Math.floor(b.ts / DAY) * DAY, e = bbDays.get(d) || { usd: 0, fluid: 0 };
+    e.usd += b.usd || 0; e.fluid += b.fluid; bbDays.set(d, e);
+  }
+  const W = host.clientWidth - 36 || 800, H = 330, m = { l: 62, r: 10, t: 10, b: 28 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const xmin = pts[0][0], xmax = pts[pts.length - 1][0];
+  const step = niceStep(Math.max(...pts.map(p => p[1])) * 1.05 / 5), ymax = step * 5;
+  const sx = t => (t - xmin) / (xmax - xmin) * iw, sy = v => ih - v / ymax * ih;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "FLUID price with buybacks" });
+  const g = el("g", { transform: `translate(${m.l},${m.t})` }); svg.append(g);
+  for (let i = 0; i <= 5; i++) {
+    const v = step * i, y = sy(v);
+    g.append(el("line", { x1: 0, x2: iw, y1: y, y2: y, stroke: i ? css("--grid") : css("--axis") }));
+    g.append(el("text", { x: -8, y: y + 4, "text-anchor": "end" }, fdv ? axisFmt(v) : "$" + +v.toFixed(2)));
+  }
+  const months = Math.max(1, Math.ceil((xmax - xmin) / (30.4 * DAY) / Math.max(1, Math.floor(iw / 70))));
+  for (let d = new Date(xmin * 1000), i = 0; d.getTime() / 1000 <= xmax; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)), i++) {
+    const t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) / 1000;
+    if (t < xmin || i % months) continue;
+    g.append(el("text", { x: sx(t), y: ih + 18, "text-anchor": "middle" }, MONTHS[d.getUTCMonth()] + " " + String(d.getUTCFullYear()).slice(2)));
+  }
+  g.append(el("path", { d: pts.map((p, i) => (i ? "L" : "M") + sx(p[0]).toFixed(1) + "," + sy(p[1]).toFixed(1)).join(""), fill: "none", stroke: css("--s1"), "stroke-width": 2, "stroke-linejoin": "round" }));
+  const maxUsd = Math.max(1, ...[...bbDays.values()].map(e => e.usd));
+  for (const [d, e] of bbDays)
+    g.append(el("circle", { cx: sx(d), cy: sy(fluidPriceAt(d) * mult), r: 3 + 9 * Math.sqrt(e.usd / maxUsd), fill: css("--s3"), "fill-opacity": 0.55, stroke: css("--surface-1"), "stroke-width": 1, "pointer-events": "none" }));
+  const cross = el("line", { y1: 0, y2: ih, stroke: css("--axis"), "pointer-events": "none" }); cross.style.display = "none"; g.append(cross);
+  const dot = el("circle", { r: 4, fill: css("--s1"), stroke: css("--surface-1"), "stroke-width": 2, "pointer-events": "none" }); dot.style.display = "none"; g.append(dot);
+  const hit = el("rect", { x: 0, y: 0, width: iw, height: ih, fill: "transparent", tabindex: 0, "data-steps": pts.length }); g.append(hit);
+  hit.kbX = i => (pts[i][0] - xmin) / (xmax - xmin || 1);
+  hit.addEventListener("pointermove", evt => {
+    const r = hit.getBoundingClientRect(), t = xmin + (evt.clientX - r.left) / r.width * (xmax - xmin);
+    let best = pts[0]; for (const p of pts) if (Math.abs(p[0] - t) < Math.abs(best[0] - t)) best = p;
+    cross.setAttribute("x1", sx(best[0])); cross.setAttribute("x2", sx(best[0])); cross.style.display = "block";
+    dot.setAttribute("cx", sx(best[0])); dot.setAttribute("cy", sy(best[1])); dot.style.display = "block";
+    const rows = [fdv ? { color: css("--s1"), value: usd(best[1]), label: `Fully diluted value ($${(best[1] / mult).toFixed(3)})` } : { color: css("--s1"), value: "$" + best[1].toFixed(3), label: "Price" }];
+    const e = bbDays.get(Math.floor(best[0] / DAY) * DAY);
+    if (e) rows.push({ color: css("--s3"), value: usd(e.usd), label: `bought back (${num(e.fluid)} FLUID)` });
+    showTip(evt, dateStr(best[0]), rows);
+  });
+  hit.addEventListener("pointerleave", () => { cross.style.display = "none"; dot.style.display = "none"; hideTip(); });
+  host.append(svg);
+  const lg = $("pb-legend"); lg.replaceChildren();
+  const TK = JUPK() ? "JUP" : "FLUID";
+  for (const [c, l] of [["--s1", fdv ? "Fully diluted value" : `${TK} price`], ["--s3", "Buybacks, sized by USD"]].slice(0, BRIDGED() || JUPK() ? 1 : 2)) {
+    const s = el("span"); const i = el("i"); i.style.background = css(c); s.append(i, document.createTextNode(l)); lg.append(s);
+  }
+}
+function drawBuybacks() {
+  const gran = state.bbGran, inUsd = state.bbUnit === "usd", br = BRIDGED();
+  const items = (br ? bridgeFlows() : buybacks()).filter(b => inRange(b.ts));
+  const key = br ? `Net FLUID bridged to ${FluidChain.name}` : "FLUID bought back", color = () => css("--s3");
+  const cols = [];
+  if (items.length) {
+    const first = state.range === "all" ? Math.min(...items.map(b => b.ts)) : rangeStart();
+    const idx = new Map(), run = new Map();
+    for (const b of bucketsOf(first, Math.min(NOW(), rangeEnd() - 1), gran)) { idx.set(b.t, cols.length); cols.push({ t: b.t, values: new Map() }); }
+    for (const b of items) { const c = cols[idx.get(bucketStart(b.ts, gran))]; if (c) c.values.set(key, (c.values.get(key) || 0) + (inUsd ? b.usd : b.fluid)); }
+    if (state.bbMode === "cum") for (const c of cols) { for (const [k, v] of c.values) run.set(k, (run.get(k) || 0) + v); c.values = new Map(run); }
+  }
+  bars($("pb-chart"), cols, [key], { dataEnd: F ? F.generated_at : undefined, gran, color, fmt: inUsd ? usd : v => num(v) + " FLUID", kind: inUsd ? "usd" : "num", height: 330,
+    aria: br ? "Net FLUID bridged over time" : "FLUID buybacks over time", empty: br ? `No bridge transfer in ${periodWord()}` : `No buyback in ${periodWord()}` });
+  const lg = $("pb-legend"); lg.replaceChildren();
+  const s = el("span"), i = el("i"); i.style.background = color();
+  const what = br ? `${inUsd ? "USD value of the " : ""}FLUID bridged in minus bridged out (CCIP mints minus burns)` : `${inUsd ? "USD spent on" : "FLUID bought by"} the buyback contract`;
+  s.append(i, document.createTextNode(`${what} · ${inUsd ? usd(sum(items, b => b.usd)) : num(sum(items, b => b.fluid)) + " FLUID"} in the period`)); lg.append(s);
+}
+function drawPb() {
+  const tab = state.pbTab;
+  document.querySelectorAll("#pb-tab button").forEach(b => b.classList.toggle("on", b.dataset.v === tab));
+  document.querySelectorAll(".controls [data-tab]").forEach(x => { x.hidden = x.dataset.tab !== tab; });
+  if (!T) { $("pb-chart").replaceChildren(el("div", { class: "empty" }, "token.json not found: run cargo run --release -- token")); return; }
+  $("pb-hint").textContent = tab === "price" || JUPK() ? "" : `${BRIDGED() ? "Bridge mints and burns" : "Buybacks"}${state.bbMode === "cum" ? ", running total" : ""}`;
+  if (tab === "price") drawPrice(); else drawBuybacks();
+}
+
+// ---------- wiring ----------
+/** Mark the button of a segmented control that matches the state; disable those that reason() rejects. */
+function syncSeg(id, key, reason) {
+  document.querySelectorAll(`#${id} button`).forEach(b => {
+    const why = reason ? reason(b) : null;
+    b.disabled = !!why; b.title = why || "";
+    b.classList.toggle("on", b.dataset.v === state[key]);
+  });
+}
+function bindSeg(id, key, after) {
+  const host = $(id);
+  host.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === state[key]));
+  host.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    host.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    state[key] = b.dataset.v; after();
+  });
+}
+function drawAll() { if (SAMP.length) { depKpis(); drawDep(); aprKpis(); drawApr(); } volKpis(); drawVol(); finKpis(); drawFin(); pbKpis(); drawPb(); }
+async function load(name, required) {
+  if (!name) return null;
+  try { const r = await fetch(BASE + name, { cache: "no-cache" }); if (!r.ok) throw new Error(r.status + " " + r.statusText); return await r.json(); }
+  catch (e) { if (required) throw new Error(`${name}: ${e.message}`); return null; }
+}
+async function main() {
+  try {
+    [LH, LT, LN, DX, DXH, DX2, F, T] = await Promise.all(["lending-history.json", "latest.json", "lending.json", "dex.json", "dex-history.json", ETH_MAIN ? "dex-v2.json" : null, "financials.json", "token.json"]
+      .map((n, i) => load(n, i < 2)));
+  } catch (e) {
+    document.querySelector(".wrap").append(el("div", { class: "card empty" }, `Could not load ${e.message}. Run cargo run --release -- lending (and snapshot) in fluid-collector, then serve the project folder over HTTP.`));
+    return;
+  }
+  buildMarkets(); buildDex(); buildFlows();
+  if (JUPK()) {
+    // Jupiter Lend: the JUP token, no buybacks tracked
+    const set = (id, t) => { const e = $(id); if (e) e.textContent = t; };
+    set("pb-sect", "JUP"); set("pb-title", "JUP price");
+    set("k-mcap-l", "Market cap"); set("k-bb-l", "JUP in Jupiter Lend"); set("k-lbb-l", "Fully diluted value"); set("k-pe-l", "Circulating share");
+    document.querySelector('#pb-tab [data-v="price"]').textContent = "Price";
+    document.querySelector('#pb-tab [data-v="bb"]').hidden = true;
+  }
+  if (BRIDGED()) {
+    // FLUID is bridged on this chain: bridge flows replace buybacks, bridged supply replaces market cap
+    const set = (id, t) => { const e = $(id); if (e) e.textContent = t; };
+    set("pb-sect", `FLUID on ${FluidChain.name}`); set("pb-title", "Price and bridge flows");
+    set("k-mcap-l", `Bridged to ${FluidChain.name}`); set("k-bb-l", "Net bridged in period");
+    set("k-lbb-l", `Supplied to Fluid on ${FluidChain.name}`); set("k-pe-l", "Holders");
+    document.querySelector('#pb-tab [data-v="price"]').textContent = "Price";
+    document.querySelector('#pb-tab [data-v="bb"]').textContent = "Bridge flows";
+    document.querySelector('#bb-unit [data-v="usd"]').textContent = "USD value";
+    document.querySelector('#bb-unit [data-v="fluid"]').textContent = "FLUID";
+  }
+  const stamps = [LN && LN.block_timestamp, DX && DX.block_timestamp, F && F.generated_at, T && T.generated_at].filter(Boolean);
+  // the collector files were written at different times: say when, so the line is not read as the span of the data
+  const s0 = Math.min(...stamps), s1 = Math.max(...stamps);
+  const snap = !stamps.length ? "" : dateStr(s0) === dateStr(s1) ? `Snapshot ${dateStr(s1)}`
+    : new Date(s0 * 1000).getUTCFullYear() === new Date(s1 * 1000).getUTCFullYear() ? `Snapshots ${dateStr(s0).replace(/, \d{4}$/, "")} – ${dateStr(s1)}`
+    : `Snapshots ${dateStr(s0)} – ${dateStr(s1)}`;
+  setText("meta", [snap, `Liquidity history to ${SAMP.length ? dateStr(SAMP[SAMP.length - 1].ts) : "–"}`].filter(Boolean).join(" · "));
+  FluidUI.rangePicker($("f-range"), {
+    min: () => SAMP.length ? SAMP[0].ts : null,
+    onChange: v => { state.range = v.range; state.from = v.from; state.to = v.to; drawAll(); },
+  });
+  // time sliders: all-time silhouettes behind the period brush
+  const mapSum = m => { let t = 0; if (m) for (const v of m.values()) t += v || 0; return t; };
+  const SL = {
+    dep: FluidUI.timeSlider($("dep-chart"), { series: () => SAMP.map(s => [s.ts, mapSum(s.sup)]) }),
+    apr: FluidUI.timeSlider($("apr-chart"), { series: () => {
+      const out = [];
+      for (let i = 7; i < SAMP.length; i += 7) {
+        const v = median([...medians(SAMP[i - 7], SAMP[i], "bor").values()].map(x => x.v).filter(x => x != null));
+        if (v != null) out.push([SAMP[i].ts, v]);
+      }
+      return out;
+    } }),
+    vol: FluidUI.timeSlider($("vol-chart"), { sum: true, series: () => {
+      const tot = new Map();
+      for (const m of DAILY.values()) for (const [d, v] of m) tot.set(d, (tot.get(d) || 0) + v.vol);
+      return [...tot].map(([d, v]) => [d * DAY, v]);
+    } }),
+    fin: FluidUI.timeSlider($("fin-chart"), { sum: true, series: () => FLOWS.filter(f => f.side === "rev").map(f => [f.ts, f.usd]) }),
+    pb: FluidUI.timeSlider($("pb-chart"), { series: () => T ? T.price_history : null }),
+  };
+  bindSeg("dep-metric", "depMetric", drawDep);
+  bindSeg("dep-mode", "depMode", drawDep);
+  bindSeg("dep-group", "depGroup", () => { state.depHidden.clear(); drawDep(); });
+  bindSeg("dep-gran", "depGran", drawDep);
+  bindSeg("apr-side", "aprSide", drawApr);
+  bindSeg("apr-gran", "aprGran", drawApr);
+  bindSeg("vol-metric", "volMetric", drawVol);
+  bindSeg("vol-mode", "volMode", drawVol);
+  bindSeg("vol-group", "volGroup", () => { state.volHidden.clear(); drawVol(); });
+  bindSeg("vol-gran", "volGran", drawVol);
+  bindSeg("fin-metric", "finMetric", () => { state.finHidden.clear(); drawFin(); });
+  bindSeg("fin-mode", "finMode", drawFin);
+  bindSeg("fin-group", "finGroup", () => { state.finHidden.clear(); drawFin(); });
+  bindSeg("fin-gran", "finGran", drawFin);
+  bindSeg("pb-tab", "pbTab", drawPb);
+  bindSeg("pr-unit", "prUnit", drawPb);
+  bindSeg("bb-mode", "bbMode", drawPb);
+  bindSeg("bb-unit", "bbUnit", drawPb);
+  bindSeg("bb-gran", "bbGran", drawPb);
+  const notes = [];
+  if (FluidChain.id === "solana") {
+    // Jupiter Lend: a section shows once its page's files are built by sol-build; until then it is left out.
+    const hideSect = href => { const a = document.querySelector(`.sect a[href^="${href}"]`); if (!a) return; const s = a.closest(".sect"); s.hidden = true; if (s.nextElementSibling) s.nextElementSibling.hidden = true; };
+    const later = [];
+    if (!DX || !DXH) { hideSect("dex.html"); later.push("DEX volume"); }
+    if (!F) { hideSect("financials.html"); later.push("revenues"); }
+    if (!T) { hideSect("token.html"); later.push("the JUP price"); }
+    if (later.length) notes.push(`Jupiter Lend: ${later.join(", ").replace(/, ([^,]*)$/, " and $1")} will appear here with the matching pages, which are not built yet.`);
+  }
+  else if (!DX || !DXH) notes.push("DEX V1 data not found (dex.json, dex-history.json): run cargo run --release -- dex.");
+  if (!DX2 && FluidChain.id === "1") notes.push("DEX V2 data not found (dex-v2.json): run cargo run --release -- dex-v2.");
+  if (FluidChain.id !== "solana") {
+    if (!F) notes.push("financials.json not found: run cargo run --release -- financials.");
+    if (!T) notes.push("token.json not found: run cargo run --release -- token.");
+  }
+  $("notes").replaceChildren(...notes.map(n => el("div", {}, "· " + n)));
+  drawAll();
+  // Older prices from DefiLlama, then redraw the USD history.
+  fillPricesFromLlama().then(need => {
+    if (need.length && llamaFilled) { indexPrices(); valueSamples(); protoValues(); depKpis(); drawDep(); aprKpis(); drawApr(); SL.dep.refresh(); SL.apr.refresh(); }
+    llamaNote(need);
+  });
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawAll, 150); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll);
+}
+main();
+</script>
+</body>
+</html>

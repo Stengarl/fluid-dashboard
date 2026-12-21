@@ -1,0 +1,83 @@
+/* Fluid brand layer, loaded last on every page.
+   Source: Fluid Brand Kit (fluid-instadapp.notion.site/fluid-brand-kit)
+   - Fluid Blue #315194 (primary), Dark Navi #030D28 (secondary), white
+   - Typeface: Satoshi (headings and body)
+   Overrides the colour tokens each page declares on .viz-root, so charts and
+   shared controls pick the brand up without page-specific edits. */
+@import url("https://api.fontshare.com/v2/css?f[]=satoshi@1&display=swap");
+
+:root { --fluid-blue: #315194; --fluid-navy: #030d28; }
+
+/* ---------- tokens: light ---------- */
+.viz-root {
+  color-scheme: light;
+  --page: #f3f5f9; --surface-1: #ffffff; --text-primary: #030d28; --text-secondary: #56607a;
+  --grid: #e2e6ee; --axis: #b6bfd1; --border: rgba(3,13,40,0.11); --wash: rgba(49,81,148,0.08);
+  --accent: #315194; --critical: #dc3c3d; --neg-text: #c4302f; --serious: #f18a59; --warning: #e9a200; --other: #b3b9c6;
+  --s1:#315194; --s2:#f47230; --s3:#00a88a; --s4:#e9a200; --s5:#e2679b; --s6:#12863a; --s7:#7a5ae0; --s8:#ec4647;
+}
+
+/* ---------- tokens: dark (Dark Navi) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #030d28; --surface-1: #0a1735; --text-primary: #eef1f8; --text-secondary: #9ba6c0;
+    --grid: #1a284a; --axis: #34446b; --border: rgba(255,255,255,0.09); --wash: rgba(127,157,224,0.11);
+    --accent: #7f9de0; --other: #4c5a7c; --neg-text: #f06a6b;
+    --s1:#5b82d6; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#14b04a; --s7:#9887ef; --s8:#eb6263;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #030d28; --surface-1: #0a1735; --text-primary: #eef1f8; --text-secondary: #9ba6c0;
+  --grid: #1a284a; --axis: #34446b; --border: rgba(255,255,255,0.09); --wash: rgba(127,157,224,0.11);
+  --accent: #7f9de0; --other: #4c5a7c; --neg-text: #f06a6b;
+  --s1:#5b82d6; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#14b04a; --s7:#9887ef; --s8:#eb6263;
+}
+
+/* ---------- typography ---------- */
+body, button, input, select, textarea { font-family: "Satoshi", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.viz-root { -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { letter-spacing: -0.01em; }
+.klist .hero .v { font-weight: 700; letter-spacing: -0.02em; }
+
+/* ---------- brand header: Dark Navi band with the Fluid blue sheen ---------- */
+.wrap > header {
+  position: relative; margin: -28px 0 0; padding: 26px 0 28px; gap: 22px;
+  color: #fff;
+  border-image: linear-gradient(115deg, #030d28 0%, #0c1f4f 38%, #315194 62%, #0c1f4f 82%, #030d28 100%) fill 0 / 0 / 0 100vmax;
+}
+.wrap > header h1 { color: #fff; font-weight: 700; }
+.wrap > header .sub { color: rgba(255,255,255,0.74); }
+.wrap > header a:not(.brand) { color: #c9d6f5; }
+.brand { display: inline-flex; flex: none; color: #fff; padding: 4px 22px 4px 0; border-right: 1px solid rgba(255,255,255,0.22); }
+.brand:hover { text-decoration: none; opacity: .9; }
+.brand svg { display: block; height: 30px; width: auto; }
+.brand:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 4px; }
+
+/* page navigation sits right under the band */
+.tabs { margin-top: 0 !important; }
+.tabs a, .tabs span { font-weight: 500; }
+.tabs .on { font-weight: 600; }
+
+/* toggles: the selected segment carries the brand colour */
+.seg button.on { background: var(--accent); color: #fff; }
+:root[data-theme="dark"] .seg button.on { color: var(--fluid-navy); }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .seg button.on { color: var(--fluid-navy); } }
+
+/* ---------- chain switch (ui/chain.js), right end of the band ---------- */
+.chain-sw { margin-left: auto; align-self: center; display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); }
+.wrap > header .chain-sw a { color: rgba(255,255,255,0.78); padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.wrap > header .chain-sw a:hover { color: #fff; background: rgba(255,255,255,0.08); }
+.wrap > header .chain-sw a[aria-current] { background: #fff; color: var(--fluid-navy); font-weight: 600; }
+.chain-sw a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+@media (max-width: 600px) {
+  .viz-root .wrap > header { margin-top: -20px; padding: 20px 0 22px; flex-wrap: wrap; gap: 14px; }
+  .brand { border-right: 0; padding-right: 0; }
+  .brand svg { height: 26px; }
+  /* four pills share the width; below ~330 px the switch scrolls inside itself, never the page */
+  .chain-sw { margin-left: 0; width: 100%; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .wrap > header .chain-sw a { flex: 1 0 auto; text-align: center; padding: 6px 8px; font-size: 12.5px; }
+}

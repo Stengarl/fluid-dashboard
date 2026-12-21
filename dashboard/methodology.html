@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#030d28">
+<title>Methodology · Fluid</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10); --wash: rgba(11,11,11,0.04);
+    --accent: #257de0; --critical: #dc3c3d; --neg-text: #c93334; --serious: #f18a59; --warning: #f2a600; --other: #b3b3b3;
+    --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.05);
+      --accent: #338ced; --other: #5e5e5e; --neg-text: #eb6263;
+      --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.05);
+    --accent: #338ced; --other: #5e5e5e; --neg-text: #eb6263;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .viz-root { background: var(--page); color: var(--text-primary); min-height: 100vh; padding: 28px 32px 48px; font-size: 14px; }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; }
+  h1 { font-size: 28px; font-weight: 600; margin: 0; }
+  .sub { color: var(--text-secondary); margin: 2px 0 0; }
+  .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--grid); margin: 22px 0 18px; }
+  .tabs a, .tabs span { padding: 10px 0; color: var(--text-secondary); text-decoration: none; }
+  .tabs .on { color: var(--accent); border-bottom: 2px solid var(--accent); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* layout: table of contents + article */
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 820px); gap: 48px; align-items: start; }
+  .toc { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow: auto; font-size: 13px; padding-bottom: 20px; }
+  .toc .g { margin-bottom: 14px; }
+  .toc .g > a { display: block; color: var(--text-primary); font-weight: 600; margin-bottom: 4px; }
+  .toc .g > a span { color: var(--text-secondary); font-weight: 400; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .toc ol { list-style: none; margin: 0; padding: 0 0 0 2px; border-left: 1px solid var(--grid); }
+  .toc li a { display: block; padding: 3px 0 3px 12px; margin-left: -1px; border-left: 2px solid transparent; color: var(--text-secondary); line-height: 1.35; }
+  .toc li a:hover { color: var(--text-primary); text-decoration: none; }
+  .toc li a.on { color: var(--accent); border-left-color: var(--accent); }
+
+  article { line-height: 1.65; font-size: 15px; }
+  article p { margin: 0 0 14px; }
+  .lead { font-size: 17px; line-height: 1.6; margin-bottom: 8px; }
+  .terms { margin: 34px 0 10px; }
+  .kick { color: var(--text-secondary); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; } /* section number: quiet, the heading carries the weight */
+  .terms h2, .part > h2 { font-size: 22px; font-weight: 600; margin: 2px 0 16px; }
+  .tgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 22px; }
+  .tgrid > div { border-top: 1px solid var(--grid); padding: 12px 0 14px; font-size: 13px; line-height: 1.55; color: var(--text-secondary); }
+  .tgrid b { display: block; color: var(--text-primary); font-size: 14px; margin-bottom: 3px; }
+  .part { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--grid); }
+  .part .pdesc { color: var(--text-secondary); margin: -8px 0 6px; }
+  .part .open { font-size: 13px; }
+  .m { margin-top: 34px; scroll-margin-top: 16px; }
+  .m h3 { font-size: 19px; font-weight: 600; line-height: 1.35; margin: 3px 0 12px; }
+  .part, .terms { scroll-margin-top: 16px; }
+  code, .f { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+  code { background: var(--wash); border-radius: 4px; padding: 1px 5px; }
+  .f { display: block; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin: 0 0 14px; white-space: pre-wrap; line-height: 1.7; }
+  figure { margin: 6px 0 16px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px 18px 12px; }
+  figure svg { display: block; width: 100%; height: auto; overflow: visible; }
+  figcaption { color: var(--text-secondary); font-size: 12px; line-height: 1.5; margin-top: 10px; }
+  .dg-box { fill: var(--wash); stroke: var(--border); }
+  .dg-hub { fill: var(--wash); stroke: var(--accent); stroke-width: 1.5; }
+  .dg-t { fill: var(--text-primary); font-size: 13px; font-weight: 600; }
+  .dg-s { fill: var(--text-secondary); font-size: 11px; }
+  .dg-n { fill: var(--text-primary); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .dg-ln { stroke: var(--axis); stroke-width: 1.5; fill: none; color: var(--axis); }
+  .dg-dash { stroke-dasharray: 4 4; }
+  .dg-ax { stroke: var(--grid); stroke-width: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.5; margin: 0 0 16px; }
+  th { text-align: left; font-weight: 600; color: var(--text-secondary); font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--grid); }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  td:first-child { white-space: nowrap; font-weight: 600; }
+  .sev { display: inline-block; font-size: 11px; font-weight: 600; line-height: 18px; border-radius: 6px; padding: 0 7px; white-space: nowrap; vertical-align: top; }
+  td:has(> .sev) { width: 1%; white-space: nowrap; }
+  .sev.r { background: color-mix(in srgb, var(--critical) 16%, transparent); color: var(--neg-text); }
+  .sev.a { background: color-mix(in srgb, var(--warning) 20%, transparent); color: var(--warning); }
+  .sev.g { background: var(--wash); color: var(--text-secondary); }
+  ul.gaps { margin: 0 0 14px; padding-left: 20px; }
+  ul.gaps li { margin: 4px 0; }
+  @media (max-width: 1000px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .toc { display: none; }
+    .tgrid { grid-template-columns: 1fr 1fr; }
+  }
+  /* page navigation: one row that scrolls sideways on narrow screens (same rules as ui/filters.css) */
+  .tabs { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs > a, .tabs > span { flex: none; white-space: nowrap; }
+  @media (max-width: 700px) { .tabs { gap: 18px; margin-right: -16px; padding-right: 16px; } }
+  @media (max-width: 600px) { .viz-root { padding: 20px 16px 40px; } .tgrid { grid-template-columns: minmax(0, 1fr); } .m:has(> table) { overflow-x: auto; } }
+  .notes, td, th { overflow-wrap: anywhere; }
+</style>
+<link rel="stylesheet" href="ui/brand.css">
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <header>
+    <a class="brand" href="summary.html" aria-label="Fluid, back to Summary"><svg viewBox="0 0 85 24" fill="currentColor" aria-hidden="true"><path d="M16.0884 9.36535C16.4088 9.16266 16.6029 9.30404 16.685 9.6289C17.5263 12.9567 14.9498 14.8341 11.5837 14.8341C8.21757 14.8341 4.8913 15.0092 3.61632 18.4797C3.07619 19.95 3.3019 21.8941 4.03536 23.7419C4.09375 23.889 3.96721 24.0388 3.81717 23.9909C3.35236 23.8426 2.53222 23.5244 1.89037 22.9718C0.565537 21.831 -0.395451 19.6 0.161035 17.1515C1.16429 12.7373 4.94959 11.0407 9.7748 10.6437C12.1476 10.4486 14.4 10.4335 16.0884 9.36535Z"/><path d="M18.1427 0.109888C18.4362 -0.330085 19.7599 0.526463 18.9309 3.12586C17.0141 9.13626 10.4069 7.83996 6.49772 8.64066C5.08396 8.93023 3.55931 9.47213 2.54693 10.2733C2.31757 10.4548 2.07799 10.4272 1.9728 10.2733C1.66228 9.81906 1.47712 9.13934 1.4772 8.562C1.48301 3.78255 7.53317 4.44042 10.6614 3.97285C13.7735 3.507 15.977 2.53159 18.1427 0.109888Z"/><g transform="translate(25 0) scale(1.25)"><path d="M40.8579 19.2C39.6331 19.2 38.5549 18.9068 37.6233 18.3203C36.6917 17.7338 35.9672 16.923 35.4496 15.888C34.9493 14.8358 34.6992 13.6542 34.6992 12.3432C34.6992 10.9805 34.9752 9.78161 35.5273 8.74662C36.0793 7.69439 36.8384 6.88365 37.8044 6.3144C38.7878 5.74516 39.9005 5.46054 41.1426 5.46054C42.6779 5.46054 44.1874 5.90041 45.6711 6.78015V0.285601H48V18.9154H46.0333L45.8263 17.5181C44.1529 18.6394 42.4968 19.2 40.8579 19.2ZM37.0799 12.3432C37.0799 13.8094 37.468 14.9738 38.2443 15.8363C39.0379 16.6988 40.1334 17.13 41.5307 17.13C42.9626 17.13 44.3427 16.5953 45.6711 15.5258V8.82425C45.0328 8.41025 44.36 8.09113 43.6526 7.86689C42.9453 7.64264 42.238 7.53051 41.5307 7.53051C40.1679 7.53051 39.081 7.95313 38.2702 8.79837C37.4767 9.64361 37.0799 10.8252 37.0799 12.3432Z"/><path d="M30.2355 18.916V5.77101H32.5645V18.916H30.2355ZM31.4 3.36454C30.917 3.36454 30.5288 3.22653 30.2355 2.95052C29.9423 2.67451 29.7956 2.32087 29.7956 1.88961C29.7956 1.44109 29.9423 1.07883 30.2355 0.802816C30.5288 0.526806 30.917 0.388801 31.4 0.388801C31.8831 0.388801 32.2712 0.526806 32.5645 0.802816C32.8578 1.07883 33.0044 1.44109 33.0044 1.88961C33.0044 2.32087 32.8578 2.67451 32.5645 2.95052C32.2712 3.22653 31.8831 3.36454 31.4 3.36454Z"/><path d="M18.2149 5.7696V13.817C18.2149 14.8693 18.4995 15.6887 19.0689 16.2752C19.6382 16.8618 20.3886 17.155 21.3202 17.155C22.7694 17.155 24.2358 16.5426 25.7194 15.3178V5.7696H28.0484V18.9146H25.9523L25.7712 17.2585C24.2185 18.5523 22.5537 19.1992 20.7768 19.1992C19.8452 19.1992 19.0085 19.0009 18.2666 18.6041C17.5421 18.2073 16.9641 17.6122 16.5328 16.8186C16.1015 16.0251 15.8859 15.0677 15.8859 13.9464V5.7696H18.2149Z"/><path d="M11.5145 18.9163V0.285601H13.8435V18.9163H11.5145Z"/><path d="M2.82067 18.9153V7.73692H0V5.77034H2.82067V4.96819C2.82067 3.31213 3.20021 2.07008 3.95929 1.24205C4.73562 0.414016 5.90875 0 7.47866 0C8.11698 0 8.80705 0.0690026 9.54888 0.207007V2.32884C8.87606 2.13908 8.27225 2.0442 7.73744 2.0442C6.77134 2.0442 6.09852 2.27709 5.71898 2.74285C5.33944 3.20862 5.14967 3.96765 5.14967 5.01994V5.77034H9.41949V7.73692H5.14967V18.9153H2.82067Z"/></g></svg></a>
+    <div>
+      <h1>Methodology</h1>
+      <p class="sub">How each figure is computed, and from which data</p>
+    </div>
+  </header>
+  <nav class="tabs"><a href="summary.html">Summary</a><a href="lending.html">Lending</a><a href="vaults.html">Vaults</a><a href="dex.html">DEX</a><a href="liquidations.html">Liquidations</a><a href="financials.html">Financials</a><a href="token.html">FLUID</a></nav>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Contents"></nav>
+
+<article>
+  <p class="lead">Every tab of the dashboard has a part below. All figures come from one chain at a time, Ethereum or Arbitrum (switch at the top right of every page): contract state read through the Fluid resolvers, event logs, and the Fluid API for what the chain does not store (trading APR, Merkl rewards). USD values use DefiLlama prices. A Rust collector reads these sources and writes JSON files; the pages only draw them (part 9).</p>
+
+  <section class="terms" id="m-terms">
+    <h2>Words used on every tab</h2>
+    <div class="tgrid">
+      <div><b>Liquidity Layer</b>The single contract that holds every token deposited in Fluid. Lending, vaults and DEX pools are its users.</div>
+      <div><b>fToken</b>An ERC-4626 lending token (fUSDC, fWETH…). Its share price rises as borrowers pay interest.</div>
+      <div><b>Vault</b>A borrowing market with one collateral and one debt token. Each position is an NFT.</div>
+      <div><b>Smart collateral</b>Collateral deposited as liquidity in a DEX pool. It earns the supply rate and trading fees.</div>
+      <div><b>Smart debt</b>Debt that is itself DEX liquidity. Trading fees reduce what the borrower owes.</div>
+      <div><b>Exchange price</b>The factor that turns a raw balance into tokens: amount = raw × exchange price. It only goes up.</div>
+      <div><b>Magnifier</b>A vault multiplier on the Liquidity rate. Above 1 on the borrow side, the vault charges more than it pays.</div>
+      <div><b>Tick</b>A position's debt-to-collateral ratio on a log scale, 1.0015<sup>tick</sup>. Positions on one tick are liquidated together.</div>
+      <div><b>Absorb</b>When a position passes the liquidation max limit, the vault takes over its debt and collateral.</div>
+      <div><b>Reserve</b>The contract that receives protocol revenue and pays rewards, the treasury and the buyback.</div>
+      <div><b>Booked</b>Counted on the day the tokens reached the Reserve, as an on-chain event shows.</div>
+      <div><b>Run-rate</b>What current rates and balances would earn in a year. An estimate, not a booked figure.</div>
+      <div><b>Reading the pages</b>Click a table row with › for its details. Hover a flag, badge or column header for its reason or definition. In vault charts collateral is solid and debt dashed.</div>
+    </div>
+  </section>
+
+  <!-- ================= PART 1 ================= -->
+  <section class="part" id="m-liquidity" data-n="1" data-t="Liquidity Layer">
+    <div class="kick">Part 1</div>
+    <h2>The Liquidity Layer</h2>
+    <p class="pdesc">The mechanics that every other part builds on.</p>
+
+    <div class="m" id="m-one-contract" data-t="One contract for all products">
+      <div class="kick">1.1 · Architecture</div>
+      <h3>Lending, vaults and DEX pools all borrow and lend through one contract</h3>
+      <p>Fluid keeps one pool per token inside the Liquidity Layer. A deposit into fUSDC, USDC posted as vault collateral and USDC added to a DEX pool all end up in the same USDC balance. The Liquidity Layer does not know end users. Its users are the protocols on top, and each one calls <code>operate()</code> with a supply or borrow change.</p>
+      <p>Rates, withdrawal and borrow limits, and revenue are therefore set per token, once. A vault borrowing USDC pushes up the rate that fUSDC holders earn.</p>
+      <figure>
+        <svg viewBox="0 0 760 330" role="img" aria-label="Lending, vaults and DEX pools sit on top of the Liquidity Layer. Revenue goes from the Liquidity Layer to the Reserve, then to the treasury and the buyback. Resolvers read the state.">
+          <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+          <rect class="dg-box" x="20" y="16" width="220" height="62" rx="10"/><rect x="20" y="16" width="5" height="62" rx="2" style="fill:var(--s1)"/>
+          <text class="dg-t" x="38" y="42">Lending</text><text class="dg-s" x="38" y="60">fTokens, ERC-4626</text>
+          <rect class="dg-box" x="270" y="16" width="220" height="62" rx="10"/><rect x="270" y="16" width="5" height="62" rx="2" style="fill:var(--s4)"/>
+          <text class="dg-t" x="288" y="42">Vaults</text><text class="dg-s" x="288" y="60">T1 to T4, NFT positions</text>
+          <rect class="dg-box" x="520" y="16" width="220" height="62" rx="10"/><rect x="520" y="16" width="5" height="62" rx="2" style="fill:var(--s3)"/>
+          <text class="dg-t" x="538" y="42">DEX</text><text class="dg-s" x="538" y="60">V1 pools, V2 D3 and D4 pools</text>
+          <line class="dg-ln" x1="130" y1="78" x2="130" y2="136" marker-end="url(#ar)"/>
+          <line class="dg-ln" x1="380" y1="78" x2="380" y2="136" marker-end="url(#ar)"/>
+          <line class="dg-ln" x1="630" y1="78" x2="630" y2="136" marker-end="url(#ar)"/>
+          <text class="dg-s" x="388" y="112">operate(±supply, ±borrow)</text>
+          <rect class="dg-hub" x="20" y="140" width="720" height="68" rx="12"/>
+          <text class="dg-t" x="380" y="168" text-anchor="middle">Liquidity Layer</text>
+          <text class="dg-s" x="380" y="188" text-anchor="middle">holds every token · one pool per token · rates, limits and exchange prices</text>
+          <line class="dg-ln" x1="380" y1="208" x2="380" y2="252" marker-end="url(#ar)"/>
+          <text class="dg-s" x="388" y="236">revenue, collected</text>
+          <rect class="dg-box" x="290" y="256" width="180" height="56" rx="10"/>
+          <text class="dg-t" x="380" y="280" text-anchor="middle">Reserve</text><text class="dg-s" x="380" y="298" text-anchor="middle">receives revenue, pays rewards</text>
+          <line class="dg-ln" x1="470" y1="284" x2="546" y2="284" marker-end="url(#ar)"/>
+          <rect class="dg-box" x="550" y="256" width="190" height="56" rx="10"/>
+          <text class="dg-t" x="645" y="280" text-anchor="middle">Treasury · buyback</text><text class="dg-s" x="645" y="298" text-anchor="middle">withdrawn by governance</text>
+          <rect class="dg-box" x="20" y="256" width="200" height="56" rx="10" style="stroke-dasharray:4 4"/>
+          <text class="dg-t" x="120" y="280" text-anchor="middle">Resolvers · API</text><text class="dg-s" x="120" y="298" text-anchor="middle">read-only views of the state</text>
+          <line class="dg-ln dg-dash" x1="120" y1="256" x2="120" y2="212" marker-end="url(#ar)"/>
+        </svg>
+        <figcaption>Funds sit in one contract. The products on top keep the accounting for their own users.</figcaption>
+      </figure>
+    </div>
+
+    <div class="m" id="m-exchange-price" data-t="Raw amounts and exchange prices">
+      <div class="kick">1.2 · Exchange prices</div>
+      <h3>Balances grow through exchange prices, not through transfers</h3>
+      <p>Interest is never paid out as a transfer. Each token has a supply exchange price and a borrow exchange price, and the Liquidity Layer stores balances as raw amounts. When interest accrues, the exchange price goes up and every balance grows with it.</p>
+      <code class="f">supply = interest-free supply + raw supply × supply exchange price
+borrow = interest-free borrow + raw borrow × borrow exchange price
+borrow exchange price grows by  price × borrow rate × Δt / 1 year</code>
+      <p>This is why the dashboard can rebuild history from storage alone. Reading the raw totals and the two exchange prices at an old block gives the supply, the borrows and the rate over any interval: the APR between two samples is the growth of the exchange price, annualised.</p>
+    </div>
+
+    <div class="m" id="m-rates" data-t="Rate curves">
+      <div class="kick">1.3 · Rates</div>
+      <h3>The borrow rate follows utilization; lenders get what is left after the fee</h3>
+      <p>Each token has a piecewise linear rate curve. Up to the kink the borrow rate rises slowly. Past it, the curve gets steep so that borrowers repay and new lenders come in. Some tokens use a second kink.</p>
+      <figure>
+        <svg viewBox="0 0 760 250" role="img" aria-label="Borrow rate and supply rate as a function of utilization. The borrow rate rises slowly up to an 80% kink, then steeply. The supply rate stays below it.">
+          <g class="dg-ax"><line x1="60" y1="210" x2="700" y2="210"/><line x1="60" y1="150" x2="700" y2="150"/><line x1="60" y1="90" x2="700" y2="90"/><line x1="60" y1="30" x2="700" y2="30"/></g>
+          <text class="dg-s" x="50" y="214" text-anchor="end">0%</text><text class="dg-s" x="50" y="154" text-anchor="end">10%</text><text class="dg-s" x="50" y="94" text-anchor="end">20%</text><text class="dg-s" x="50" y="34" text-anchor="end">30%</text>
+          <text class="dg-s" x="60" y="230" text-anchor="middle">0%</text><text class="dg-s" x="188" y="230" text-anchor="middle">20%</text><text class="dg-s" x="316" y="230" text-anchor="middle">40%</text><text class="dg-s" x="444" y="230" text-anchor="middle">60%</text><text class="dg-s" x="572" y="230" text-anchor="middle">80%</text><text class="dg-s" x="700" y="230" text-anchor="middle">100%</text>
+          <text class="dg-s" x="380" y="248" text-anchor="middle">utilization = borrows ÷ supply</text>
+          <line class="dg-ln dg-dash" x1="572" y1="30" x2="572" y2="210"/>
+          <text class="dg-s" x="566" y="44" text-anchor="end">kink</text>
+          <polyline points="60,210 572,174 700,30" fill="none" style="stroke:var(--s1)" stroke-width="2.5"/>
+          <polyline points="60,210 188,208.4 316,203.5 444,195.4 572,184.1 636,122.5 700,48" fill="none" style="stroke:var(--s3)" stroke-width="2.5"/>
+          <rect x="80" y="40" width="12" height="3" style="fill:var(--s1)"/><text class="dg-s" x="98" y="45">borrow rate</text>
+          <rect x="80" y="60" width="12" height="3" style="fill:var(--s3)"/><text class="dg-s" x="98" y="65">supply rate = borrow rate × utilization × (1 − fee)</text>
+        </svg>
+        <figcaption>An example curve: 6% at an 80% kink, 30% at full use, 10% fee. Each token has its own values, set by governance.</figcaption>
+      </figure>
+      <p>The fee is the share of interest kept as protocol revenue (part 7). Interest-free balances earn and pay nothing, so they lower the supply rate a little when they are large.</p>
+    </div>
+
+    <div class="m" id="m-limits" data-t="Withdrawal and borrow limits">
+      <div class="kick">1.4 · Limits</div>
+      <h3>Large withdrawals and borrows open up over hours, not at once</h3>
+      <p>Each protocol on the Liquidity Layer has a withdrawal limit and a borrow limit per token. Above a base amount, only a share of the balance can leave at once (the expand percent). After a large exit the limit closes, then re-expands linearly over the expand duration. Borrow limits work the same way, with a hard cap on top.</p>
+      <figure>
+        <svg viewBox="0 0 760 220" role="img" aria-label="A protocol's supply and its withdrawal limit over time. After half the supply is withdrawn, the limit resets and opens again over several hours.">
+          <line class="dg-ax" x1="60" y1="190" x2="700" y2="190"/>
+          <polygon points="60,50 300,50 300,120 60,120" style="fill:var(--s1)" opacity=".12"/>
+          <polygon points="300,120 540,155 700,155 700,120" style="fill:var(--s1)" opacity=".12"/>
+          <polyline points="60,50 300,50 300,120 700,120" fill="none" style="stroke:var(--s1)" stroke-width="2.5"/>
+          <polyline points="60,120 300,120 540,155 700,155" fill="none" style="stroke:var(--critical)" stroke-width="2" stroke-dasharray="6 4"/>
+          <text class="dg-s" x="70" y="42">supply</text>
+          <text class="dg-s" x="70" y="138" style="fill:var(--critical)">withdrawal limit</text>
+          <text class="dg-n" x="180" y="90" text-anchor="middle">withdrawable</text>
+          <text class="dg-s" x="306" y="84">half withdrawn at once</text>
+          <text class="dg-s" x="420" y="176" text-anchor="middle">the limit opens again over the expand duration</text>
+          <text class="dg-n" x="640" y="142" text-anchor="middle">withdrawable</text>
+          <text class="dg-s" x="300" y="208" text-anchor="middle">t</text><text class="dg-s" x="540" y="208" text-anchor="middle">t + expand duration</text>
+        </svg>
+        <figcaption>With a 50% expand percent, no more than half of a protocol's balance can leave in one go. fUSDC uses 50% over 6 hours.</figcaption>
+      </figure>
+      <p>A depositor can also be blocked by utilization: when nearly everything is lent, the free balance is small whatever the limit says. The Lending page shows the smaller of the two (3.4).</p>
+    </div>
+
+    <div class="m" id="m-count-once" data-t="Counting each dollar once">
+      <div class="kick">1.5 · Totals</div>
+      <h3>A dollar is counted once, even when two products use it</h3>
+      <p>Because everything sits in one pool per token, adding up fToken deposits, vault collateral and DEX reserves would count some funds twice: USDC lent through fUSDC is the same USDC a vault user borrows. The Summary page starts from the Liquidity Layer totals instead and splits them by which protocol holds the balance.</p>
+      <figure>
+        <svg viewBox="0 0 760 150" role="img" aria-label="Deposits split into lending, DEX and vaults and other. Borrows split into DEX smart debt and vaults and other.">
+          <text class="dg-t" x="0" y="40">Deposits</text>
+          <rect x="90" y="20" width="270" height="34" style="fill:var(--s1)"/><rect x="360" y="20" width="100" height="34" style="fill:var(--s3)"/><rect x="460" y="20" width="240" height="34" style="fill:var(--s4)"/>
+          <text class="dg-s" x="225" y="72" text-anchor="middle">Lending: fToken assets</text><text class="dg-s" x="410" y="72" text-anchor="middle">DEX: smart collateral</text><text class="dg-s" x="580" y="72" text-anchor="middle">Vaults and other: the rest</text>
+          <text class="dg-t" x="0" y="112">Borrows</text>
+          <rect x="90" y="92" width="60" height="34" style="fill:var(--s3)"/><rect x="150" y="92" width="340" height="34" style="fill:var(--s4)"/>
+          <text class="dg-s" x="120" y="144" text-anchor="middle">DEX: smart debt</text><text class="dg-s" x="320" y="144" text-anchor="middle">Vaults and other: the rest</text>
+        </svg>
+        <figcaption>The Protocol grouping on the Summary page. Widths are illustrative.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ================= PART 2 ================= -->
+  <section class="part" id="m-summary" data-n="2" data-t="Summary">
+    <div class="kick">Part 2</div>
+    <h2>Summary</h2>
+    <p class="pdesc">Deposits, borrows, rates, DEX volume, revenue and the FLUID price on one page.</p>
+    <a class="open" href="summary.html">Open Summary →</a>
+
+    <div class="m" id="m-sum-totals" data-t="Daily deposits and borrows">
+      <div class="kick">2.1 · Deposits and borrows</div>
+      <h3>Totals come from Liquidity storage, one sample a day</h3>
+      <p>The collector reads the 44 Liquidity markets at one block per day (every 7,200 blocks) with archive calls: raw totals, interest-free totals and exchange prices, straight from storage slots. Deposits are <code>raw × exchange price + interest-free</code>, summed over markets. A weekly or monthly bar shows the last daily sample of that week or month.</p>
+      <p>USD values use the day's price. For DEX tokens that is the DEX daily price, for fTokens their share price; before the first DEX pool (October 2024) the page asks DefiLlama directly, one request per token.</p>
+    </div>
+
+    <div class="m" id="m-sum-apr" data-t="Median APR by asset type">
+      <div class="kick">2.2 · Median APR</div>
+      <h3>The median APR leaves out markets that nobody borrows from</h3>
+      <p>For each asset type the page takes the base Liquidity rate of each market (growth of its exchange price over the bar) and shows the median. Only markets with more than $100K borrowed count. Many tokens are deposited only as vault collateral and never lent out; they earn 0% at Liquidity and would pull the median to zero.</p>
+      <table>
+        <tr><th>Type</th><th>Matched by symbol</th></tr>
+        <tr><td>Stablecoins</td><td>USD stablecoins and yield-bearing dollars (USDC, USDT, GHO, DAI, BOLD, FRAX, USR…)</td></tr>
+        <tr><td>ETH</td><td>ETH, WETH and staking tokens (wstETH, weETH, rsETH…)</td></tr>
+        <tr><td>BTC</td><td>WBTC, cbBTC, tBTC and other wrappers</td></tr>
+        <tr><td>Gold</td><td>PAXG, XAUt</td></tr>
+        <tr><td>Other</td><td>Everything else</td></tr>
+      </table>
+      <p>These are base rates. Vault magnifiers, staking yield and Merkl rewards are not in them; the Vaults page adds those (4.2).</p>
+    </div>
+  </section>
+
+  <!-- ================= PART 3 ================= -->
+  <section class="part" id="m-lending" data-n="3" data-t="Lending">
+    <div class="kick">Part 3</div>
+    <h2>Lending</h2>
+    <p class="pdesc">fTokens: deposits, flows, realized yield and how much can be withdrawn now.</p>
+    <a class="open" href="lending.html">Open Lending →</a>
+
+    <div class="m" id="m-ftoken" data-t="Share price and history">
+      <div class="kick">3.1 · History</div>
+      <h3>An fToken's share price carries all of its yield</h3>
+      <p>An fToken is an ERC-4626 vault. Its <code>totalAssets()</code> divided by <code>totalSupply()</code> is the share price, and that price only rises. The collector reads both values for every fToken once a day, with archive calls batched through Multicall3. At the same blocks it reads the Liquidity market behind the fToken, so the page can show borrows next to deposits.</p>
+      <p>Those borrows belong to the whole market. Vaults and DEX pools borrow from the same USDC pool that fUSDC supplies, so a market's borrows are not "fToken loans" alone.</p>
+    </div>
+
+    <div class="m" id="m-flows" data-t="Net flows and active loans">
+      <div class="kick">3.2 · Flows</div>
+      <h3>Net flows leave interest out</h3>
+      <p>A deposit grows on its own as interest accrues, so the change in total assets mixes new money and yield. Net flows use shares instead:</p>
+      <code class="f">net flow  = Δ shares × share price
+active loans = Δ raw borrow × borrow exchange price     (borrows − repayments)</code>
+      <p>Active loans work the same way on the borrow side. A positive number means more was borrowed than repaid in the period; accrued interest does not count.</p>
+    </div>
+
+    <div class="m" id="m-realized" data-t="Realized APR">
+      <div class="kick">3.3 · Realized APR</div>
+      <h3>Realized APR includes Fluid rewards, not Merkl</h3>
+      <p>The realized APR is the growth of the share price over the period, annualised. Rewards that Fluid pays into the fToken raise the share price, so they are inside it. Merkl campaigns are claimed in a separate transaction and are not; the market row shows them next to the rate.</p>
+      <code class="f">realized APR = (share price end ÷ share price start − 1) × 365 ÷ days</code>
+      <p>Several fTokens are averaged by deposit weight.</p>
+    </div>
+
+    <div class="m" id="m-withdrawable" data-t="Withdrawable now">
+      <div class="kick">3.4 · Exit liquidity</div>
+      <h3>What can be withdrawn now is the smaller of two amounts</h3>
+      <code class="f">withdrawable now = min(withdrawal limit room, free liquidity of the market)</code>
+      <p>The limit (1.4) caps how fast the fToken itself can pull funds from the Liquidity Layer. Free liquidity is what is not lent out. At high utilization the second binds first, and depositors wait for repayments or for the rising rate to bring in new supply.</p>
+    </div>
+  </section>
+
+  <!-- ================= PART 4 ================= -->
+  <section class="part" id="m-vaults" data-n="4" data-t="Vaults">
+    <div class="kick">Part 4</div>
+    <h2>Vaults</h2>
+    <p class="pdesc">Borrowing vaults: their type, rates, loops, risk flags and flows.</p>
+    <a class="open" href="vaults.html">Open Vaults →</a>
+
+    <div class="m" id="m-vault-types" data-t="Four vault types">
+      <div class="kick">4.1 · Types</div>
+      <h3>Four vault types, each with one collateral and one debt</h3>
+      <p>A vault side is either a plain token or DEX liquidity. That gives four combinations. On a smart side, the position holds DEX shares instead of tokens, so its value depends on the pool's current mix of the two tokens.</p>
+      <figure>
+        <svg viewBox="0 0 760 236" role="img" aria-label="A two by two grid. Normal collateral and normal debt is T1. Smart collateral and normal debt is T2. Normal collateral and smart debt is T3. Smart collateral and smart debt is T4.">
+          <text class="dg-s" x="310" y="16" text-anchor="middle">Normal debt</text><text class="dg-s" x="580" y="16" text-anchor="middle">Smart debt</text>
+          <text class="dg-s" x="150" y="76" text-anchor="end">Normal collateral</text><text class="dg-s" x="150" y="182" text-anchor="end">Smart collateral</text>
+          <rect class="dg-box" x="175" y="26" width="270" height="96" rx="10"/>
+          <text class="dg-t" x="195" y="56">T1</text><text class="dg-s" x="195" y="78">deposit a token, borrow a token</text><text class="dg-s" x="195" y="96">the classic lending position</text>
+          <rect class="dg-box" x="460" y="26" width="270" height="96" rx="10"/><rect x="460" y="26" width="5" height="96" rx="2" style="fill:var(--s3)"/>
+          <text class="dg-t" x="480" y="56">T3</text><text class="dg-s" x="480" y="78">the debt is DEX liquidity</text><text class="dg-s" x="480" y="96">trading fees reduce what is owed</text>
+          <rect class="dg-box" x="175" y="132" width="270" height="96" rx="10"/><rect x="175" y="132" width="5" height="96" rx="2" style="fill:var(--s3)"/>
+          <text class="dg-t" x="195" y="162">T2</text><text class="dg-s" x="195" y="184">the collateral is DEX liquidity</text><text class="dg-s" x="195" y="202">earns supply rate and trading fees</text>
+          <rect class="dg-box" x="460" y="132" width="270" height="96" rx="10"/><rect x="460" y="132" width="5" height="96" rx="2" style="fill:var(--s3)"/>
+          <text class="dg-t" x="480" y="162">T4</text><text class="dg-s" x="480" y="184">both sides are DEX liquidity</text><text class="dg-s" x="480" y="202">usually a pegged pair, looped</text>
+        </svg>
+        <figcaption>Green edge: the side is DEX liquidity. Its shares are valued with the pool's current token mix.</figcaption>
+      </figure>
+      <p>All vaults come from the VaultResolver, so the list includes vaults the Fluid API hides. Those get no trading APR and no Merkl rewards, as the API is the only source for both.</p>
+    </div>
+
+    <div class="m" id="m-vault-rates" data-t="Vault rates">
+      <div class="kick">4.2 · Rates</div>
+      <h3>A normal side pays the Liquidity rate times its magnifier</h3>
+      <code class="f">normal side   = Liquidity rate × magnifier
+smart collateral = supply rates of its two tokens (weighted by the share mix) + trading APR
+smart debt    = borrow rates of its two tokens (weighted) − trading APR
+total APR     = side rate ± staking yield + Merkl rewards</code>
+      <p>Staking yield (wstETH, sUSDe…) is earned on collateral and owed on debt: borrowing wstETH means paying its yield on top of the rate. A smart debt APR can be negative when fees repay more than the interest costs.</p>
+      <p>The gap between a vault rate and the Liquidity rate is a protocol margin when the vault charges more than Liquidity, and a reward when it charges less (7.2).</p>
+    </div>
+
+    <div class="m" id="m-loops" data-t="Loop carry">
+      <div class="kick">4.3 · Loops</div>
+      <h3>A loop earns the spread between the two sides, times the leverage</h3>
+      <p>On a pegged pair (wstETH against ETH, two stablecoins) users borrow, swap back into collateral and deposit again. Repeated up to the vault's collateral factor CF, this gives a leverage of:</p>
+      <code class="f">L = 1 ÷ (1 − CF)
+loop APY at CF = collateral APR × L − debt APR × (L − 1)</code>
+      <p>At a 90% CF the leverage is 10×: a 0.5 point spread adds 4.5 points on top of the collateral APR, and a negative spread costs nine times its size. The figure assumes rates stay where they are. It means nothing on a directional pair, where price moves dominate.</p>
+    </div>
+
+    <div class="m" id="m-vault-flags" data-t="Risk flags">
+      <div class="kick">4.4 · Risk</div>
+      <h3>Risk flags are rules on the current state, checked on vaults above $50K of debt</h3>
+      <table>
+        <tr><th>Flag</th><th>Level</th><th>Rule</th></tr>
+        <tr><td>Bad debt</td><td><span class="sev r">Critical</span></td><td>Absorbed debt is larger than the absorbed collateral (6.3)</td></tr>
+        <tr><td>Liquidatable positions</td><td><span class="sev r">Critical</span></td><td>More than $1K of debt at or above the liquidation threshold</td></tr>
+        <tr><td>Oracle off market</td><td><span class="sev r">Critical</span></td><td>Oracle price 2% or more from the market price (0.75% gives Oracle drift, a warning)</td></tr>
+        <tr><td>Debt market at max utilization</td><td><span class="sev r">Critical</span></td><td>Debt token utilization within 2 points of its cap: its lenders can barely withdraw</td></tr>
+        <tr><td>Thin exit liquidity</td><td><span class="sev r">Critical</span></td><td>Collateral within 10 points of LT is worth more than what can be sold under the liquidation penalty (warning on pegged pairs)</td></tr>
+        <tr><td>Debt close to liquidation</td><td><span class="sev a">Warning</span></td><td>20% of the debt or more within 5 points of LT, on a directional pair</td></tr>
+        <tr><td>Negative carry</td><td><span class="sev a">Warning</span></td><td>Pegged pair whose debt APR is above its collateral APR, with $1M of debt or more</td></tr>
+        <tr><td>Fast outflows</td><td><span class="sev a">Warning</span></td><td>Net collateral withdrawals in 7 days above 20% of what is left</td></tr>
+        <tr><td>Borrow limit reached</td><td><span class="sev g">Watch</span></td><td>95% of the current borrow limit used</td></tr>
+        <tr><td>Concentrated</td><td><span class="sev g">Watch</span></td><td>One position holds half the debt or more, with $1M of debt or more</td></tr>
+        <tr><td>Closed / hidden</td><td><span class="sev g">Watch</span></td><td>Borrow limit set to about zero; or hidden by the API with $100K of debt or more</td></tr>
+      </table>
+      <p>Exit liquidity comes from KyberSwap quotes for selling the collateral into the debt token at growing sizes. Price impact is <code>1 − USD out ÷ USD in</code>. Pairs with a smart side are not quoted.</p>
+    </div>
+
+    <div class="m" id="m-vault-flows" data-t="Flows and parameter changes">
+      <div class="kick">4.5 · Activity</div>
+      <h3>Flows come from LogOperate; parameter changes from comparing runs</h3>
+      <p>Each deposit, withdrawal, borrow and repayment emits a <code>LogOperate</code> event on the vault. The Activity chart sums them per day at current prices; liquidations are not in it (part 6). The collateral and debt lines are built backwards: today's balance minus the net flows that came after each day.</p>
+      <p>Risk parameters, magnifiers, oracles and borrow caps are compared between two collector runs. The change log therefore starts with the first run and cannot see a change that was made and reverted between two runs.</p>
+    </div>
+  </section>
+
+  <!-- ================= PART 5 ================= -->
+  <section class="part" id="m-dex" data-n="5" data-t="DEX">
+    <div class="kick">Part 5</div>
+    <h2>DEX</h2>
+    <p class="pdesc">V1 pools, LP positions and their P&amp;L, and the V2 pools.</p>
+    <a class="open" href="dex.html">Open DEX →</a>
+
+    <div class="m" id="m-range" data-t="Ranges and imaginary reserves">
+      <div class="kick">5.1 · Pools</div>
+      <h3>A pool trades on imaginary reserves inside a fixed range</h3>
+      <p>A V1 pool is a constant-product curve, <code>x · y = k</code>, but only the part between its lower and upper range bounds is used. To trade on that part, the pool acts as if it had much larger reserves (the imaginary reserves). The tokens it really holds (the real reserves) are what is left once the unused parts of the curve are cut off. A narrow range on a stable pair gives deep liquidity with few real tokens.</p>
+      <figure>
+        <svg viewBox="0 0 760 280" role="img" aria-label="A constant product curve. Only the part between the upper and lower range bounds is used. The real reserves are measured from shifted axes at the range bounds.">
+          <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+          <line class="dg-ln" x1="80" y1="250" x2="720" y2="250" marker-end="url(#ar2)"/><line class="dg-ln" x1="80" y1="250" x2="80" y2="20" marker-end="url(#ar2)"/>
+          <text class="dg-s" x="720" y="268" text-anchor="end">token0 reserves</text><text class="dg-s" x="88" y="22">token1 reserves</text>
+          <polyline points="140,50 160,100 200,150 280,190 380,210 480,220 630,228.2 700,230.6" fill="none" style="stroke:var(--axis)" stroke-width="2" stroke-dasharray="5 5"/>
+          <polyline points="200,150 230,170 270,186.8 320,200 380,210" fill="none" style="stroke:var(--s1)" stroke-width="3.5"/>
+          <line class="dg-ln dg-dash" x1="200" y1="150" x2="200" y2="250"/><line class="dg-ln dg-dash" x1="80" y1="210" x2="380" y2="210"/>
+          <circle cx="200" cy="150" r="4.5" style="fill:var(--s1)"/><circle cx="380" cy="210" r="4.5" style="fill:var(--s1)"/>
+          <circle cx="270" cy="186.8" r="6" style="fill:var(--s4)"/>
+          <text class="dg-s" x="210" y="140">upper range bound: no token0 left</text>
+          <text class="dg-s" x="390" y="204">lower range bound: no token1 left</text>
+          <text class="dg-n" x="280" y="180">current price</text>
+          <text class="dg-s" x="150" y="44">imaginary reserves, x · y = k</text>
+          <line x1="270" y1="186.8" x2="270" y2="210" style="stroke:var(--s3)" stroke-width="2"/><line x1="200" y1="186.8" x2="270" y2="186.8" style="stroke:var(--s3)" stroke-width="2"/>
+          <text class="dg-s" x="264" y="203" text-anchor="end" style="fill:var(--s3)">real token1</text><text class="dg-s" x="235" y="232" text-anchor="middle" style="fill:var(--s3)">real token0</text>
+          <line x1="200" y1="222" x2="270" y2="222" style="stroke:var(--s3)" stroke-width="1"/>
+          <text class="dg-s" x="560" y="120">only the solid part is ever traded</text>
+          <text class="dg-s" x="560" y="138">real reserves: distance to the</text>
+          <text class="dg-s" x="560" y="154">dashed axes at the range bounds</text>
+        </svg>
+        <figcaption>The tighter the range, the larger the imaginary reserves compared with the real ones. Imaginary reserves are never counted as TVL.</figcaption>
+      </figure>
+      <p>Reserves, prices and limits come from <code>DexResolver.getAllDexEntireDatas</code> at the snapshot block. A pool's collateral reserves are part of the Liquidity supply (1.5).</p>
+    </div>
+
+    <div class="m" id="m-volume" data-t="Volume and fees">
+      <div class="kick">5.2 · Volume</div>
+      <h3>Volume is read from Swap events; fees are an estimate</h3>
+      <p>Each <code>Swap</code> event gives the amount sold into the pool. The collector sums them per UTC day and values them at DefiLlama's noon price. The event does not carry the fee, and some pools use a dynamic fee, so fees are estimated with today's fee:</p>
+      <code class="f">fees ≈ volume × current fee
+protocol revenue ≈ fees × revenue cut</code>
+      <p>The trading APR shown for each pool comes from the Fluid API, which computes it off-chain from the same swaps.</p>
+    </div>
+
+    <div class="m" id="m-smart-apr" data-t="Smart collateral and smart debt APR">
+      <div class="kick">5.3 · APR</div>
+      <h3>Smart collateral earns twice; smart debt is paid down by fees</h3>
+      <code class="f">smart collateral APR = supply APR of the reserves (USD-weighted) + trading APR
+smart debt APR       = borrow APR of the debt (USD-weighted) − trading APR</code>
+      <p>Two tokens of the same family (dollars, ETH and its staking tokens, BTC wrappers, gold) make a correlated pair. Any other pair is volatile.</p>
+    </div>
+
+    <div class="m" id="m-dex-flags" data-t="Pool flags">
+      <div class="kick">5.4 · Flags</div>
+      <h3>Pool flags point at a pool that cannot trade well</h3>
+      <p>Flags are checked on pools holding more than $10K; smaller ones are deprecated dust. A dot next to a pool name marks a red or amber flag.</p>
+      <table>
+        <tr><th>Flag</th><th>Rule</th></tr>
+        <tr><td>Out of range</td><td>Price outside the range, or within 5% of a bound (ranges under 0.01% are skipped: that is a peg by design)</td></tr>
+        <tr><td>Off market</td><td>Pool price more than 1% from the ratio of the API's USD prices</td></tr>
+        <tr><td>Share cap</td><td>Shares above 90% of the cap, or the cap lowered below current shares (a cap at zero closes the side)</td></tr>
+        <tr><td>Imbalanced</td><td>Collateral reserves beyond 85/15</td></tr>
+        <tr><td>Utilization</td><td>Liquidity utilization within 5 points of the pool's utilization limit</td></tr>
+        <tr><td>Other</td><td>Paused, range shift in progress, hidden by the API while still holding funds</td></tr>
+      </table>
+      <p>Depth uses the imaginary reserves, capped by the real reserves, and can be capped again by Liquidity limits.</p>
+    </div>
+
+    <div class="m" id="m-pnl" data-t="LP P&L in five parts">
+      <div class="kick">5.5 · Positions</div>
+      <h3>An LP's P&amp;L splits into price, interest, fees, LVR and a residual</h3>
+      <p>Smart vault positions (T2, T3, T4) hold DEX shares. The collector samples every pool once a day at noon UTC and reads, per share, the token amounts, the Liquidity interest and the fees. Between two samples, the change in a share's value is split into five parts, and a position earns them for every day it holds shares.</p>
+      <figure>
+        <svg viewBox="0 0 760 230" role="img" aria-label="A waterfall: price, interest and fees add to the P&L, LVR subtracts, a small residual adjusts, and the total is the P&L.">
+          <line class="dg-ax" x1="40" y1="180" x2="740" y2="180"/>
+          <rect x="70" y="108" width="80" height="72" rx="3" style="fill:var(--s4)"/>
+          <rect x="180" y="78" width="80" height="30" rx="3" style="fill:var(--s1)"/>
+          <rect x="290" y="30" width="80" height="48" rx="3" style="fill:var(--s3)"/>
+          <rect x="400" y="30" width="80" height="36" rx="3" style="fill:var(--s8)"/>
+          <rect x="510" y="66" width="80" height="6" rx="2" style="fill:var(--other)"/>
+          <rect x="620" y="72" width="80" height="108" rx="3" style="fill:var(--text-primary)" opacity=".75"/>
+          <g class="dg-ln dg-dash"><line x1="150" y1="108" x2="180" y2="108"/><line x1="260" y1="78" x2="290" y2="78"/><line x1="370" y1="30" x2="400" y2="30"/><line x1="480" y1="66" x2="510" y2="66"/><line x1="590" y1="72" x2="620" y2="72"/></g>
+          <text class="dg-t" x="110" y="200" text-anchor="middle">Price</text><text class="dg-t" x="220" y="200" text-anchor="middle">Interest</text><text class="dg-t" x="330" y="200" text-anchor="middle">Fees</text><text class="dg-t" x="440" y="200" text-anchor="middle">− LVR</text><text class="dg-t" x="550" y="200" text-anchor="middle">Residual</text><text class="dg-t" x="660" y="200" text-anchor="middle">P&amp;L</text>
+          <text class="dg-s" x="110" y="218" text-anchor="middle">token prices</text><text class="dg-s" x="220" y="218" text-anchor="middle">Liquidity rate</text><text class="dg-s" x="330" y="218" text-anchor="middle">trading fees</text><text class="dg-s" x="440" y="218" text-anchor="middle">arbitrage cost</text><text class="dg-s" x="550" y="218" text-anchor="middle">what is left</text><text class="dg-s" x="660" y="218" text-anchor="middle">change in value</text>
+        </svg>
+        <figcaption>An example. For smart debt the signs flip: the debt is a liability, so interest and rising prices are costs and fees are a gain.</figcaption>
+      </figure>
+      <p>The residual is what the four named parts do not explain, mostly the curve moving within a day and rounding. When the sum of a position's <code>LogOperate</code> events does not match its current balance, the gap is shown as an adjustment: usually interest on its normal leg, sometimes a liquidation.</p>
+      <p>Only the DEX legs get a P&amp;L. The normal leg of a T2 or T3 position is a plain token and is shown without one.</p>
+    </div>
+
+    <div class="m" id="m-lvr" data-t="LVR">
+      <div class="kick">5.6 · LVR</div>
+      <h3>LVR is the cost of quoting a stale price to arbitrageurs</h3>
+      <p>When the market moves, the pool still offers the old price until someone trades against it. Arbitrageurs take that gap. Loss-versus-rebalancing measures it against a portfolio that holds the same tokens and rebalances at market prices without cost. For a constant-product curve it builds up continuously:</p>
+      <code class="f">LVR per unit of time = σ² ÷ 8 × value of the imaginary reserves in range</code>
+      <p>σ is the volatility of the pool price, taken from the hourly prices of its swaps. A Fluid pool is constant-product on its imaginary reserves, so those reserves are what bear the cost. Fees minus LVR is the edge of an LP over the rebalancing portfolio; if it is negative, the fees did not pay for the arbitrage.</p>
+    </div>
+
+    <div class="m" id="m-hodl" data-t="LP vs HODL and APR">
+      <div class="kick">5.7 · LP vs HODL</div>
+      <h3>LP vs HODL compares the liquidity with keeping the tokens</h3>
+      <p>Each share added to a pool brings the token amounts it held at that moment into a basket. Each share removed takes the same fraction of the basket out. The gap between the liquidity and the basket is fees, plus Liquidity interest, minus LVR, minus the cost of the pool drifting away from the basket (impermanent loss). Over a period, the basket is reset at the start.</p>
+      <code class="f">APR = P&amp;L vs HODL ÷ (average value held × days) × 365</code>
+      <p>Token USD prices come from the value of a share and its token amounts at the pool price. Positions and buckets under $100 of average value are left out of the APR, and the median APR needs at least three positions.</p>
+      <p>The positions table also gives a return that is not annualised. The capital invested in a DEX leg is its value at the start of the period plus what was added to it during the period: deposits on smart collateral, borrows on smart debt. A position's capital is the sum over its DEX legs. A normal collateral or debt leg is not valued, as for the P&amp;L.</p>
+      <code class="f">ROI = P&amp;L ÷ capital invested in the DEX legs</code>
+      <p>The age of a position runs from its first operation to its last one if it is closed, or to the date of the data if it is open.</p>
+    </div>
+
+    <div class="m" id="m-dex-v2" data-t="DEX v2 pools">
+      <div class="kick">5.8 · DEX v2</div>
+      <h3>DEX v2 pools are tick-based, with two types</h3>
+      <p>DEX v2 is one singleton contract holding concentrated-liquidity pools similar to Uniswap v3. A pool is defined by its two tokens, LP fee, tick spacing and controller, plus a type. In a <b>D3</b> pool (smart collateral) the LP liquidity is supplied to the Liquidity Layer and earns its supply rate. In a <b>D4</b> pool (smart debt) the liquidity is borrowed and pays the borrow rate, while fees reduce the debt.</p>
+      <p>Pool math runs in 9-decimal amounts divided by the Liquidity exchange price (supply for D3, borrow for D4), so the page multiplies amounts back by that price. Volume and fees come from <code>LogSwapIn</code> and <code>LogSwapOut</code>. A swapIn fee is paid in the output token, a swapOut fee in the input token.</p>
+      <table>
+        <tr><th>Watch</th><th>Why it matters</th></tr>
+        <tr><td>Active liquidity = 0</td><td>The price is outside every position: the pool cannot trade at its price</td></tr>
+        <tr><td>Gap to market</td><td>More than 1% (amber) or 5% (red). A lasting gap means arbitrage does not pay or the pool was pushed</td></tr>
+        <tr><td>Depth near the price</td><td>Less than 20% of the liquidity within ±1% of the price</td></tr>
+        <tr><td>Largest payout</td><td>A D3 swap is paid from withdrawable supply, a D4 swap from borrow room. Below the pool's reserve, large swaps revert</td></tr>
+        <tr><td>Single LP</td><td>One position, or all positions owned by the Money Market: a single point of exit</td></tr>
+        <tr><td>Fees</td><td>Dynamic or protocol fee switched on (informational)</td></tr>
+      </table>
+      <p>A transaction with a swap worth more than everything the pools hold, or whose output is worth less than a fifth (or more than five times) its input, is marked as anomalous and left out of every figure. On 2 December 2026 three transactions logged amounts in the hundreds of billions; the token transfers show that about $3K actually left the Liquidity Layer.</p>
+    </div>
+  </section>
+
+  <!-- ================= PART 6 ================= -->
+  <section class="part" id="m-liquidations" data-n="6" data-t="Liquidations">
+    <div class="kick">Part 6</div>
+    <h2>Liquidations</h2>
+    <p class="pdesc">How vault positions are liquidated, how close the open debt is, and what each past liquidation paid.</p>
+    <a class="open" href="liquidations.html">Open Liquidations →</a>
+
+    <div class="m" id="m-ticks" data-t="Ticks and partial liquidation">
+      <div class="kick">6.1 · Ticks</div>
+      <h3>Positions on the same tick are liquidated together, and only in part</h3>
+      <p>A vault stores each position's debt-to-collateral ratio as a tick, <code>ratio = 1.0015^tick</code>. A liquidator does not pick positions. It calls <code>liquidate()</code> on the vault, which takes the highest ticks above the threshold and sells just enough collateral to bring them back under it. The positions move down to a lower tick with less debt and less collateral. Branches record each of these moves, so any position can be recomputed later without looping over all of them.</p>
+      <figure>
+        <svg viewBox="0 0 760 210" role="img" aria-label="Before liquidation, two ticks sit above the liquidation threshold. After one liquidate call, their positions sit just under it with smaller amounts.">
+          <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+          <text class="dg-t" x="200" y="18" text-anchor="middle">Before</text><text class="dg-t" x="560" y="18" text-anchor="middle">After one liquidate() call</text>
+          <line x1="60" y1="86" x2="720" y2="86" style="stroke:var(--critical)" stroke-width="1.5" stroke-dasharray="6 4"/>
+          <text class="dg-s" x="56" y="90" text-anchor="end" style="fill:var(--critical)">LT</text>
+          <rect x="120" y="34" width="150" height="20" rx="3" style="fill:var(--critical)" opacity=".8"/>
+          <rect x="120" y="60" width="110" height="20" rx="3" style="fill:var(--critical)" opacity=".8"/>
+          <rect x="120" y="102" width="170" height="20" rx="3" style="fill:var(--s1)"/>
+          <rect x="120" y="128" width="230" height="20" rx="3" style="fill:var(--s1)"/>
+          <rect x="120" y="154" width="120" height="20" rx="3" style="fill:var(--s1)"/>
+          <line class="dg-ln" x1="380" y1="100" x2="440" y2="100" marker-end="url(#ar3)"/>
+          <rect x="480" y="102" width="170" height="20" rx="3" style="fill:var(--s1)"/>
+          <rect x="650" y="102" width="70" height="20" rx="3" style="fill:var(--s4)"/>
+          <rect x="480" y="128" width="230" height="20" rx="3" style="fill:var(--s1)"/>
+          <rect x="480" y="154" width="120" height="20" rx="3" style="fill:var(--s1)"/>
+          <text class="dg-s" x="560" y="60" text-anchor="middle">nothing above LT any more</text>
+          <text class="dg-s" x="686" y="194" text-anchor="middle" style="fill:var(--s4)">moved down, smaller</text>
+          <line class="dg-ln" x1="686" y1="182" x2="686" y2="126"/>
+          <text class="dg-s" x="200" y="196" text-anchor="middle">each bar is the debt at one tick</text>
+        </svg>
+        <figcaption>One call can liquidate many positions. The Liquidations page counts calls, not positions.</figcaption>
+      </figure>
+    </div>
+
+    <div class="m" id="m-distance" data-t="Distance to liquidation">
+      <div class="kick">6.2 · Distance</div>
+      <h3>Distance to liquidation is the price fall that brings a position to its threshold</h3>
+      <p>A vault has three thresholds on the loan-to-value ratio. The collateral factor (CF) is the most a user can borrow. Past the liquidation threshold (LT), liquidators can act. Past the liquidation max limit (LML), the position is absorbed by the vault (6.3).</p>
+      <figure>
+        <svg viewBox="0 0 760 170" role="img" aria-label="An LTV axis from 50 to 100 percent with zones: safe up to CF at 85 percent, no new borrowing up to LT at 90 percent, liquidated in part up to LML at 95 percent, absorbed beyond. A position at 72 percent is 20 percent away from LT.">
+          <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+          <rect x="40" y="60" width="476" height="30" style="fill:var(--s3)" opacity=".35"/>
+          <rect x="516" y="60" width="68" height="30" style="fill:var(--s4)" opacity=".55"/>
+          <rect x="584" y="60" width="68" height="30" style="fill:var(--s2)" opacity=".65"/>
+          <rect x="652" y="60" width="68" height="30" style="fill:var(--critical)" opacity=".7"/>
+          <text class="dg-s" x="278" y="80" text-anchor="middle">safe</text>
+          <text class="dg-n" x="516" y="110" text-anchor="middle">CF 85%</text><text class="dg-n" x="584" y="126" text-anchor="middle">LT 90%</text><text class="dg-n" x="652" y="110" text-anchor="middle">LML 95%</text>
+          <text class="dg-s" x="550" y="146" text-anchor="middle">no new borrow</text><text class="dg-s" x="618" y="162" text-anchor="middle">liquidated in part</text><text class="dg-s" x="690" y="146" text-anchor="middle">absorbed</text>
+          <line x1="339" y1="50" x2="339" y2="96" style="stroke:var(--text-primary)" stroke-width="2"/>
+          <text class="dg-t" x="339" y="112" text-anchor="middle">position, LTV 72%</text>
+          <line class="dg-ln" x1="343" y1="36" x2="580" y2="36" marker-end="url(#ar4)"/>
+          <text class="dg-s" x="461" y="28" text-anchor="middle">distance = 1 − 72 ÷ 90 = 20%</text>
+          <text class="dg-s" x="40" y="110">50%</text><text class="dg-s" x="720" y="110" text-anchor="end">100%</text>
+        </svg>
+        <figcaption>Example thresholds from the ETH/USDC vault. Each vault has its own.</figcaption>
+      </figure>
+      <code class="f">LTV      = debt ÷ (collateral × oracle liquidation price)
+distance = 1 − LTV ÷ LT</code>
+      <p>Positions come from <code>VaultPositionsResolver</code> and the vault oracle. The distance is a fall of the collateral price measured in the debt token. For a correlated pair (wstETH against ETH, two stablecoins) that fall is a depeg, not a market move. Debt is valued at current prices.</p>
+    </div>
+
+    <div class="m" id="m-absorb" data-t="Absorb and bad debt">
+      <div class="kick">6.3 · Absorb</div>
+      <h3>Absorb moves debt and collateral together; bad debt is only the gap</h3>
+      <p>When a position goes past LML, a liquidation would not cover it, so the vault absorbs it: the debt and the collateral that backs it both move to the vault itself (<code>LogAbsorb</code>). The absorbed debt is not a loss by itself. The loss is the part of the debt that the absorbed collateral does not cover:</p>
+      <code class="f">bad debt = max(0, absorbed debt − absorbed collateral)     in USD</code>
+      <p>Absorbed amounts are stored raw and converted with today's vault exchange prices, so old events are slightly overstated.</p>
+    </div>
+
+    <div class="m" id="m-bonus" data-t="Bonus and delay">
+      <div class="kick">6.4 · History</div>
+      <h3>The effective bonus and the delay show how well liquidations work</h3>
+      <code class="f">liquidator bonus  = collateral received (USD) − debt repaid (USD)
+effective bonus   = collateral USD ÷ debt USD − 1</code>
+      <p>USD values use DefiLlama prices at event time. Liquidator concentration is the Herfindahl index (HHI) of the liquidators' shares of debt repaid: the sum of the squared shares in percent, from 0 to 10,000. Below 1,500 the market counts as competitive, up to 2,500 as moderately concentrated, above that as highly concentrated, and above 5,000 as one dominant bot. The vault pays according to its oracle, so a gap between the effective bonus and the announced penalty points to an oracle that differs from the market (contract rate, TWAP lag), or to slippage on smart vault shares. Smart vault amounts are valued with the current share mix, which makes them less reliable on non-correlated pairs.</p>
+      <p>The delay is the time between a tick crossing LT and its liquidation. The top tick just before the liquidation is the first one that crossed. The collector reads that tick from vault storage and goes back through the oracle's price history with archive calls to find the block where it became liquidatable. It measures how fast liquidators react, not how long the borrower was underwater at market prices. Its chart is weighted by the debt repaid, and the median is a debt-weighted median. About four seconds per vault and block makes it slow, so each run measures the largest liquidations first and keeps the results.</p>
+    </div>
+  </section>
+
+  <!-- ================= PART 7 ================= -->
+  <section class="part" id="m-financials" data-n="7" data-t="Financials">
+    <div class="kick">Part 7</div>
+    <h2>Financials</h2>
+    <p class="pdesc">Revenue, expenses and the treasury, as booked on-chain.</p>
+    <a class="open" href="financials.html">Open Financials →</a>
+
+    <div class="m" id="m-money-flow" data-t="Where the money goes">
+      <div class="kick">7.1 · Flows</div>
+      <h3>Revenue reaches the Reserve by three routes</h3>
+      <figure>
+        <svg viewBox="0 0 760 320" role="img" aria-label="Borrowers pay interest to the Liquidity Layer. Lenders receive it minus the fee. The fee stays as revenue in the Liquidity Layer until collected to the Reserve. Vault margins and DEX V2 protocol fees also go to the Reserve. The Reserve pays rewards and incentives and sends funds to the treasury and buyback.">
+          <defs><marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+          <rect class="dg-box" x="20" y="20" width="160" height="56" rx="10"/><text class="dg-t" x="100" y="44" text-anchor="middle">Borrowers</text><text class="dg-s" x="100" y="62" text-anchor="middle">pay interest</text>
+          <rect class="dg-hub" x="290" y="20" width="180" height="56" rx="10"/><text class="dg-t" x="380" y="44" text-anchor="middle">Liquidity Layer</text><text class="dg-s" x="380" y="62" text-anchor="middle">splits it by the fee</text>
+          <rect class="dg-box" x="580" y="20" width="160" height="56" rx="10"/><text class="dg-t" x="660" y="44" text-anchor="middle">Lenders</text><text class="dg-s" x="660" y="62" text-anchor="middle">interest × (1 − fee)</text>
+          <line class="dg-ln" x1="180" y1="48" x2="286" y2="48" marker-end="url(#ar5)"/>
+          <line class="dg-ln" x1="470" y1="48" x2="576" y2="48" marker-end="url(#ar5)"/>
+          <rect class="dg-box" x="290" y="130" width="180" height="56" rx="10"/><text class="dg-t" x="380" y="154" text-anchor="middle">Uncollected revenue</text><text class="dg-s" x="380" y="172" text-anchor="middle">balance + borrows − supply</text>
+          <line class="dg-ln" x1="380" y1="76" x2="380" y2="126" marker-end="url(#ar5)"/><text class="dg-s" x="388" y="106">interest × fee, DEX V1 cut</text>
+          <rect class="dg-box" x="20" y="130" width="160" height="56" rx="10"/><rect x="20" y="130" width="5" height="56" rx="2" style="fill:var(--s4)"/><text class="dg-t" x="100" y="154" text-anchor="middle">Vaults</text><text class="dg-s" x="100" y="172" text-anchor="middle">magnifier margin</text>
+          <rect class="dg-box" x="580" y="130" width="160" height="56" rx="10"/><rect x="580" y="130" width="5" height="56" rx="2" style="fill:var(--s3)"/><text class="dg-t" x="660" y="154" text-anchor="middle">DEX V2</text><text class="dg-s" x="660" y="172" text-anchor="middle">protocol fee</text>
+          <rect class="dg-hub" x="290" y="246" width="180" height="56" rx="10"/><text class="dg-t" x="380" y="270" text-anchor="middle">Reserve</text><text class="dg-s" x="380" y="288" text-anchor="middle">booked on arrival</text>
+          <line class="dg-ln" x1="380" y1="186" x2="380" y2="242" marker-end="url(#ar5)"/><text class="dg-s" x="388" y="220">LogCollectRevenue</text>
+          <line class="dg-ln" x1="140" y1="186" x2="290" y2="256" marker-end="url(#ar5)"/><text class="dg-s" x="150" y="232">LogRebalanceVault</text>
+          <line class="dg-ln" x1="620" y1="186" x2="470" y2="256" marker-end="url(#ar5)"/>
+          <rect class="dg-box" x="20" y="256" width="160" height="56" rx="10" style="stroke:var(--critical)"/><text class="dg-t" x="100" y="280" text-anchor="middle">Rewards</text><text class="dg-s" x="100" y="298" text-anchor="middle">vaults, fTokens</text>
+          <rect class="dg-box" x="580" y="256" width="160" height="56" rx="10"/><text class="dg-t" x="660" y="280" text-anchor="middle">Treasury · buyback</text><text class="dg-s" x="660" y="298" text-anchor="middle">LogWithdrawFunds</text>
+          <line class="dg-ln" x1="290" y1="290" x2="184" y2="290" marker-end="url(#ar5)"/>
+          <line class="dg-ln" x1="470" y1="290" x2="576" y2="290" marker-end="url(#ar5)"/>
+        </svg>
+        <figcaption>Interest feeds the Liquidity revenue. Vault margins and DEX V2 fees reach the Reserve on their own path.</figcaption>
+      </figure>
+    </div>
+
+    <div class="m" id="m-booked" data-t="When revenue is booked">
+      <div class="kick">7.2 · Booking</div>
+      <h3>Revenue is booked when it reaches the Reserve</h3>
+      <p>Liquidity revenue accrues all the time but has no event until someone collects it. Counting it at collection keeps every figure tied to a transaction. The part not yet collected is shown on its own.</p>
+      <table>
+        <tr><th>Source</th><th>Booked when</th><th>Event</th></tr>
+        <tr><td>Liquidity revenue</td><td>Collected to the Reserve</td><td><code>LogCollectRevenue</code></td></tr>
+        <tr><td>Vault margins</td><td>The Reserve rebalances the vault; collateral below zero or debt above zero is revenue</td><td><code>LogRebalanceVault</code></td></tr>
+        <tr><td>Vault rewards</td><td>Same rebalance, opposite sign</td><td><code>LogRebalanceVault</code></td></tr>
+        <tr><td>fToken rewards</td><td>Paid into the fToken by the Reserve</td><td>token transfer</td></tr>
+        <tr><td>DEX V2 fees</td><td>At each swap</td><td><code>LogSwapIn</code>, <code>LogSwapOut</code></td></tr>
+        <tr><td>Merkl incentives</td><td>Claimed from a distributor</td><td>token transfer</td></tr>
+      </table>
+      <p>USD values use DefiLlama prices at noon UTC on the event day. Smart vault amounts are DEX shares valued with today's share mix.</p>
+    </div>
+
+    <div class="m" id="m-dex-cut" data-t="DEX V1 revenue cut">
+      <div class="kick">7.3 · DEX V1</div>
+      <h3>The DEX V1 revenue cut is already inside the Liquidity revenue</h3>
+      <p>The protocol's share of V1 swap fees stays in the Liquidity balance and leaves with the next <code>LogCollectRevenue</code>. The Revenues table shows an estimate of it (<code>volume × current fee × revenue cut</code>) marked "in Liquidity", and never adds it to the totals a second time.</p>
+    </div>
+
+    <div class="m" id="m-expenses" data-t="Expenses and run-rate">
+      <div class="kick">7.4 · Expenses</div>
+      <h3>Expenses are rewards paid by the Reserve and incentives claimed through Merkl</h3>
+      <p>Merkl incentives are token transfers out of the distributors listed by the Fluid Merkle API. Programs that pay a partner's token may be funded by the partner, so they are shown apart from FLUID incentives.</p>
+      <p>The run-rate column uses current rates and balances: the Liquidity fee times borrow interest, vault magnifiers, fToken reward rates. For DEX it is the last 30 days, annualised. It answers "at today's settings, how much per year", which can differ a lot from what was booked over the period.</p>
+    </div>
+  </section>
+
+  <!-- ================= PART 8 ================= -->
+  <section class="part" id="m-fluid" data-n="8" data-t="FLUID">
+    <div class="kick">Part 8</div>
+    <h2>FLUID</h2>
+    <p class="pdesc">Supply, buybacks, market depth and governance of the FLUID token.</p>
+    <a class="open" href="token.html">Open FLUID →</a>
+
+    <div class="m" id="m-circulating" data-t="Circulating supply">
+      <div class="kick">8.1 · Supply</div>
+      <h3>Circulating supply is what protocol wallets do not hold</h3>
+      <figure>
+        <svg viewBox="0 0 760 120" role="img" aria-label="Total supply split into DAO treasury, foundation wallet, buyback contract, vesting and distributors, and the circulating remainder.">
+          <rect x="0" y="20" width="150" height="40" style="fill:var(--s7)"/><rect x="150" y="20" width="110" height="40" style="fill:var(--s5)"/><rect x="260" y="20" width="30" height="40" style="fill:var(--s2)"/><rect x="290" y="20" width="60" height="40" style="fill:var(--s4)"/><rect x="350" y="20" width="410" height="40" style="fill:var(--s1)"/>
+          <text class="dg-s" x="75" y="80" text-anchor="middle">DAO treasury</text><text class="dg-s" x="205" y="80" text-anchor="middle">foundation</text><text class="dg-s" x="275" y="98" text-anchor="middle">buyback</text><text class="dg-s" x="320" y="80" text-anchor="middle">vesting, rewards</text><text class="dg-t" x="555" y="84" text-anchor="middle">circulating</text>
+          <text class="dg-s" x="0" y="12">total supply</text>
+        </svg>
+        <figcaption>Proportions are illustrative. The FLUID tab shows today's figures.</figcaption>
+      </figure>
+      <code class="f">circulating = total supply − DAO treasury − foundation wallet − buyback contract
+              − FLUID left in vesting contracts and reward distributors</code>
+      <p>FLUID that the foundation put into pools or into Fluid counts as circulating, because it can be sold. All vesting contracts ended in June 2025: their balances are claimable now, not future unlocks. FLUID has never been minted after launch; governance may mint up to 2% a year. The token has no burn function, so FLUID bought back is not destroyed: it goes to the DAO treasury. Governance can also pause transfers; the Supply rules card shows whether they are paused.</p>
+    </div>
+
+    <div class="m" id="m-buybacks" data-t="Buybacks and token flows">
+      <div class="kick">8.2 · Flows</div>
+      <h3>Net token flow compares what the protocol buys with what it gives out</h3>
+      <code class="f">net token flow = FLUID bought back − FLUID claimed as rewards − foundation transfers that moved on</code>
+      <p>Buybacks are <code>LogBuyback</code> events on the buyback contract; the FLUID bought goes to the treasury. Emissions are FLUID claimed from distributors the foundation funded (Merkle distributors, staking rewards). Budget returned to the foundation does not count. FLUID sent to wallets that still hold it is left out until it moves.</p>
+      <p>Market cap ÷ revenue divides the market cap by the revenue run-rate (7.4), with the trailing twelve months in the detail line.</p>
+    </div>
+
+    <div class="m" id="m-depth" data-t="Cost of buying and pools">
+      <div class="kick">8.3 · Market</div>
+      <h3>The cost of buying FLUID comes from aggregator quotes</h3>
+      <p>The collector asks ParaSwap for the best route between FLUID and USDC at sizes from $1K to $1M, across every venue ParaSwap reaches. The chart shows the average price paid per FLUID at each size, gas excluded. The pools table comes from GeckoTerminal (pools above $1K of TVL); APR is fees over the period divided by TVL, annualised.</p>
+    </div>
+
+    <div class="m" id="m-governance" data-t="Governance">
+      <div class="kick">8.4 · Governance</div>
+      <h3>Participation counts the proposals that reached a vote</h3>
+      <p>Votes come from <code>VoteCast</code> events on the Governor Bravo contract. Voting power and delegations come from <code>getCurrentVotes</code>, <code>delegates()</code> and <code>DelegateChanged</code> on the token. A voter's participation is the share of proposals created in the period that went to a vote (pending and cancelled ones are left out) on which it voted.</p>
+      <p>A proposal passes when the votes for it reach the quorum, 4% of the supply, and outnumber the votes against. Submitting one takes the proposal threshold in voting power, and voting opens after a delay of 7,200 blocks.</p>
+    </div>
+
+    <div class="m" id="m-fluid-bridged" data-t="FLUID on Arbitrum">
+      <div class="kick">8.5 · Other chains</div>
+      <h3>On Arbitrum, FLUID is a bridged copy of the Ethereum token</h3>
+      <p>Supply rules, governance, the treasury and buybacks all live on the Ethereum token. Arbitrum holds a copy at <code>0x61e0…49cd</code>, the same address as on Base and Plasma. The Chainlink CCIP pool locks FLUID on Ethereum and mints the copy on Arbitrum; bridging back burns it on Arbitrum and releases it on Ethereum. So the FLUID tab on Arbitrum shows what is specific to the chain, and has no Governance page.</p>
+      <p>The bridged supply is <code>totalSupply()</code> of the copy. Its history is the running sum of mints (transfers from the zero address) minus burns (transfers to it), read from every <code>Transfer</code> event since the token was deployed in April 2025. The same scan gives each address's balance and the holder count; the 100 largest holders, grouped by kind, show where the bridged supply sits. They are labelled from the Fluid contracts, the pools found on GeckoTerminal and the contract names Blockscout gives when it answers. Price, quotes and pools follow 8.3, on Arbitrum: one market price for every chain, ParaSwap quotes against native USDC on Arbitrum, GeckoTerminal pools on Arbitrum. Liquidity there is thin: a quote above 90% price impact has drained every pool on its route, so the cost chart leaves it out and the callout gives the most a sale can return instead.</p>
+    </div>
+  </section>
+
+  <!-- ================= PART 9 ================= -->
+  <section class="part" id="m-data" data-n="9" data-t="Data">
+    <div class="kick">Part 9</div>
+    <h2>Data</h2>
+    <p class="pdesc">Where the numbers come from, and what they cannot show.</p>
+
+    <div class="m" id="m-pipeline" data-t="From source to page">
+      <div class="kick">9.1 · Pipeline</div>
+      <h3>Six kinds of source, one collector, one JSON file per topic</h3>
+      <figure>
+        <svg viewBox="0 0 780 330" role="img" aria-label="Sources (Fluid API, resolvers, event logs, DefiLlama, swap quotes, GeckoTerminal and Merkl) feed the Rust collector, which writes JSON files that the pages read.">
+          <defs><marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+          <rect class="dg-box" x="10" y="10" width="115" height="58" rx="10"/><text class="dg-t" x="67" y="34" text-anchor="middle">Resolvers</text><text class="dg-s" x="67" y="52" text-anchor="middle">eth_call, snapshot</text>
+          <rect class="dg-box" x="140" y="10" width="115" height="58" rx="10"/><text class="dg-t" x="197" y="34" text-anchor="middle">Archive reads</text><text class="dg-s" x="197" y="52" text-anchor="middle">storage, old blocks</text>
+          <rect class="dg-box" x="270" y="10" width="115" height="58" rx="10"/><text class="dg-t" x="327" y="34" text-anchor="middle">Event logs</text><text class="dg-s" x="327" y="52" text-anchor="middle">eth_getLogs</text>
+          <rect class="dg-box" x="400" y="10" width="115" height="58" rx="10"/><text class="dg-t" x="457" y="34" text-anchor="middle">Fluid API</text><text class="dg-s" x="457" y="52" text-anchor="middle">trading APR, rewards</text>
+          <rect class="dg-box" x="530" y="10" width="115" height="58" rx="10"/><text class="dg-t" x="587" y="34" text-anchor="middle">DefiLlama</text><text class="dg-s" x="587" y="52" text-anchor="middle">USD prices</text>
+          <rect class="dg-box" x="660" y="10" width="115" height="58" rx="10"/><text class="dg-t" x="717" y="34" text-anchor="middle">Market data</text><text class="dg-s" x="717" y="52" text-anchor="middle">quotes, pools, Merkl</text>
+          <g class="dg-ln"><line x1="67" y1="68" x2="250" y2="126" marker-end="url(#ar6)"/><line x1="197" y1="68" x2="300" y2="126" marker-end="url(#ar6)"/><line x1="327" y1="68" x2="360" y2="126" marker-end="url(#ar6)"/><line x1="457" y1="68" x2="420" y2="126" marker-end="url(#ar6)"/><line x1="587" y1="68" x2="480" y2="126" marker-end="url(#ar6)"/><line x1="717" y1="68" x2="530" y2="126" marker-end="url(#ar6)"/></g>
+          <rect class="dg-hub" x="140" y="130" width="500" height="62" rx="12"/>
+          <text class="dg-t" x="390" y="156" text-anchor="middle">fluid-collector (Rust)</text>
+          <text class="dg-s" x="390" y="176" text-anchor="middle">one command per topic: lending, vaults, dex, dex-positions, dex-v2, liquidations, financials, token</text>
+          <line class="dg-ln" x1="390" y1="192" x2="390" y2="222" marker-end="url(#ar6)"/>
+          <rect class="dg-box" x="240" y="226" width="300" height="40" rx="10"/><text class="dg-t" x="390" y="251" text-anchor="middle">data/&lt;chain&gt;/*.json</text>
+          <line class="dg-ln" x1="390" y1="266" x2="390" y2="282" marker-end="url(#ar6)"/>
+          <rect class="dg-box" x="290" y="286" width="200" height="40" rx="10"/><text class="dg-t" x="390" y="311" text-anchor="middle">These pages</text>
+        </svg>
+        <figcaption>Pages fetch nothing live except DefiLlama prices before October 2024 on the Summary page.</figcaption>
+      </figure>
+      <p>Current state comes from the resolvers at one snapshot block, shown at the top of each page. History is built two ways: events scanned with <code>eth_getLogs</code>, and archive calls that read contract state at old blocks (one a day: at noon UTC, every 7,200 blocks on Ethereum, or at midnight UTC on Arbitrum). Both are cached, so each new run only reads what is new.</p>
+      <p>The Fluid API is used for what the chain does not hold. It hides some vaults and pools that exist on-chain; the resolvers list them all, and the pages mark the hidden ones.</p>
+    </div>
+
+    <div class="m" id="m-chains" data-t="Ethereum and Arbitrum">
+      <div class="kick">9.2 · Chains</div>
+      <h3>Each chain has its own data folder and its own RPCs</h3>
+      <p>The collector takes the chain as an argument and writes to <code>data/1/</code> for Ethereum and <code>data/42161/</code> for Arbitrum; each page reads the folder of the chain picked in the header. Fluid uses the same addresses for its core contracts on both chains (Liquidity, Reserve, factories, most resolvers). The ticks resolver differs, and DEX v2 is not deployed on Arbitrum, so its page is Ethereum-only.</p>
+      <table>
+        <tr><th></th><th>Ethereum</th><th>Arbitrum</th></tr>
+        <tr><td>Block time</td><td>12 s</td><td>about 0.25 s</td></tr>
+        <tr><td>History starts</td><td>February 2024 (first fToken)</td><td>June 10, 2024 (Liquidity deployed, block 220.4M)</td></tr>
+        <tr><td>Daily samples</td><td>every 7,200 blocks</td><td>the block at midnight UTC, found with DefiLlama's block index</td></tr>
+        <tr><td>Event logs</td><td>MEV Blocker, 10,000 blocks per call</td><td>arb1.arbitrum.io, 100,000 blocks per call when the filter has several addresses, 10,000 logs at most</td></tr>
+        <tr><td>Old state</td><td>MEV Blocker</td><td>Blast public archive node</td></tr>
+        <tr><td>Event time</td><td>from the log</td><td>arb1 leaves it at zero: block timestamps are read, or interpolated between blocks 50,000 apart (about 3.5 hours) for scans with many events</td></tr>
+      </table>
+      <p>Windows written in blocks on Ethereum are written in time on Arbitrum: the search for the LT crossing goes back about 9 days on both, and vault flows cover 90 days on both.</p>
+    </div>
+
+    <div class="m" id="m-units" data-t="On-chain units">
+      <div class="kick">9.3 · Units</div>
+      <h3>On-chain values use several fixed-point scales</h3>
+      <table>
+        <tr><th>Value</th><th>Scale</th><th>Example</th></tr>
+        <tr><td>Rates, fees, CF, LT</td><td>1e2</td><td>100 = 1%</td></tr>
+        <tr><td>Exchange prices</td><td>1e12</td><td>1e12 = 1.0</td></tr>
+        <tr><td>DEX V1 fee, ranges</td><td>1e4</td><td>100 = 0.01%</td></tr>
+        <tr><td>DEX V2 LP fee</td><td>1e6</td><td>100 = 0.01%</td></tr>
+        <tr><td>DEX V1 prices</td><td>1e27</td><td>already adjusted for decimals</td></tr>
+        <tr><td>Amounts</td><td>token decimals</td><td>USDC 6, WETH 18</td></tr>
+      </table>
+    </div>
+
+    <div class="m" id="m-gaps" data-t="Known gaps">
+      <div class="kick">9.4 · Limits</div>
+      <h3>Known gaps</h3>
+      <ul class="gaps">
+        <li>Ethereum and Arbitrum only. Fluid also runs on Base, Polygon, BNB Chain and Plasma.</li>
+        <li>On Arbitrum the Reserve has no treasury or buyback getter: withdrawals from it are shown by reason only, and there are no buybacks.</li>
+        <li>DEX fees are estimated with today's fee (5.2), so past fee changes are not reflected.</li>
+        <li>Smart vault shares are valued with today's token mix in the liquidation and financials history.</li>
+        <li>Smart collateral and smart debt have no rate history; only normal sides do.</li>
+        <li>Vault history and the parameter log start with the first collector run (4.5).</li>
+        <li>The LT to liquidation delay is filled in over several runs, largest liquidations first (6.4).</li>
+        <li>Trading APR and Merkl rewards depend on the Fluid API and have no history.</li>
+      </ul>
+    </div>
+  </section>
+  <!-- ================= PART 10 ================= -->
+  <section class="part" id="m-jupiter" data-n="10" data-t="Jupiter Lend">
+    <div class="kick">Part 10</div>
+    <h2>Jupiter Lend</h2>
+    <p class="pdesc">The Solana port of Fluid, shown with the Jupiter Lend switch: what changes in the sources and in the arithmetic.</p>
+    <a class="open" href="summary.html?chain=solana">Open Jupiter Lend →</a>
+
+    <div class="m" id="m-jup-sources" data-t="Programs and sources">
+      <div class="kick">10.1 · Sources</div>
+      <h3>Four programs, read from accounts, events, the Jupiter API and DefiLlama</h3>
+      <p>Jupiter Lend runs the Fluid design as Solana programs: Liquidity (<code>jupeiU…wZC</code>), Lending for the jlTokens (<code>jup3YeL…ndc9</code>), Vaults (<code>jupr81Y…Bdzi</code>) and the Lend DEX (<code>jupZ4m2…T9Vd</code>). There are no resolver contracts, so the collector reads the program accounts directly: token reserves, rate models, protocol positions, vault configs and states, every vault position, tick and branch, and the DEX pools.</p>
+      <p>History comes from three places. The events of the Vaults and DEX programs are read for the last 90 days from a Solana RPC; failed transactions are skipped. DefiLlama gives daily deposits and borrows per token since August 2025, the Earn pool history since February 27, 2026, and daily DEX volume and fees. The keyless Jupiter API gives the jlTokens and the vaults it lists, with their oracle prices, limits and staking APRs.</p>
+    </div>
+
+    <div class="m" id="m-jup-units" data-t="Units">
+      <div class="kick">10.2 · Units</div>
+      <h3>Same exchange prices, different scales elsewhere</h3>
+      <p>Exchange prices keep the 1e12 precision of Fluid. Rates and utilizations are stored in hundredths of a percent (465 is 4.65%). Liquidity positions hold raw amounts in the token's own decimals. Vault totals and positions hold raw amounts normalized to 9 decimals, whatever the token. A position's debt is its collateral times 1.0015 to the power of its tick, minus its dust debt; in a vault with no liquidated tick, the positions add up to the vault's total.</p>
+      <p>Rate magnifiers work differently. On Ethereum a magnifier multiplies the Liquidity rate. On Jupiter Lend it adds points to it: a borrow magnifier of 110 turns a 4.65% Liquidity rate into 5.75%. The Vaults page shows it as a rate spread.</p>
+    </div>
+
+    <div class="m" id="m-jup-history" data-t="Lending history">
+      <div class="kick">10.3 · Lending</div>
+      <h3>Daily amounts from DefiLlama, exchange prices from events where they exist</h3>
+      <p>Each day's supply and borrow per token come from DefiLlama. The exchange prices that turn them into raw amounts and rates are taken from Liquidity <code>LogOperate</code> events wherever the scan saw one. Between those points, the collector walks back from today with the rate model at each day's utilization, then shifts that path so it passes through every observed price. The curve has no jumps and matches the chain wherever the chain was read.</p>
+      <p>jlToken rows start with the DefiLlama Earn pools on February 27, 2026. Days missing from a pool are filled by interpolation. Before that date the Summary cannot separate jlToken deposits from vault collateral: its Protocol view shows those days as one "Not split" amount.</p>
+    </div>
+
+    <div class="m" id="m-jup-vaults" data-t="Vaults on Solana">
+      <div class="kick">10.4 · Vaults</div>
+      <h3>Every vault account, including the ones the API hides</h3>
+      <p>The Vaults page lists all 113 vault accounts, while the API lists 89. Many of the hidden ones are smart collateral or smart debt vaults that hold several million dollars. A side is smart when its token address is a Lend DEX pool. A share is valued from the pool's Liquidity positions divided by its total shares, so it follows the pool's current mix of the two tokens. Vaults of on-chain type 0 and 1 hold plain tokens on both sides and are shown as T1.</p>
+      <p>Health is computed from every Position account with the API liquidation oracle price (1e15 precision), or the market price for vaults the API does not list. Positions in a tick that was already liquidated end at their branch's lowest tick, which the collector does not follow. They share what is left of the vault totals and get its average debt ratio. Limits come from the API for listed vaults and from the vault's Liquidity borrow position otherwise.</p>
+      <p>Flows use vault <code>LogOperate</code> events. The event has no vault id, so it takes the one of the <code>LogUserPosition</code> event logged just before it in the same instruction. Flows, and the collateral and debt lines built from them, cover the 90 days scanned. Exit liquidity is not quoted on Solana, and the trading APR of smart sides is left out.</p>
+    </div>
+
+    <div class="m" id="m-jup-summary" data-t="Summary on Solana">
+      <div class="kick">10.5 · Summary</div>
+      <h3>SOL takes the place of ETH</h3>
+      <p>The asset types group SOL and its liquid staking tokens (symbols containing SOL, and INF) where Ethereum groups ETH. EURC counts as a stablecoin. DEX volume covers the scanned window only, and the token section shows JUP (10.9).</p>
+    </div>
+
+    <div class="m" id="m-jup-liquidations" data-t="Liquidations on Solana">
+      <div class="kick">10.6 · Liquidations</div>
+      <h3>LogLiquidate valued at hourly prices</h3>
+      <p>A vault <code>LogLiquidate</code> event gives the collateral taken and the debt repaid, in the tokens' decimals, and the liquidator. Its vault comes from the <code>LogLiquidateInfo</code> logged just before it. Amounts are valued with DefiLlama hourly prices interpolated to the event time. On a crash day the price inside the hour can sit several percent away from the price the liquidation was made at, so the liquidator bonus is approximate on those days; on quiet days it lands about one point above the liquidation penalty. Liquidation delays are not measured. Open positions, ticks and branches come from the accounts, as on the Vaults page (10.4).</p>
+    </div>
+
+    <div class="m" id="m-jup-financials" data-t="Financials on Solana">
+      <div class="kick">10.7 · Financials</div>
+      <h3>One account collects revenue and settles the vaults</h3>
+      <p>Revenue goes to one account, <code>Cvnta5…Pg4hk</code>, which is also the rebalancer of the jlTokens and the vaults. The collector reads the full history of that account and of its token accounts. Liquidity revenue is booked at each <code>LogCollectRevenue</code>; there were two collections, in July and November 2026. A vault <code>LogRebalance</code> has no vault id: the vault is the <code>user</code> of the Liquidity <code>LogOperate</code> in the same instruction. Supply withdrawn and debt borrowed are revenue, supply added and debt repaid are rewards paid, as on Ethereum. A Lending <code>LogRebalance</code> is a jlToken reward: the assets the rebalancer paid in are an expense. There is no reserve contract, buyback contract or Merkle distributor, so those parts of the page stay empty. The treasury holdings are the token balances of the revenue collector.</p>
+      <p>Jupiter Lend shares its revenue with Fluid. Fluid receives 50% of all income from its contracts: borrow interest from the standard vaults and the isolated markets, and the fees of the Smart Vaults and Smart Collateral. The Bitwise x Ethena isolated market is the exception, at 45%. The page books Fluid's share as an expense on the day of each revenue item, by the rate of the market it comes from, and the annualised expenses include the same share of the annualised revenue.</p>
+      <code class="f">Fluid share = 50% × revenue (45% on Bitwise x Ethena)</code>
+    </div>
+
+    <div class="m" id="m-jup-dex" data-t="DEX on Solana">
+      <div class="kick">10.8 · DEX</div>
+      <h3>Pools from accounts, volume from swaps</h3>
+      <p>The Lend DEX has no endpoint in the Jupiter API. Pool prices, ranges and fees come from the Dex accounts (prices in 1e15, ranges and fees in millionths: a fee of 50 is 0.005%). Real reserves are the pools' Liquidity positions. Imaginary reserves are rebuilt from the real reserves and the range, as concentrated liquidity: the price they give matches the pool price. Volume is the amount sold into each pool in <code>LogSwap</code> events; it matches DefiLlama's Lend DEX volume within a few percent. The trading APR uses the fees actually paid over the last seven days (<code>LogSwapInfo</code>), minus the revenue cut, over the pool's net value.</p>
+      <p>The Positions page rebuilds daily pool samples from events, since Solana keeps no past state. The reserves of the last swap of each day give the token amounts; on a pool that also has smart debt, the debt's share follows its number of shares and the collateral takes the rest. Total shares are today's shares minus the later deposits, withdrawals, borrows and paybacks. A side with under 1% of today's shares is left out of that day. Positions held before the scanned window start with an adjustment at the first sample, so their P&L runs from the window start.</p>
+    </div>
+
+    <div class="m" id="m-jup-token" data-t="JUP">
+      <div class="kick">10.9 · JUP</div>
+      <h3>JUP is Jupiter's token, not Jupiter Lend's</h3>
+      <p>The JUP page replaces the FLUID pages on Jupiter Lend and has no Governance page. The price history comes from DefiLlama, the supply, market cap and fully diluted value from CoinGecko. JUP in Jupiter Lend is the JUP market of the Liquidity layer; vault collateral is part of it. The cost of buying uses Jupiter aggregator quotes against USDC from $1K to $2.5M, with impact = 1 − USD out / USD in at the current price. Pools are the ones GeckoTerminal lists above $1K of TVL. JUP covers all of Jupiter's products, so the page does not compare its market cap with Jupiter Lend revenue.</p>
+    </div>
+  </section>
+</article>
+</div>
+</div>
+</div>
+<script>
+// Table of contents built from the parts and subsections, with the current one highlighted.
+(function () {
+  const toc = document.getElementById("toc");
+  const el = (tag, attrs, text) => { const e = document.createElement(tag); Object.assign(e, attrs || {}); if (text != null) e.textContent = text; return e; };
+  const links = [];
+  const g0 = el("div", { className: "g" }); g0.append(el("a", { href: "#m-terms" }, "Terms")); toc.append(g0);
+  for (const part of document.querySelectorAll(".part")) {
+    const g = el("div", { className: "g" });
+    const a = el("a", { href: "#" + part.id }); a.append(el("span", {}, part.dataset.n), part.dataset.t);
+    g.append(a);
+    const ol = el("ol");
+    for (const m of part.querySelectorAll(".m")) {
+      const la = el("a", { href: "#" + m.id }, m.dataset.t);
+      const li = el("li"); li.append(la); ol.append(li);
+      links.push([m, la]);
+    }
+    g.append(ol); toc.append(g);
+  }
+  const obs = new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) {
+      for (const [, la] of links) la.classList.remove("on");
+      const hit = links.find(([m]) => m === e.target);
+      if (hit) { hit[1].classList.add("on"); hit[1].scrollIntoView({ block: "nearest" }); }
+    }
+  }, { rootMargin: "0px 0px -70% 0px" });
+  for (const [m] of links) obs.observe(m);
+})();
+</script>
+<script src="ui/chain.js"></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+/* Shared header controls: sticky filter bar, date-range picker, searchable checklist.
+   Relies on the page's .viz-root colour variables. */
+
+/* ---------- sticky filter bar ---------- */
+.wrap > .filters {
+  position: sticky; top: 0; z-index: 40;
+  padding: 10px 0; margin-bottom: 8px;
+  /* full-bleed background without creating horizontal overflow */
+  border-image: linear-gradient(var(--page) 0 0) fill 0 / 0 / 0 100vmax;
+}
+.wrap > .filters.fx-stuck {
+  border-image: linear-gradient(to top, var(--grid) 1px, var(--page) 1px) fill 0 / 0 / 0 100vmax;
+}
+.fx-sentinel { height: 1px; margin-bottom: -1px; }
+
+/* ---------- dropdown shell ---------- */
+.fx-dd { position: relative; display: inline-flex; }
+.fx-btn {
+  font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px; max-width: 280px; white-space: nowrap;
+}
+.fx-btn > .fx-txt { overflow: hidden; text-overflow: ellipsis; }
+.fx-btn:hover { border-color: var(--axis); }
+.fx-btn.fx-active { border-color: var(--accent); }
+.fx-btn::after {
+  content: ""; flex: none; width: 6px; height: 6px; margin: -3px 1px 0 2px;
+  border-right: 1.5px solid var(--text-secondary); border-bottom: 1.5px solid var(--text-secondary);
+  transform: rotate(45deg);
+}
+.fx-dd.fx-open .fx-btn { border-color: var(--accent); }
+.fx-pop {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 60; display: none;
+  background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.14), 0 2px 6px rgba(0,0,0,0.06);
+}
+.fx-dd.fx-open .fx-pop { display: flex; }
+.fx-pop.fx-right { left: auto; right: 0; }
+
+/* ---------- date-range picker ---------- */
+.fx-range .fx-pop { min-width: 470px; }
+.fx-presets { display: flex; flex-direction: column; padding: 8px 0; min-width: 150px; border-right: 1px solid var(--grid); }
+.fx-presets button {
+  font: inherit; font-size: 13px; text-align: left; background: none; border: 0; color: var(--text-primary);
+  padding: 8px 16px; cursor: pointer;
+}
+.fx-presets button:hover { background: var(--wash); }
+.fx-presets button.on { color: var(--accent); font-weight: 600; }
+.fx-presets .fx-reset { margin-top: auto; color: var(--accent); }
+.fx-cal { padding: 14px 16px 16px; }
+.fx-cal-h { display: flex; align-items: center; gap: 4px; margin-bottom: 10px; }
+.fx-cal-h b { font-size: 15px; font-weight: 600; margin-right: auto; }
+.fx-cal-h button {
+  font: inherit; background: none; border: 0; color: var(--text-primary); cursor: pointer;
+  width: 28px; height: 28px; border-radius: 6px; font-size: 16px; line-height: 1;
+}
+.fx-cal-h button:hover:not(:disabled) { background: var(--wash); }
+.fx-cal-h button:disabled { color: var(--other); cursor: default; }
+.fx-grid { display: grid; grid-template-columns: repeat(7, 38px); gap: 4px; }
+.fx-grid .fx-dow { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-align: center; padding: 2px 0 4px; }
+.fx-day {
+  font: inherit; font-size: 13px; height: 34px; border: 0; border-radius: 8px; background: none;
+  color: var(--text-primary); cursor: pointer; font-variant-numeric: tabular-nums;
+}
+.fx-day:hover:not(:disabled) { background: var(--wash); }
+.fx-day.fx-out { color: var(--other); }
+.fx-day:disabled { color: var(--other); cursor: default; opacity: 0.6; }
+.fx-day.fx-in { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.fx-day.fx-start, .fx-day.fx-end { background: var(--accent); color: #fff; font-weight: 600; }
+.fx-day.fx-start { border-radius: 17px 8px 8px 17px; }
+.fx-day.fx-end { border-radius: 8px 17px 17px 8px; }
+.fx-day.fx-start.fx-end { border-radius: 17px; }
+.fx-day.fx-today { box-shadow: inset 0 0 0 1px var(--axis); }
+.fx-cal-f { font-size: 12px; color: var(--text-secondary); margin-top: 10px; min-height: 16px; }
+
+/* ---------- searchable checklist ---------- */
+.fx-multi .fx-pop { flex-direction: column; width: 290px; padding: 8px 0 6px; }
+.fx-multi .fx-search {
+  margin: 0 8px 6px; font: inherit; font-size: 13px; color: var(--text-primary); background: var(--page);
+  border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px;
+}
+.fx-multi .fx-search:focus-visible { border-color: var(--accent); outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent); outline-offset: 0; }
+.fx-list { max-height: 340px; overflow-y: auto; }
+.fx-row {
+  display: flex; align-items: center; gap: 8px; padding: 7px 12px; cursor: pointer; font-size: 13px; user-select: none;
+}
+.fx-row:hover { background: var(--wash); }
+/* the label is the focusable checkbox; ring the whole row so the ellipsis box does not clip it */
+/* unslop-anything-ignore focus-removed */
+.fx-row .fx-lbl:focus-visible { outline: none; }
+.fx-row:has(.fx-lbl:focus-visible) { background: var(--wash); box-shadow: inset 0 0 0 2px var(--accent); }
+.fx-only:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fx-row .fx-lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-row .fx-note { color: var(--text-secondary); font-size: 12px; margin-left: 4px; }
+.fx-row.fx-all { font-weight: 600; border-bottom: 1px solid var(--grid); margin-bottom: 2px; }
+.fx-row input { margin: 0; width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; flex: none; }
+.fx-only {
+  font: inherit; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; border: 0; cursor: pointer;
+  background: var(--text-primary); color: var(--surface-1); opacity: 0; /* not visibility: it must stay focusable */
+}
+.fx-row:hover .fx-only, .fx-row:focus-within .fx-only { opacity: 1; }
+.fx-empty { padding: 10px 12px; color: var(--text-secondary); font-size: 12px; }
+
+@media (max-width: 560px) {
+  .fx-range .fx-pop { min-width: 0; flex-direction: column; }
+  .fx-presets { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--grid); }
+  .fx-presets button { padding: 6px 10px; }
+}
+
+/* keep the bar to one line: the data stamp shrinks first */
+.wrap > .filters .meta { flex: 1 1 160px; min-width: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- chart legends: entries that hide or show a series are buttons ---------- */
+.legend button {
+  font: inherit; color: inherit; background: none; border: 0; padding: 2px 0; margin: 0;
+  cursor: pointer; display: inline-flex; align-items: center; border-radius: 4px;
+}
+.legend button.off { opacity: .4; }
+.legend button:hover { color: var(--text-primary); }
+
+/* ---------- the last bar of a chart when its period is still in progress ---------- */
+.fx-partial { opacity: .45; }
+
+/* ---------- page navigation: one row that scrolls sideways on narrow screens ---------- */
+.tabs { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs > a, .tabs > span { flex: none; white-space: nowrap; }
+@media (max-width: 700px) {
+  .tabs { gap: 18px; margin-right: -16px; padding-right: 16px; }
+  .subnav { overflow-x: auto; scrollbar-width: none; }
+  .subnav > * { flex: none; white-space: nowrap; }
+}
+/* narrow screens: give the content the width the side padding was taking */
+@media (max-width: 600px) {
+  .viz-root { padding: 20px 16px 40px; }
+}
+/* stacked layouts: a single column may not grow past the screen (1fr alone lets wide content widen it) */
+@media (max-width: 1000px) {
+  .top, .grid2 { grid-template-columns: minmax(0, 1fr) !important; }
+  .top > *, .grid2 > * { min-width: 0; }
+}
+/* long hashes and addresses in notes wrap instead of widening the page */
+.notes, .chart-note { overflow-wrap: anywhere; }
+/* metric tabs inside a card: one row that scrolls on narrow screens */
+.mtabs { overflow-x: auto; scrollbar-width: none; }
+.mtabs::-webkit-scrollbar { display: none; }
+.mtabs > button { flex: none; white-space: nowrap; }
+
+/* ---------- keyboard focus on table rows, sortable headers and chart areas ---------- */
+tr[data-kbact]:focus-visible, th[data-kbact]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* unslop-anything-ignore focus-removed */
+svg [tabindex]:focus-visible { outline: none; } /* the chart draws its own highlight band and tooltip */
+svg [data-steps]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[data-kb]:not(svg *):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+/* ---------- time slider under a chart (FluidUI.timeSlider) ---------- */
+.fx-ts {
+  position: relative; height: 46px; margin: 4px 18px 12px; touch-action: none; user-select: none; cursor: crosshair;
+  --fx-ts-line: var(--text-secondary);
+}
+.fx-ts[hidden] { display: none; }
+.fx-ts-strip { position: absolute; left: 0; right: 0; top: 0; height: 10px; border-radius: 3px; background: var(--wash); }
+.fx-ts-bar {
+  position: absolute; top: 0; height: 10px; border-radius: 3px; background: var(--axis); cursor: grab;
+  display: flex; align-items: center; justify-content: center;
+}
+.fx-ts.fx-act .fx-ts-bar { cursor: grabbing; }
+.fx-ts-grip { width: 8px; height: 5px; border-left: 1px solid var(--text-primary); border-right: 1px solid var(--text-primary); position: relative; opacity: .7; }
+.fx-ts-grip::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid var(--text-primary); }
+.fx-ts-track {
+  position: absolute; left: 0; right: 0; top: 12px; bottom: 0; overflow: hidden;
+  border-bottom: 1px solid var(--axis);
+}
+.fx-ts-spark { position: absolute; inset: 2px 0 0; width: 100%; height: calc(100% - 2px); display: block; }
+.fx-ts-area { fill: color-mix(in srgb, var(--fx-ts-line) 30%, transparent); }
+.fx-ts-line { fill: none; stroke: var(--fx-ts-line); stroke-width: 1; opacity: .8; }
+.fx-ts-shade { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--surface-1) 62%, transparent); }
+.fx-ts-frame { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--axis); border-right: 1px solid var(--axis); cursor: grab; }
+.fx-ts-h {
+  position: absolute; top: 19px; width: 9px; height: 22px; margin-left: -5px; z-index: 1;
+  border-radius: 3px; border: 1px solid var(--text-secondary); background: var(--surface-1); cursor: ew-resize;
+}
+.fx-ts-h:hover, .fx-ts-bar:hover { border-color: var(--text-primary); }
+.fx-ts-bar:hover { background: var(--text-secondary); }
+.fx-ts-h:focus-visible, .fx-ts-bar:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fx-ts-lbl {
+  position: absolute; top: 18px; font-size: 11px; color: var(--text-primary); white-space: nowrap; pointer-events: none;
+  font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .15s;
+  padding: 1px 5px; border-radius: 4px; background: var(--surface-1); border: 1px solid var(--border);
+}
+.fx-ts:hover .fx-ts-lbl, .fx-ts.fx-act .fx-ts-lbl, .fx-ts:focus-within .fx-ts-lbl { opacity: 1; }
+/* side-by-side stats + chart: both cards share one height; the stat rows spread to fill it */
+@media (min-width: 1001px) {
+  .top { align-items: stretch !important; }
+  .top > .klist { display: flex; flex-direction: column; }
+  .top > .klist > .krow {
+    flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px; align-items: baseline; align-content: center;
+  }
+}

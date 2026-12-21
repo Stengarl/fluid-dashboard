@@ -1,0 +1,3437 @@
+{
+  "generated_at": 1797707212,
+  "chain_id": 42161,
+  "block": 534846011,
+  "block_timestamp": 1797705024,
+  "dexes": [
+    {
+      "id": 1,
+      "address": "0x0b1a513ee24972daef112bc777a5610d4325c9e7",
+      "listed_in_api": true,
+      "token0": {
+        "address": "0x5979d7b546e38e414f7e9822514be443a4800529",
+        "symbol": "wstETH",
+        "decimals": 18,
+        "price_usd": 1921.688093152005,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/18834/large/wstETH.png?1696518295"
+      },
+      "token1": {
+        "address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "symbol": "ETH",
+        "decimals": 18,
+        "price_usd": 1538.33,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": true,
+      "paused": false,
+      "hook": null,
+      "fee_pct": 0.02,
+      "revenue_cut_pct": 25.0,
+      "price": 1.2510857811374982,
+      "last_to_last_price": 1.251085916605775,
+      "center_price": 1.2525086023727756,
+      "upper_price": 1.2525098548826306,
+      "lower_price": 1.2500035851680302,
+      "geometric_mean": 1.2512560925172662,
+      "market_price": 1.2492040674965743,
+      "last_update": 1797699293,
+      "upper_range_pct": 0.0001,
+      "lower_range_pct": 0.2,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": "0x4bd81ce5def773ee766c7d931b7477093f6c9677",
+      "min_center_price": 1.0999997143207578,
+      "max_center_price": 10.000007706261036,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          218.891104908311,
+          208.331063905275
+        ],
+        "imaginary": [
+          384931.6887978572,
+          481582.56304657005
+        ],
+        "total_shares": 229.00903678101417,
+        "max_shares": 229.01830895202215,
+        "per_share": [
+          0.9558186348673294,
+          0.9097067383611062
+        ]
+      },
+      "debt": {
+        "debt": [
+          153.76682554721702,
+          252.91370909993398
+        ],
+        "real": [
+          202.040414662095,
+          192.29226797372402
+        ],
+        "imaginary": [
+          355298.02141991304,
+          444508.30192919227
+        ],
+        "total_shares": 214.36296689793016,
+        "max_shares": 395.0,
+        "per_share": [
+          0.717319916646021,
+          1.1798386295910894
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.0,
+          "borrow_apr_pct": 0.06,
+          "utilization_pct": 8.82,
+          "max_utilization_pct": 80.0,
+          "market_supply": 4865.036131693947,
+          "market_borrow": 431.5460982413999,
+          "dex_supply": 218.89110490831172,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 218.89110490831172,
+          "dex_borrow": 153.76682554721745,
+          "borrow_limit": 502.9608011345176,
+          "max_borrow_limit": 713.543005069731,
+          "borrowable": 349.1939755873002,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 4433.490033452548,
+          "borrowable_until_utilization_limit": 4433.490033452548
+        },
+        {
+          "supply_apr_pct": 1.05,
+          "borrow_apr_pct": 1.97,
+          "utilization_pct": 59.24,
+          "max_utilization_pct": 100.0,
+          "market_supply": 4560.405245459445,
+          "market_borrow": 2701.724228415957,
+          "dex_supply": 208.3310639052759,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 208.3310639052759,
+          "dex_borrow": 252.91370909993452,
+          "borrow_limit": 634.4572418008569,
+          "max_borrow_limit": 899.2211292446759,
+          "borrowable": 381.54353270092236,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 1858.6810170434883,
+          "borrowable_until_utilization_limit": 1858.6810170434883
+        }
+      ],
+      "trading_apr_pct": 1.08,
+      "vaults": [
+        {
+          "id": 16,
+          "address": "0xeaef563015634a9d0ee6cf1357a3b205c35e028d",
+          "vault_type": 4,
+          "side": "col",
+          "shares": 228.98527642580757,
+          "share_pct": 99.9896247084654,
+          "other": "wstETH/ETH"
+        },
+        {
+          "id": 16,
+          "address": "0xeaef563015634a9d0ee6cf1357a3b205c35e028d",
+          "vault_type": 4,
+          "side": "debt",
+          "shares": 214.33922437409547,
+          "share_pct": 99.98892414852328,
+          "other": "wstETH/ETH"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "address": "0x667701e51b4d1ca244f17c78f7ab8744b4c99f9b",
+      "listed_in_api": true,
+      "token0": {
+        "address": "0x35751007a407ca6feffe80b3cb397736d2cf4dbe",
+        "symbol": "weETH",
+        "decimals": 18,
+        "price_usd": 1707.625539693255,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/33033/large/weETH.png?1701438396"
+      },
+      "token1": {
+        "address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "symbol": "ETH",
+        "decimals": 18,
+        "price_usd": 1538.33,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": false,
+      "paused": false,
+      "hook": null,
+      "fee_pct": 0.02,
+      "revenue_cut_pct": 25.0,
+      "price": 1.108848899053994,
+      "last_to_last_price": 1.108816156083263,
+      "center_price": 1.1108574016388506,
+      "upper_price": 1.1108585124973631,
+      "lower_price": 1.1086356868355731,
+      "geometric_mean": 1.1097465431257973,
+      "market_price": 1.1100515102047384,
+      "last_update": 1797690074,
+      "upper_range_pct": 0.0001,
+      "lower_range_pct": 0.2,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": "0x71e1e7b2561a3f8edcc22c7b3446e0b01e062d37",
+      "min_center_price": 0.9999988816795103,
+      "max_center_price": 10.000007706261036,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          124.482403344056,
+          14.665532648329002
+        ],
+        "imaginary": [
+          137558.78301502677,
+          152531.9055433749
+        ],
+        "total_shares": 71.44662104107752,
+        "max_shares": 63.70849980975896,
+        "per_share": [
+          1.7423133736791567,
+          0.20526558757617383
+        ]
+      },
+      "debt": {
+        "debt": [
+          0.0,
+          0.0
+        ],
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.0,
+          "borrow_apr_pct": 0.0,
+          "utilization_pct": 0.0,
+          "max_utilization_pct": 100.0,
+          "market_supply": 362.6310159344776,
+          "market_borrow": 0.0,
+          "dex_supply": 124.48240334405638,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 124.48240334405638,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 362.6310159344776,
+          "borrowable_until_utilization_limit": 362.6310159344776
+        },
+        {
+          "supply_apr_pct": 1.05,
+          "borrow_apr_pct": 1.97,
+          "utilization_pct": 59.24,
+          "max_utilization_pct": 100.0,
+          "market_supply": 4560.405245459445,
+          "market_borrow": 2701.724228415957,
+          "dex_supply": 14.665532648329906,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 14.665532648329906,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 1858.6810170434883,
+          "borrowable_until_utilization_limit": 1858.6810170434883
+        }
+      ],
+      "trading_apr_pct": 2.92,
+      "vaults": [
+        {
+          "id": 17,
+          "address": "0x3996464c0fcca8183e13ea5e5e74375e2c8744dd",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 71.42551162154176,
+          "share_pct": 99.97045427869342,
+          "other": "wstETH"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "address": "0x3c0441b42195f4ad6aa9a0978e06096ea616cda7",
+      "listed_in_api": true,
+      "token0": {
+        "address": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "symbol": "USDC",
+        "decimals": 6,
+        "price_usd": 0.999716685151,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602"
+      },
+      "token1": {
+        "address": "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
+        "symbol": "USDT",
+        "decimals": 6,
+        "price_usd": 0.998941592254,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/53705/large/usdt0.jpg?1737086183"
+      },
+      "smart_col_enabled": false,
+      "smart_debt_enabled": true,
+      "paused": false,
+      "hook": null,
+      "fee_pct": 0.002,
+      "revenue_cut_pct": 25.0,
+      "price": 1.0006363864549486,
+      "last_to_last_price": 1.0006430572587741,
+      "center_price": 0.9999999997251394,
+      "upper_price": 1.0015022531047966,
+      "lower_price": 0.9984999997255517,
+      "geometric_mean": 0.9999999997251394,
+      "market_price": 1.000775914130526,
+      "last_update": 1797704963,
+      "upper_range_pct": 0.15,
+      "lower_range_pct": 0.15,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": null,
+      "min_center_price": 0.9994994914239469,
+      "max_center_price": 1.0005006331183153,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "debt": {
+        "debt": [
+          8019343.191787,
+          3246354.937197
+        ],
+        "real": [
+          3242887.556499,
+          8015875.807993
+        ],
+        "imaginary": [
+          7500134488.99923,
+          7504907475.190125
+        ],
+        "total_shares": 5169425.416424181,
+        "max_shares": 12500000.0,
+        "per_share": [
+          1.5513026198826902,
+          0.627991445022643
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 4.45,
+          "borrow_apr_pct": 5.91,
+          "utilization_pct": 83.73,
+          "max_utilization_pct": 100.0,
+          "market_supply": 65556202.033548,
+          "market_borrow": 54854132.173379,
+          "dex_supply": 0.0,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 0.0,
+          "dex_borrow": 8019343.191787,
+          "borrow_limit": 17242171.925751,
+          "max_borrow_limit": 31008258.789725,
+          "borrowable": 9222828.733964,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 10702069.860169,
+          "borrowable_until_utilization_limit": 10702069.860169
+        },
+        {
+          "supply_apr_pct": 5.33,
+          "borrow_apr_pct": 6.75,
+          "utilization_pct": 87.82,
+          "max_utilization_pct": 100.0,
+          "market_supply": 43942533.22701,
+          "market_borrow": 38619664.793113,
+          "dex_supply": 0.0,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 0.0,
+          "dex_borrow": 3246354.937197,
+          "borrow_limit": 17032183.906241,
+          "max_borrow_limit": 30630617.105152,
+          "borrowable": 5322868.433897,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 5322868.433897,
+          "borrowable_until_utilization_limit": 5322868.433897
+        }
+      ],
+      "trading_apr_pct": 0.35,
+      "vaults": [
+        {
+          "id": 68,
+          "address": "0x75580d4be33c61700969583fdaec566ca84e5b69",
+          "vault_type": 3,
+          "side": "debt",
+          "shares": 4729337.49673217,
+          "share_pct": 91.48671497815262,
+          "other": "sUSDai"
+        },
+        {
+          "id": 61,
+          "address": "0x20b32c597633f12b44cfafe0ab27408028ca0f6a",
+          "vault_type": 4,
+          "side": "debt",
+          "shares": 380226.96899696084,
+          "share_pct": 7.355304281766255,
+          "other": "sUSDe/USDT"
+        },
+        {
+          "id": 26,
+          "address": "0xf74cb9d69ada3559903149cfd60fd57ceaf95f30",
+          "vault_type": 3,
+          "side": "debt",
+          "shares": 21686.673787480562,
+          "share_pct": 0.4195180709751252,
+          "other": "?"
+        },
+        {
+          "id": 24,
+          "address": "0x991416539e9da46db233bccbaea38c4f852776d4",
+          "vault_type": 3,
+          "side": "debt",
+          "shares": 18062.405562770036,
+          "share_pct": 0.3494083792249439,
+          "other": "wstETH"
+        },
+        {
+          "id": 23,
+          "address": "0xad439b9d61b25af1ca4cd211e3ecb9afbaaed84a",
+          "vault_type": 3,
+          "side": "debt",
+          "shares": 15387.158939166142,
+          "share_pct": 0.29765704502241985,
+          "other": "ETH"
+        },
+        {
+          "id": 59,
+          "address": "0xe58ed61ff0c9db46c8772ff7286b6b187d4fe68f",
+          "vault_type": 3,
+          "side": "debt",
+          "shares": 2373.5445665878874,
+          "share_pct": 0.04591505584057205,
+          "other": "sUSDe"
+        },
+        {
+          "id": 25,
+          "address": "0x03271c337c86a6fd89625a2820e48621dc2a128b",
+          "vault_type": 3,
+          "side": "debt",
+          "shares": 2086.7712978700533,
+          "share_pct": 0.040367567568341554,
+          "other": "weETH"
+        },
+        {
+          "id": 55,
+          "address": "0xb0f2b58af3f17f1a3377c37f6e85ea41c369d1c7",
+          "vault_type": 4,
+          "side": "debt",
+          "shares": 162.30226392890484,
+          "share_pct": 0.0031396577154056957,
+          "other": "USDe/USDT"
+        },
+        {
+          "id": 44,
+          "address": "0x528cf7dbbff878e02e48e83de5097f8071af768d",
+          "vault_type": 4,
+          "side": "debt",
+          "shares": 58.977326226653595,
+          "share_pct": 0.0011408874580001128,
+          "other": "USDai/USDC"
+        },
+        {
+          "id": 40,
+          "address": "0x274d1171f06e976a4f545e6d4bf017bedc51f752",
+          "vault_type": 3,
+          "side": "debt",
+          "shares": 7.790637666856531,
+          "share_pct": 0.0001507060657477385,
+          "other": "USDai"
+        },
+        {
+          "id": 49,
+          "address": "0x47b6e2c8a0cb072198f17ccc6c7634dcc7126c3e",
+          "vault_type": 4,
+          "side": "debt",
+          "shares": 2.655197038325579,
+          "share_pct": 0.00005136348480605885,
+          "other": "wstUSR/USDC"
+        },
+        {
+          "id": 30,
+          "address": "0xe6b5d1cdc4935295c84772c4700932b4bfc93274",
+          "vault_type": 3,
+          "side": "debt",
+          "shares": 0.1077011457360586,
+          "share_pct": 2.0834258560704435e-6,
+          "other": "?"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "address": "0xde632c3a214d5f14c1d8ddf0b92f8bcd188fee45",
+      "listed_in_api": true,
+      "token0": {
+        "address": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "symbol": "USDC",
+        "decimals": 6,
+        "price_usd": 0.999716685151,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602"
+      },
+      "token1": {
+        "address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "symbol": "ETH",
+        "decimals": 18,
+        "price_usd": 1538.33,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": true,
+      "paused": false,
+      "hook": null,
+      "fee_pct": 0.05,
+      "revenue_cut_pct": 0.0,
+      "price": 0.0006503836168357183,
+      "last_to_last_price": 0.0006492979028298256,
+      "center_price": 0.0006388137314702649,
+      "upper_price": 0.0007985171643378311,
+      "lower_price": 0.0005110509851762119,
+      "geometric_mean": 0.0006388137314702649,
+      "market_price": 0.0006498714093536497,
+      "last_update": 1797703816,
+      "upper_range_pct": 20.0,
+      "lower_range_pct": 20.0,
+      "upper_threshold_pct": 0.02,
+      "lower_threshold_pct": 0.02,
+      "shifting_time_s": 32400,
+      "center_price_address": null,
+      "min_center_price": 4.99999763729834e-7,
+      "max_center_price": 0.5000000311355656,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          1285.333035,
+          0.9735967389750001
+        ],
+        "imaginary": [
+          13181.61655,
+          8.573106002267
+        ],
+        "total_shares": 3065.516185625455,
+        "max_shares": 6542.028495925874,
+        "per_share": [
+          0.419287636133539,
+          0.0003175963459401399
+        ]
+      },
+      "debt": {
+        "debt": [
+          393.28851,
+          0.215719879194
+        ],
+        "real": [
+          299.338927,
+          0.226740038511
+        ],
+        "imaginary": [
+          3069.848676,
+          1.996579709445
+        ],
+        "total_shares": 228.30044804103326,
+        "max_shares": 2030000.0000000002,
+        "per_share": [
+          1.7226795364383727,
+          0.0009448946817451182
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 4.45,
+          "borrow_apr_pct": 5.91,
+          "utilization_pct": 83.73,
+          "max_utilization_pct": 100.0,
+          "market_supply": 65556202.033548,
+          "market_borrow": 54854132.173379,
+          "dex_supply": 1285.333035,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 1285.333035,
+          "dex_borrow": 393.28851,
+          "borrow_limit": 4596924.989368,
+          "max_borrow_limit": 9193849.978737,
+          "borrowable": 4596531.700858,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 10702069.860169,
+          "borrowable_until_utilization_limit": 10702069.860169
+        },
+        {
+          "supply_apr_pct": 1.05,
+          "borrow_apr_pct": 1.97,
+          "utilization_pct": 59.24,
+          "max_utilization_pct": 100.0,
+          "market_supply": 4560.405245459445,
+          "market_borrow": 2701.724228415957,
+          "dex_supply": 0.9735967389756791,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 0.9735967389756791,
+          "dex_borrow": 0.2157198791946161,
+          "borrow_limit": 1586.143104502142,
+          "max_borrow_limit": 3172.286209004284,
+          "borrowable": 1585.9273846229476,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 1858.6810170434883,
+          "borrowable_until_utilization_limit": 1858.6810170434883
+        }
+      ],
+      "trading_apr_pct": 18.29,
+      "vaults": [
+        {
+          "id": 22,
+          "address": "0x3a0b7c8840d74d39552ef53f586dd8c3d1234c40",
+          "vault_type": 4,
+          "side": "col",
+          "shares": 3030.516185577062,
+          "share_pct": 98.8582673217479,
+          "other": "USDC/ETH"
+        },
+        {
+          "id": 22,
+          "address": "0x3a0b7c8840d74d39552ef53f586dd8c3d1234c40",
+          "vault_type": 4,
+          "side": "debt",
+          "shares": 193.3237173876391,
+          "share_pct": 84.67951729682648,
+          "other": "USDC/ETH"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "address": "0x2886a01a0645390872a9eb99dae1283664b0c524",
+      "listed_in_api": true,
+      "token0": {
+        "address": "0x61e030a56d33e8260fdd81f03b162a79fe3449cd",
+        "symbol": "FLUID",
+        "decimals": 18,
+        "price_usd": 1.16398168492,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/14688/large/Frame_1686566116_%281%29_%281%29.png?1784708239"
+      },
+      "token1": {
+        "address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "symbol": "ETH",
+        "decimals": 18,
+        "price_usd": 1538.33,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": false,
+      "paused": false,
+      "hook": null,
+      "fee_pct": 0.5,
+      "revenue_cut_pct": 0.0,
+      "price": 0.001263955148087282,
+      "last_to_last_price": 0.0012639551711682302,
+      "center_price": 0.0034019444437978544,
+      "upper_price": 0.013607777775191418,
+      "lower_price": 0.0012634821664265232,
+      "geometric_mean": 0.004146466513026428,
+      "market_price": 0.0007566527890114605,
+      "last_update": 1797128103,
+      "upper_range_pct": 75.0,
+      "lower_range_pct": 62.86,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": null,
+      "min_center_price": 4.99999763729834e-7,
+      "max_center_price": 5.000003853130518,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          259414.5584564195,
+          0.088269023527
+        ],
+        "imaginary": [
+          373134.8848296582,
+          471.62579418059704
+        ],
+        "total_shares": 117604.70586373114,
+        "max_shares": 117499.99999999999,
+        "per_share": [
+          2.205817841651709,
+          7.505569005825119e-7
+        ]
+      },
+      "debt": {
+        "debt": [
+          0.0,
+          0.0
+        ],
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.0,
+          "borrow_apr_pct": 0.0,
+          "utilization_pct": 0.0,
+          "max_utilization_pct": 100.0,
+          "market_supply": 259414.5584564195,
+          "market_borrow": 0.0,
+          "dex_supply": 259414.5584564195,
+          "withdrawal_limit": 129707.27922820975,
+          "withdrawable": 129707.27922820975,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 259414.5584564195,
+          "borrowable_until_utilization_limit": 259414.5584564195
+        },
+        {
+          "supply_apr_pct": 1.05,
+          "borrow_apr_pct": 1.97,
+          "utilization_pct": 59.24,
+          "max_utilization_pct": 100.0,
+          "market_supply": 4560.405245459445,
+          "market_borrow": 2701.724228415957,
+          "dex_supply": 0.08826902352771969,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 0.08826902352771969,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 1858.6810170434883,
+          "borrowable_until_utilization_limit": 1858.6810170434883
+        }
+      ],
+      "trading_apr_pct": 0.0,
+      "vaults": []
+    },
+    {
+      "id": 6,
+      "address": "0x36a905dcd12c0201f884fafda71e63e9547975da",
+      "listed_in_api": false,
+      "token0": {
+        "address": "0x7dff72693f6a4149b17e7c6314655f6a9f7c8b33",
+        "symbol": "GHO",
+        "decimals": 18,
+        "price_usd": 0.99947130678,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/30663/large/gho-token-logo.png?1720517092"
+      },
+      "token1": {
+        "address": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "symbol": "USDC",
+        "decimals": 6,
+        "price_usd": 0.999716685151,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": true,
+      "paused": false,
+      "hook": null,
+      "fee_pct": 0.01,
+      "revenue_cut_pct": 0.0,
+      "price": 0.9997254602918549,
+      "last_to_last_price": 0.9996971580865295,
+      "center_price": 0.9999999997251394,
+      "upper_price": 1.0005002498500644,
+      "lower_price": 0.9979999997256891,
+      "geometric_mean": 0.9992493427948382,
+      "market_price": 0.9997545520899624,
+      "last_update": 1797608851,
+      "upper_range_pct": 0.05,
+      "lower_range_pct": 0.2,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": null,
+      "min_center_price": 0.9979989594740151,
+      "max_center_price": 1.000200762846653,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          23.376508027278,
+          52.098281
+        ],
+        "imaginary": [
+          60361.53284217207,
+          60344.961343
+        ],
+        "total_shares": 34.97100322556756,
+        "max_shares": 36.71955338684593,
+        "per_share": [
+          0.6684540296569834,
+          1.4897565467012557
+        ]
+      },
+      "debt": {
+        "debt": [
+          27.921268762988998,
+          12.515513
+        ],
+        "real": [
+          12.514101665037,
+          27.889504
+        ],
+        "imaginary": [
+          32313.089239380522,
+          32304.217982
+        ],
+        "total_shares": 19.002274681883108,
+        "max_shares": 2000000.0,
+        "per_share": [
+          1.469364548740542,
+          0.6586323589950193
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 4.31,
+          "borrow_apr_pct": 5.82,
+          "utilization_pct": 82.52,
+          "max_utilization_pct": 100.0,
+          "market_supply": 1389997.377177399,
+          "market_borrow": 1145798.751949417,
+          "dex_supply": 23.376508027278756,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 23.376508027278756,
+          "dex_borrow": 27.921268762989957,
+          "borrow_limit": 5407428.621877152,
+          "max_borrow_limit": 8658018.984366631,
+          "borrowable": 244198.62522798206,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 244198.62522798206,
+          "borrowable_until_utilization_limit": 244198.62522798206
+        },
+        {
+          "supply_apr_pct": 4.45,
+          "borrow_apr_pct": 5.91,
+          "utilization_pct": 83.73,
+          "max_utilization_pct": 100.0,
+          "market_supply": 65556202.033548,
+          "market_borrow": 54854132.173379,
+          "dex_supply": 52.098281,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 52.098281,
+          "dex_borrow": 12.515513,
+          "borrow_limit": 5747390.641917,
+          "max_borrow_limit": 9193849.978737,
+          "borrowable": 5747378.126404,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 10702069.860169,
+          "borrowable_until_utilization_limit": 10702069.860169
+        }
+      ],
+      "trading_apr_pct": null,
+      "vaults": [
+        {
+          "id": 35,
+          "address": "0xb58634a962a579bd01c392451a718cb5d74dfb53",
+          "vault_type": 4,
+          "side": "col",
+          "shares": 14.971003225567554,
+          "share_pct": 42.80976193048458,
+          "other": "GHO/USDC"
+        },
+        {
+          "id": 35,
+          "address": "0xb58634a962a579bd01c392451a718cb5d74dfb53",
+          "vault_type": 4,
+          "side": "debt",
+          "shares": 4.002274685885384,
+          "share_pct": 21.062082055371924,
+          "other": "GHO/USDC"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "address": "0xfd6d459f04c3f0568e7361f29d0390081a43b90b",
+      "listed_in_api": false,
+      "token0": {
+        "address": "0x4186bfc76e2e237523cbc30fd220fe055156b41f",
+        "symbol": "rsETH",
+        "decimals": 18,
+        "price_usd": 1688.824259834707,
+        "logo_url": null
+      },
+      "token1": {
+        "address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "symbol": "ETH",
+        "decimals": 18,
+        "price_usd": 1538.33,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": false,
+      "paused": false,
+      "hook": null,
+      "fee_pct": 0.01,
+      "revenue_cut_pct": 0.0,
+      "price": 1.0813720604338442,
+      "last_to_last_price": 1.0813745988787669,
+      "center_price": 1.0869674203966586,
+      "upper_price": 1.0869685073651663,
+      "lower_price": 1.0815325832946754,
+      "geometric_mean": 1.0842471386776198,
+      "market_price": 1.097829633326209,
+      "last_update": 1797538638,
+      "upper_range_pct": 0.0001,
+      "lower_range_pct": 0.5,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": "0xad3feae8c608681e989d393b48faee71e664050a",
+      "min_center_price": 0.9999988816795103,
+      "max_center_price": 10.000007706261036,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          1.756042737303,
+          0.000358555683
+        ],
+        "imaginary": [
+          701.530306139653,
+          758.72860136992
+        ],
+        "total_shares": 0.9131275061219121,
+        "max_shares": 1e-18,
+        "per_share": [
+          1.9231079181493302,
+          0.0003926677058747249
+        ]
+      },
+      "debt": {
+        "debt": [
+          0.0,
+          0.0
+        ],
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.0,
+          "borrow_apr_pct": 0.0,
+          "utilization_pct": 0.0,
+          "max_utilization_pct": 100.0,
+          "market_supply": 1.7560427373035856,
+          "market_borrow": 0.0,
+          "dex_supply": 1.7560427373035856,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 1.7560427373035856,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 1.7560427373035856,
+          "borrowable_until_utilization_limit": 1.7560427373035856
+        },
+        {
+          "supply_apr_pct": 1.05,
+          "borrow_apr_pct": 1.97,
+          "utilization_pct": 59.24,
+          "max_utilization_pct": 100.0,
+          "market_supply": 4560.405245459445,
+          "market_borrow": 2701.724228415957,
+          "dex_supply": 0.000358555683712316,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 0.000358555683712316,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 1858.6810170434883,
+          "borrowable_until_utilization_limit": 1858.6810170434883
+        }
+      ],
+      "trading_apr_pct": null,
+      "vaults": [
+        {
+          "id": 36,
+          "address": "0xa9ff23cff9439c418da08ce7954a92e46311761e",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 0.9068303374698876,
+          "share_pct": 99.31037356669182,
+          "other": "wstETH"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "address": "0xba9ed8ae94c70ef9aa2cd1045ed473aaa405c6c7",
+      "listed_in_api": true,
+      "token0": {
+        "address": "0x0a1a1a107e45b7ced86833863f482bc5f4ed82ef",
+        "symbol": "USDai",
+        "decimals": 18,
+        "price_usd": 0.999225166242,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/55857/large/USDai_Token_Full_Glyph.png?1755229050"
+      },
+      "token1": {
+        "address": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "symbol": "USDC",
+        "decimals": 6,
+        "price_usd": 0.999716685151,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": false,
+      "paused": false,
+      "hook": null,
+      "fee_pct": 0.02,
+      "revenue_cut_pct": 25.0,
+      "price": 0.9999423605674381,
+      "last_to_last_price": 1.0000160455101799,
+      "center_price": 0.9999999997251394,
+      "upper_price": 1.0010010007258654,
+      "lower_price": 0.9979999997256891,
+      "geometric_mean": 0.9994993739116739,
+      "market_price": 0.9995083417969304,
+      "last_update": 1797499795,
+      "upper_range_pct": 0.1,
+      "lower_range_pct": 0.2,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": null,
+      "min_center_price": 0.9994994914239469,
+      "max_center_price": 1.0005006331183153,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          26333.341263298447,
+          48389.480011
+        ],
+        "imaginary": [
+          49795850.351762556,
+          49792990.571891
+        ],
+        "total_shares": 34916.42175862384,
+        "max_shares": 53645.780359607816,
+        "per_share": [
+          0.7541821279780625,
+          1.3858659499966808
+        ]
+      },
+      "debt": {
+        "debt": [
+          0.0,
+          0.0
+        ],
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.0,
+          "borrow_apr_pct": 0.0,
+          "utilization_pct": 0.0,
+          "max_utilization_pct": 100.0,
+          "market_supply": 31387.340367396315,
+          "market_borrow": 0.0,
+          "dex_supply": 26333.341263298447,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 26333.341263298447,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 31387.340367396315,
+          "borrowable_until_utilization_limit": 31387.340367396315
+        },
+        {
+          "supply_apr_pct": 4.45,
+          "borrow_apr_pct": 5.91,
+          "utilization_pct": 83.73,
+          "max_utilization_pct": 100.0,
+          "market_supply": 65556202.033548,
+          "market_borrow": 54854132.173379,
+          "dex_supply": 48389.480011,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 48389.480011,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 10702069.860169,
+          "borrowable_until_utilization_limit": 10702069.860169
+        }
+      ],
+      "trading_apr_pct": 0.9,
+      "vaults": [
+        {
+          "id": 42,
+          "address": "0x5eb4ba0c320b59f825cc8d2291f672247aa5d06f",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 31883.025170636578,
+          "share_pct": 91.31240707035492,
+          "other": "USDT"
+        },
+        {
+          "id": 41,
+          "address": "0x97950bf81f5605d2d0be37f28a33a752d6f16bdf",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 2891.601394971519,
+          "share_pct": 8.281494063054547,
+          "other": "USDC"
+        },
+        {
+          "id": 44,
+          "address": "0x528cf7dbbff878e02e48e83de5097f8071af768d",
+          "vault_type": 4,
+          "side": "col",
+          "shares": 86.03870649014712,
+          "share_pct": 0.2464132982610019,
+          "other": "USDC/USDT"
+        },
+        {
+          "id": 43,
+          "address": "0xd173a445fa0584ec76ac4abab50ffa39aba5448c",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 35.318222882981544,
+          "share_pct": 0.1011507511483718,
+          "other": "GHO"
+        },
+        {
+          "id": 85,
+          "address": "0xe6867f586ca5f630093247b910e448a92f3d0f67",
+          "vault_type": 4,
+          "side": "col",
+          "shares": 0.3882635967027383,
+          "share_pct": 0.001111979914169879,
+          "other": "PYUSD/USDC"
+        },
+        {
+          "id": 78,
+          "address": "0x9a64e3eb9c2f917cbadde75ad23bb402257acf2e",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 0.05,
+          "share_pct": 0.0001431990951010057,
+          "other": "PYUSD"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "address": "0x86f874212335af27c41cdb855c2255543d1499ce",
+      "listed_in_api": true,
+      "token0": {
+        "address": "0x0b2b2b2076d95dda7817e785989fe353fe955ef9",
+        "symbol": "sUSDai",
+        "decimals": 18,
+        "price_usd": 1.131979490978,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/55861/large/sUSDai_Token_Full_Glyph.png?1755229072"
+      },
+      "token1": {
+        "address": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "symbol": "USDC",
+        "decimals": 6,
+        "price_usd": 0.999716685151,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": false,
+      "paused": false,
+      "hook": null,
+      "fee_pct": 0.02,
+      "revenue_cut_pct": 25.0,
+      "price": 1.1319962747343681,
+      "last_to_last_price": 1.1319384606208287,
+      "center_price": 1.1335795542614677,
+      "upper_price": 1.1347142685299978,
+      "lower_price": 1.1290452360444219,
+      "geometric_mean": 1.131876203105015,
+      "market_price": 1.1323002884632487,
+      "last_update": 1797667491,
+      "upper_range_pct": 0.1,
+      "lower_range_pct": 0.4,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": "0x14288700dc560a3f26a81ff10ab19c8b75846c2d",
+      "min_center_price": 0.09999994719753207,
+      "max_center_price": 100.00007706261034,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          2459700.498140244,
+          3289003.376586
+        ],
+        "imaginary": [
+          2143657019.7886791,
+          2426859295.233797
+        ],
+        "total_shares": 2774770.215237044,
+        "max_shares": 3426999.340801244,
+        "per_share": [
+          0.886451960826643,
+          1.1853245931951977
+        ]
+      },
+      "debt": {
+        "debt": [
+          0.0,
+          0.0
+        ],
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.0,
+          "borrow_apr_pct": 0.0,
+          "utilization_pct": 0.0,
+          "max_utilization_pct": 100.0,
+          "market_supply": 82388633.26733352,
+          "market_borrow": 0.0,
+          "dex_supply": 2459700.498140244,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 2459700.498140244,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 82388633.26733352,
+          "borrowable_until_utilization_limit": 82388633.26733352
+        },
+        {
+          "supply_apr_pct": 4.45,
+          "borrow_apr_pct": 5.91,
+          "utilization_pct": 83.73,
+          "max_utilization_pct": 100.0,
+          "market_supply": 65556202.033548,
+          "market_borrow": 54854132.173379,
+          "dex_supply": 3289003.376586,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 3289003.376586,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 10702069.860169,
+          "borrowable_until_utilization_limit": 10702069.860169
+        }
+      ],
+      "trading_apr_pct": 0.54,
+      "vaults": [
+        {
+          "id": 67,
+          "address": "0x8fb5c0896c70b0056a09249ecef7e7ee01f037af",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 2768284.9908640618,
+          "share_pct": 99.76627886744028,
+          "other": "USDC"
+        },
+        {
+          "id": 79,
+          "address": "0x025c1494b7d15aa931e011f6740e0b46b2136cb9",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 0.05,
+          "share_pct": 1.8019510129320236e-6,
+          "other": "PYUSD"
+        },
+        {
+          "id": 88,
+          "address": "0xd312bf768de0c9e3709ff707ab4847b197a49160",
+          "vault_type": 4,
+          "side": "col",
+          "shares": 0.05,
+          "share_pct": 1.8019510129320236e-6,
+          "other": "PYUSD/USDC"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "address": "0x8710039d5de6840ede452a85672b32270a709ae2",
+      "listed_in_api": false,
+      "token0": {
+        "address": "0x66cfbd79257dc5217903a36293120282548e2254",
+        "symbol": "wstUSR",
+        "decimals": 18,
+        "price_usd": null,
+        "logo_url": null
+      },
+      "token1": {
+        "address": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "symbol": "USDC",
+        "decimals": 6,
+        "price_usd": 0.999716685151,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": false,
+      "paused": true,
+      "hook": null,
+      "fee_pct": 0.01,
+      "revenue_cut_pct": 0.0,
+      "price": 1.1307008844135942,
+      "last_to_last_price": 1.1307051199589717,
+      "center_price": 1.1329661589183153,
+      "upper_price": 1.1352366321826806,
+      "lower_price": 1.1307002266004786,
+      "geometric_mean": 1.1329661589183153,
+      "market_price": null,
+      "last_update": 1774158202,
+      "upper_range_pct": 0.2,
+      "lower_range_pct": 0.2,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": "0xd86f76b2dccb74090df88f89a6a27407041df425",
+      "min_center_price": 0.10999985337291372,
+      "max_center_price": 100.00007706261034,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          36.905960205490004,
+          0.006318
+        ],
+        "imaginary": [
+          18455.76835817409,
+          20867.9541
+        ],
+        "total_shares": 20.403342499697587,
+        "max_shares": 0.0,
+        "per_share": [
+          1.8088193248746873,
+          0.0003096551459690315
+        ]
+      },
+      "debt": {
+        "debt": [
+          0.0,
+          0.0
+        ],
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.0,
+          "borrow_apr_pct": 0.0,
+          "utilization_pct": 0.0,
+          "max_utilization_pct": 100.0,
+          "market_supply": 37.34796001179923,
+          "market_borrow": 0.0,
+          "dex_supply": 36.90596020549088,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 36.90596020549088,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 0.0,
+          "expand_duration_s": 1,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 37.34796001179923,
+          "borrowable_until_utilization_limit": 37.34796001179923
+        },
+        {
+          "supply_apr_pct": 4.45,
+          "borrow_apr_pct": 5.91,
+          "utilization_pct": 83.73,
+          "max_utilization_pct": 100.0,
+          "market_supply": 65556202.033548,
+          "market_borrow": 54854132.173379,
+          "dex_supply": 0.006318,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 0.006318,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 0.0,
+          "expand_duration_s": 1,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 10702069.860169,
+          "borrowable_until_utilization_limit": 10702069.860169
+        }
+      ],
+      "trading_apr_pct": null,
+      "vaults": [
+        {
+          "id": 49,
+          "address": "0x47b6e2c8a0cb072198f17ccc6c7634dcc7126c3e",
+          "vault_type": 4,
+          "side": "col",
+          "shares": 6.041769443290098,
+          "share_pct": 29.611665066053018,
+          "other": "USDC/USDT"
+        },
+        {
+          "id": 48,
+          "address": "0x59fa2f51f5c8fffceb538180ec47a869ec3dbd4a",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 0.02502075079837084,
+          "share_pct": 0.12263064641855467,
+          "other": "USDC"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "address": "0xc800b0e15c40a1ff0539218100c86f4c1bac8d9c",
+      "listed_in_api": true,
+      "token0": {
+        "address": "0x41ca7586cc1311807b4605fbb748a3b8862b42b5",
+        "symbol": "syrupUSDC",
+        "decimals": 6,
+        "price_usd": 1.19752157302,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/54658/large/syrupUSDC.png?1790836003"
+      },
+      "token1": {
+        "address": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "symbol": "USDC",
+        "decimals": 6,
+        "price_usd": 0.999716685151,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": false,
+      "paused": false,
+      "hook": null,
+      "fee_pct": 0.05,
+      "revenue_cut_pct": 25.0,
+      "price": 1.1980449151008008,
+      "last_to_last_price": 1.1975031414331154,
+      "center_price": 1.1986709511292253,
+      "upper_price": 1.202277784482673,
+      "lower_price": 1.1950749382758374,
+      "geometric_mean": 1.1986709511292253,
+      "market_price": 1.1978609448127027,
+      "last_update": 1797702798,
+      "upper_range_pct": 0.3,
+      "lower_range_pct": 0.3,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": "0x4818676467cc95b6279ff68bc416877227380ad4",
+      "min_center_price": 0.10999985337291372,
+      "max_center_price": 100.00007706261034,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          4592.03767,
+          3872.729146
+        ],
+        "imaginary": [
+          2606294.36326,
+          3122457.730316
+        ],
+        "total_shares": 4327.374029110398,
+        "max_shares": 4543.742730565918,
+        "per_share": [
+          1.0611603339829652,
+          0.8949374655271337
+        ]
+      },
+      "debt": {
+        "debt": [
+          0.0,
+          0.0
+        ],
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.0,
+          "borrow_apr_pct": 0.0,
+          "utilization_pct": 0.0,
+          "max_utilization_pct": 100.0,
+          "market_supply": 23869.640789,
+          "market_borrow": 0.0,
+          "dex_supply": 4592.03767,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 4592.03767,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 23869.640789,
+          "borrowable_until_utilization_limit": 23869.640789
+        },
+        {
+          "supply_apr_pct": 4.45,
+          "borrow_apr_pct": 5.91,
+          "utilization_pct": 83.73,
+          "max_utilization_pct": 100.0,
+          "market_supply": 65556202.033548,
+          "market_borrow": 54854132.173379,
+          "dex_supply": 3872.729146,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 3872.729146,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 10702069.860169,
+          "borrowable_until_utilization_limit": 10702069.860169
+        }
+      ],
+      "trading_apr_pct": 0.46,
+      "vaults": [
+        {
+          "id": 50,
+          "address": "0xe210d8ded13abe836a10e8aa956dd424658d0034",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 4310.59305040553,
+          "share_pct": 99.61221335174677,
+          "other": "USDC"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "address": "0x836951eb21f3df98273517b7249dceff270d34bf",
+      "listed_in_api": false,
+      "token0": {
+        "address": "0x35e5db674d8e93a03d814fa0ada70731efe8a4b9",
+        "symbol": "RLP",
+        "decimals": 18,
+        "price_usd": 0.05054134459982555,
+        "logo_url": null
+      },
+      "token1": {
+        "address": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "symbol": "USDC",
+        "decimals": 6,
+        "price_usd": 0.999716685151,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": false,
+      "paused": true,
+      "hook": null,
+      "fee_pct": 0.05,
+      "revenue_cut_pct": 0.0,
+      "price": 1.2823118737973087,
+      "last_to_last_price": 1.2823637241361352,
+      "center_price": 1.2871819340497248,
+      "upper_price": 1.2923513394073542,
+      "lower_price": 1.282033206313526,
+      "geometric_mean": 1.2871819340497248,
+      "market_price": 0.05055566777120624,
+      "last_update": 1774180351,
+      "upper_range_pct": 0.4,
+      "lower_range_pct": 0.4,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": "0x5c8ba7fbc7dbeda726add191f479138b8786cf95",
+      "min_center_price": 0.10999985337291372,
+      "max_center_price": 100.00007706261034,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          183.072695347516,
+          6.813294
+        ],
+        "imaginary": [
+          47091.321149190706,
+          60386.263261
+        ],
+        "total_shares": 43.479854154896316,
+        "max_shares": 1e-18,
+        "per_share": [
+          4.210517696202989,
+          0.1567000196396185
+        ]
+      },
+      "debt": {
+        "debt": [
+          0.0,
+          0.0
+        ],
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.0,
+          "borrow_apr_pct": 0.0,
+          "utilization_pct": 0.0,
+          "max_utilization_pct": 100.0,
+          "market_supply": 183.07269534751632,
+          "market_borrow": 0.0,
+          "dex_supply": 183.07269534751632,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 183.07269534751632,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 183.07269534751632,
+          "borrowable_until_utilization_limit": 183.07269534751632
+        },
+        {
+          "supply_apr_pct": 4.45,
+          "borrow_apr_pct": 5.91,
+          "utilization_pct": 83.73,
+          "max_utilization_pct": 100.0,
+          "market_supply": 65556202.033548,
+          "market_borrow": 54854132.173379,
+          "dex_supply": 6.813294,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 6.813294,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 10702069.860169,
+          "borrowable_until_utilization_limit": 10702069.860169
+        }
+      ],
+      "trading_apr_pct": null,
+      "vaults": []
+    },
+    {
+      "id": 13,
+      "address": "0x276084527b801e00db8e4410504f9baf93f72c67",
+      "listed_in_api": true,
+      "token0": {
+        "address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "symbol": "USDe",
+        "decimals": 18,
+        "price_usd": 0.999698737124,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/33613/large/usde.png?1733810059"
+      },
+      "token1": {
+        "address": "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
+        "symbol": "USDT",
+        "decimals": 6,
+        "price_usd": 0.998941592254,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/53705/large/usdt0.jpg?1737086183"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": false,
+      "paused": false,
+      "hook": null,
+      "fee_pct": 0.01,
+      "revenue_cut_pct": 0.0,
+      "price": 1.001042734215708,
+      "last_to_last_price": 1.0007219116133121,
+      "center_price": 0.9999999997251394,
+      "upper_price": 1.0020040077406207,
+      "lower_price": 0.9979999997256891,
+      "geometric_mean": 0.9999999997251394,
+      "market_price": 1.000757947087068,
+      "last_update": 1797692681,
+      "upper_range_pct": 0.2,
+      "lower_range_pct": 0.2,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": null,
+      "min_center_price": 0.9994994914239469,
+      "max_center_price": 1.0005006331183153,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          6015.644364907206,
+          19089.697064
+        ],
+        "imaginary": [
+          12538153.550082432,
+          12551227.599336
+        ],
+        "total_shares": 11811.073450414766,
+        "max_shares": 13737.793420541118,
+        "per_share": [
+          0.509322407498529,
+          1.616254199429234
+        ]
+      },
+      "debt": {
+        "debt": [
+          0.0,
+          0.0
+        ],
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.0,
+          "borrow_apr_pct": 0.0,
+          "utilization_pct": 0.0,
+          "max_utilization_pct": 100.0,
+          "market_supply": 32997.88493897778,
+          "market_borrow": 0.0,
+          "dex_supply": 6015.644364907206,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 6015.644364907206,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 32997.88493897778,
+          "borrowable_until_utilization_limit": 32997.88493897778
+        },
+        {
+          "supply_apr_pct": 5.33,
+          "borrow_apr_pct": 6.75,
+          "utilization_pct": 87.82,
+          "max_utilization_pct": 100.0,
+          "market_supply": 43942533.22701,
+          "market_borrow": 38619664.793113,
+          "dex_supply": 19089.697064,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 19089.697064,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 5322868.433897,
+          "borrowable_until_utilization_limit": 5322868.433897
+        }
+      ],
+      "trading_apr_pct": 0.85,
+      "vaults": [
+        {
+          "id": 54,
+          "address": "0xd9a7dcdc57c6e44f00740dc73664fa456b983669",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 11588.37636585839,
+          "share_pct": 98.11450597194825,
+          "other": "USDT"
+        },
+        {
+          "id": 55,
+          "address": "0xb0f2b58af3f17f1a3377c37f6e85ea41c369d1c7",
+          "vault_type": 4,
+          "side": "col",
+          "shares": 207.59708454778158,
+          "share_pct": 1.757647900669786,
+          "other": "USDC/USDT"
+        },
+        {
+          "id": 76,
+          "address": "0x7fe0b032cb5982af72498f96be3dd6566f7b7de8",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 0.05,
+          "share_pct": 0.00042333154738144626,
+          "other": "PYUSD"
+        },
+        {
+          "id": 86,
+          "address": "0x258d4e760b08a6929ef23ab0dce5ce2837fe61a5",
+          "vault_type": 4,
+          "side": "col",
+          "shares": 0.05,
+          "share_pct": 0.00042333154738144626,
+          "other": "PYUSD/USDC"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "address": "0x080574d224e960c272e005aa03efbe793f317640",
+      "listed_in_api": true,
+      "token0": {
+        "address": "0x211cc4dd073734da055fbf44a2b4667d5e5fe5d2",
+        "symbol": "sUSDe",
+        "decimals": 18,
+        "price_usd": 1.26562943895,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/33669/large/sUSDe-Symbol-Color.png?1716307680"
+      },
+      "token1": {
+        "address": "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
+        "symbol": "USDT",
+        "decimals": 6,
+        "price_usd": 0.998941592254,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/53705/large/usdt0.jpg?1737086183"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": false,
+      "paused": false,
+      "hook": null,
+      "fee_pct": 0.02,
+      "revenue_cut_pct": 25.0,
+      "price": 1.2653762316578852,
+      "last_to_last_price": 1.2653762195522094,
+      "center_price": 1.2642406324581523,
+      "upper_price": 1.26931790407445,
+      "lower_price": 1.2541267073984872,
+      "geometric_mean": 1.2616994426878532,
+      "market_price": 1.2669704102461572,
+      "last_update": 1797610719,
+      "upper_range_pct": 0.4,
+      "lower_range_pct": 0.8,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": "0x4025254661a2e8dce7f86836aaeeea72277968d4",
+      "min_center_price": 0.10999985337291372,
+      "max_center_price": 100.00007706261034,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          191885.4516009378,
+          740281.320657
+        ],
+        "imaginary": [
+          129284022.1545425,
+          163615758.254142
+        ],
+        "total_shares": 463674.7794824521,
+        "max_shares": 486858.5184565747,
+        "per_share": [
+          0.4138362923580142,
+          1.5965529147030437
+        ]
+      },
+      "debt": {
+        "debt": [
+          0.0,
+          0.0
+        ],
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.0,
+          "borrow_apr_pct": 0.0,
+          "utilization_pct": 0.0,
+          "max_utilization_pct": 100.0,
+          "market_supply": 240963.79736669562,
+          "market_borrow": 0.0,
+          "dex_supply": 191885.4516009378,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 191885.4516009378,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 240963.79736669562,
+          "borrowable_until_utilization_limit": 240963.79736669562
+        },
+        {
+          "supply_apr_pct": 5.33,
+          "borrow_apr_pct": 6.75,
+          "utilization_pct": 87.82,
+          "max_utilization_pct": 100.0,
+          "market_supply": 43942533.22701,
+          "market_borrow": 38619664.793113,
+          "dex_supply": 740281.320657,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 740281.320657,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 5322868.433897,
+          "borrowable_until_utilization_limit": 5322868.433897
+        }
+      ],
+      "trading_apr_pct": 0.0,
+      "vaults": [
+        {
+          "id": 61,
+          "address": "0x20b32c597633f12b44cfafe0ab27408028ca0f6a",
+          "vault_type": 4,
+          "side": "col",
+          "shares": 430127.12377209635,
+          "share_pct": 92.76483061084298,
+          "other": "USDC/USDT"
+        },
+        {
+          "id": 60,
+          "address": "0x81a0dd6c5ddb8474b483c31309b66d7173263cbb",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 33532.661697822885,
+          "share_pct": 7.231935654393714,
+          "other": "USDT"
+        },
+        {
+          "id": 87,
+          "address": "0x633ff7d875fc123b4baf24741dfd95782a586bd3",
+          "vault_type": 4,
+          "side": "col",
+          "shares": 0.05,
+          "share_pct": 0.000010783420236013132,
+          "other": "PYUSD/USDC"
+        },
+        {
+          "id": 77,
+          "address": "0x469d8c7990b9072eef05d6349224621a71176213",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 0.04999999999999987,
+          "share_pct": 0.000010783420236013104,
+          "other": "PYUSD"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "address": "0x1dd125c32e4b5086c63cc13b3ca02c4a2a61fa9b",
+      "listed_in_api": true,
+      "token0": {
+        "address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "symbol": "USDe",
+        "decimals": 18,
+        "price_usd": 0.999698737124,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/33613/large/usde.png?1733810059"
+      },
+      "token1": {
+        "address": "0x7dff72693f6a4149b17e7c6314655f6a9f7c8b33",
+        "symbol": "GHO",
+        "decimals": 18,
+        "price_usd": 0.99947130678,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/30663/large/gho-token-logo.png?1720517092"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": false,
+      "paused": false,
+      "hook": null,
+      "fee_pct": 0.01,
+      "revenue_cut_pct": 0.0,
+      "price": 1.0004620667410646,
+      "last_to_last_price": 1.0003837211131406,
+      "center_price": 0.9999999997251394,
+      "upper_price": 1.003009026805556,
+      "lower_price": 0.996999999725964,
+      "geometric_mean": 0.9999999997251394,
+      "market_price": 1.0002275506484852,
+      "last_update": 1797692681,
+      "upper_range_pct": 0.3,
+      "lower_range_pct": 0.3,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": null,
+      "min_center_price": 0.9994994914239469,
+      "max_center_price": 1.0005006331183153,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          26982.240574244042,
+          36796.2531616286
+        ],
+        "imaginary": [
+          21238257.332666393,
+          21248071.339423638
+        ],
+        "total_shares": 30437.99803340161,
+        "max_shares": 36958.39728153885,
+        "per_share": [
+          0.8864656783483151,
+          1.2088920276967512
+        ]
+      },
+      "debt": {
+        "debt": [
+          0.0,
+          0.0
+        ],
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.0,
+          "borrow_apr_pct": 0.0,
+          "utilization_pct": 0.0,
+          "max_utilization_pct": 100.0,
+          "market_supply": 32997.88493897778,
+          "market_borrow": 0.0,
+          "dex_supply": 26982.240574244042,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 26982.240574244042,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 32997.88493897778,
+          "borrowable_until_utilization_limit": 32997.88493897778
+        },
+        {
+          "supply_apr_pct": 4.31,
+          "borrow_apr_pct": 5.82,
+          "utilization_pct": 82.52,
+          "max_utilization_pct": 100.0,
+          "market_supply": 1389997.377177399,
+          "market_borrow": 1145798.751949417,
+          "dex_supply": 36796.2531616286,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 36796.2531616286,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 244198.62522798206,
+          "borrowable_until_utilization_limit": 244198.62522798206
+        }
+      ],
+      "trading_apr_pct": 0.4,
+      "vaults": [
+        {
+          "id": 62,
+          "address": "0xaf861f04304216a0ceea709d87556c826109e7f3",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 30422.998033398682,
+          "share_pct": 99.950719492174,
+          "other": "GHO"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "address": "0x5d538ae12f9539ac457cd5fdbdec02d5779f0971",
+      "listed_in_api": false,
+      "token0": {
+        "address": "0x211cc4dd073734da055fbf44a2b4667d5e5fe5d2",
+        "symbol": "sUSDe",
+        "decimals": 18,
+        "price_usd": 1.26562943895,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/33669/large/sUSDe-Symbol-Color.png?1716307680"
+      },
+      "token1": {
+        "address": "0x7dff72693f6a4149b17e7c6314655f6a9f7c8b33",
+        "symbol": "GHO",
+        "decimals": 18,
+        "price_usd": 0.99947130678,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/30663/large/gho-token-logo.png?1720517092"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": false,
+      "paused": false,
+      "hook": null,
+      "fee_pct": 0.01,
+      "revenue_cut_pct": 0.0,
+      "price": 1.2649072560480739,
+      "last_to_last_price": 1.261841917350789,
+      "center_price": 1.2642406324581523,
+      "upper_price": 1.2705936004604546,
+      "lower_price": 1.2579194292958615,
+      "geometric_mean": 1.2642406324581523,
+      "market_price": 1.2662989226048746,
+      "last_update": 1797610719,
+      "upper_range_pct": 0.5,
+      "lower_range_pct": 0.5,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": "0x4025254661a2e8dce7f86836aaeeea72277968d4",
+      "min_center_price": 0.10999985337291372,
+      "max_center_price": 100.00007706261034,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          10.803566189237,
+          17.854421536093
+        ],
+        "imaginary": [
+          4977.233104399716,
+          6296.616441982158
+        ],
+        "total_shares": 14.8940125,
+        "max_shares": 15.638713125,
+        "per_share": [
+          0.7253630402980391,
+          1.198765043073047
+        ]
+      },
+      "debt": {
+        "debt": [
+          0.0,
+          0.0
+        ],
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.0,
+          "borrow_apr_pct": 0.0,
+          "utilization_pct": 0.0,
+          "max_utilization_pct": 100.0,
+          "market_supply": 240963.79736669562,
+          "market_borrow": 0.0,
+          "dex_supply": 10.803566189237989,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 10.803566189237989,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 240963.79736669562,
+          "borrowable_until_utilization_limit": 240963.79736669562
+        },
+        {
+          "supply_apr_pct": 4.31,
+          "borrow_apr_pct": 5.82,
+          "utilization_pct": 82.52,
+          "max_utilization_pct": 100.0,
+          "market_supply": 1389997.377177399,
+          "market_borrow": 1145798.751949417,
+          "dex_supply": 17.85442153609313,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 17.85442153609313,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 244198.62522798206,
+          "borrowable_until_utilization_limit": 244198.62522798206
+        }
+      ],
+      "trading_apr_pct": null,
+      "vaults": []
+    },
+    {
+      "id": 17,
+      "address": "0xc8f989e9b7ece1b4d092ae4db7faf1294146bda4",
+      "listed_in_api": false,
+      "token0": {
+        "address": "0x2416092f143378750bb29b79ed961ab195cceea5",
+        "symbol": "ezETH",
+        "decimals": 18,
+        "price_usd": 1661.4088052903087,
+        "logo_url": null
+      },
+      "token1": {
+        "address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "symbol": "ETH",
+        "decimals": 18,
+        "price_usd": 1538.33,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": false,
+      "paused": false,
+      "hook": null,
+      "fee_pct": 0.05,
+      "revenue_cut_pct": 0.0,
+      "price": 1.0861993615086074,
+      "last_to_last_price": 1.08619982325367,
+      "center_price": 1.0920825574144208,
+      "upper_price": 1.0920836494980704,
+      "lower_price": 1.086622144627349,
+      "geometric_mean": 1.0893494743791154,
+      "market_price": 1.0800080641281837,
+      "last_update": 1797518850,
+      "upper_range_pct": 0.0001,
+      "lower_range_pct": 0.5,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": "0x9bc84b6054e5b7ae821abe497ffbaa452c49d88f",
+      "min_center_price": 0.9999988816795103,
+      "max_center_price": 100.00007706261034,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          18.682341855104,
+          0.002039812236
+        ],
+        "imaginary": [
+          7462.844959824534,
+          8109.296674889895
+        ],
+        "total_shares": 9.538166759667407,
+        "max_shares": 1.0,
+        "per_share": [
+          1.9586931457419232,
+          0.0002138578919195923
+        ]
+      },
+      "debt": {
+        "debt": [
+          0.0,
+          0.0
+        ],
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.0,
+          "borrow_apr_pct": 0.0,
+          "utilization_pct": 0.0,
+          "max_utilization_pct": 100.0,
+          "market_supply": 18.682341855104745,
+          "market_borrow": 0.0,
+          "dex_supply": 18.682341855104745,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 18.682341855104745,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 18.682341855104745,
+          "borrowable_until_utilization_limit": 18.682341855104745
+        },
+        {
+          "supply_apr_pct": 1.05,
+          "borrow_apr_pct": 1.97,
+          "utilization_pct": 59.24,
+          "max_utilization_pct": 100.0,
+          "market_supply": 4560.405245459445,
+          "market_borrow": 2701.724228415957,
+          "dex_supply": 0.002039812236294677,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 0.002039812236294677,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 1858.6810170434883,
+          "borrowable_until_utilization_limit": 1858.6810170434883
+        }
+      ],
+      "trading_apr_pct": null,
+      "vaults": [
+        {
+          "id": 63,
+          "address": "0x31e0c0e4f060eb6f8a802c568b8a8d30d3dedaa5",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 9.534684009913205,
+          "share_pct": 99.96348617253234,
+          "other": "wstETH"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "address": "0xf063bd202e45d6b2843102cb4ece339026645d4a",
+      "listed_in_api": true,
+      "token0": {
+        "address": "0x0a1a1a107e45b7ced86833863f482bc5f4ed82ef",
+        "symbol": "USDai",
+        "decimals": 18,
+        "price_usd": 0.999225166242,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/55857/large/USDai_Token_Full_Glyph.png?1755229050"
+      },
+      "token1": {
+        "address": "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
+        "symbol": "USDT",
+        "decimals": 6,
+        "price_usd": 0.998941592254,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/53705/large/usdt0.jpg?1737086183"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": false,
+      "paused": false,
+      "hook": null,
+      "fee_pct": 0.02,
+      "revenue_cut_pct": 0.0,
+      "price": 1.0010256141960556,
+      "last_to_last_price": 1.001094417669147,
+      "center_price": 0.9999999997251394,
+      "upper_price": 1.005025125351899,
+      "lower_price": 0.9949999997265137,
+      "geometric_mean": 0.9999999997251394,
+      "market_price": 1.0002838744429092,
+      "last_update": 1797631613,
+      "upper_range_pct": 0.5,
+      "lower_range_pct": 0.5,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": null,
+      "min_center_price": 0.9994994914239469,
+      "max_center_price": 1.0005006331183153,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          18.135349796406,
+          27.47722
+        ],
+        "imaginary": [
+          9105.948440800916,
+          9115.290308
+        ],
+        "total_shares": 22.002104439276994,
+        "max_shares": 22.088864925712965,
+        "per_share": [
+          0.8242552364232819,
+          1.2488450855159616
+        ]
+      },
+      "debt": {
+        "debt": [
+          0.0,
+          0.0
+        ],
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.0,
+          "borrow_apr_pct": 0.0,
+          "utilization_pct": 0.0,
+          "max_utilization_pct": 100.0,
+          "market_supply": 31387.340367396315,
+          "market_borrow": 0.0,
+          "dex_supply": 18.13534979640691,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 18.13534979640691,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 31387.340367396315,
+          "borrowable_until_utilization_limit": 31387.340367396315
+        },
+        {
+          "supply_apr_pct": 5.33,
+          "borrow_apr_pct": 6.75,
+          "utilization_pct": 87.82,
+          "max_utilization_pct": 100.0,
+          "market_supply": 43942533.22701,
+          "market_borrow": 38619664.793113,
+          "dex_supply": 27.47722,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 27.47722,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 5322868.433897,
+          "borrowable_until_utilization_limit": 5322868.433897
+        }
+      ],
+      "trading_apr_pct": 0.07,
+      "vaults": [
+        {
+          "id": 64,
+          "address": "0x73fc4272c310cf52e0b69b363c33911380b41987",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 12.002104439276808,
+          "share_pct": 54.54980214461342,
+          "other": "USDT"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "address": "0xe8c831687ce8c9d015eb10b430d1a54faa0cb4ed",
+      "listed_in_api": true,
+      "token0": {
+        "address": "0x0b2b2b2076d95dda7817e785989fe353fe955ef9",
+        "symbol": "sUSDai",
+        "decimals": 18,
+        "price_usd": 1.131979490978,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/55861/large/sUSDai_Token_Full_Glyph.png?1755229072"
+      },
+      "token1": {
+        "address": "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
+        "symbol": "USDT",
+        "decimals": 6,
+        "price_usd": 0.998941592254,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/53705/large/usdt0.jpg?1737086183"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": false,
+      "paused": false,
+      "hook": null,
+      "fee_pct": 0.02,
+      "revenue_cut_pct": 25.0,
+      "price": 1.1331369646065024,
+      "last_to_last_price": 1.1329635551241464,
+      "center_price": 1.1335795542614677,
+      "upper_price": 1.1352824779784354,
+      "lower_price": 1.1290452360444219,
+      "geometric_mean": 1.1321595617784002,
+      "market_price": 1.133178856257066,
+      "last_update": 1797695864,
+      "upper_range_pct": 0.15,
+      "lower_range_pct": 0.4,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": "0x14288700dc560a3f26a81ff10ab19c8b75846c2d",
+      "min_center_price": 0.09999994719753207,
+      "max_center_price": 100.00007706261034,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          1359985.3836370583,
+          3070085.526837
+        ],
+        "imaginary": [
+          1478387383.6164823,
+          1675300777.444825
+        ],
+        "total_shares": 2177000.58015043,
+        "max_shares": 3339837.2873545964,
+        "per_share": [
+          0.624706027199627,
+          1.4102364302653783
+        ]
+      },
+      "debt": {
+        "debt": [
+          0.0,
+          0.0
+        ],
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.0,
+          "borrow_apr_pct": 0.0,
+          "utilization_pct": 0.0,
+          "max_utilization_pct": 100.0,
+          "market_supply": 82388633.26733352,
+          "market_borrow": 0.0,
+          "dex_supply": 1359985.3836370583,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 1359985.3836370583,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 82388633.26733352,
+          "borrowable_until_utilization_limit": 82388633.26733352
+        },
+        {
+          "supply_apr_pct": 5.33,
+          "borrow_apr_pct": 6.75,
+          "utilization_pct": 87.82,
+          "max_utilization_pct": 100.0,
+          "market_supply": 43942533.22701,
+          "market_borrow": 38619664.793113,
+          "dex_supply": 3070085.526837,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 3070085.526837,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 5322868.433897,
+          "borrowable_until_utilization_limit": 5322868.433897
+        }
+      ],
+      "trading_apr_pct": 0.44,
+      "vaults": [
+        {
+          "id": 69,
+          "address": "0x2f6c2a725ea6c4304cdc92b49f637a7735362ef5",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 2176992.0309219616,
+          "share_pct": 99.99960729323885,
+          "other": "USDT"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "address": "0xc6fdfc08401113d02280e27f53f4f38a19fbccc9",
+      "listed_in_api": false,
+      "token0": {
+        "address": "0x46850ad61c2b7d64d08c9c754f45254596696984",
+        "symbol": "PYUSD",
+        "decimals": 6,
+        "price_usd": 0.99962469,
+        "logo_url": null
+      },
+      "token1": {
+        "address": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "symbol": "USDC",
+        "decimals": 6,
+        "price_usd": 0.999716685151,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602"
+      },
+      "smart_col_enabled": false,
+      "smart_debt_enabled": true,
+      "paused": true,
+      "hook": null,
+      "fee_pct": 0.02,
+      "revenue_cut_pct": 0.0,
+      "price": 1.0002779872584138,
+      "last_to_last_price": 1.000354341502669,
+      "center_price": 0.9999999997251394,
+      "upper_price": 1.003009026805556,
+      "lower_price": 0.996999999725964,
+      "geometric_mean": 0.9999999997251394,
+      "market_price": 0.9999079787780214,
+      "last_update": 1791463956,
+      "upper_range_pct": 0.3,
+      "lower_range_pct": 0.3,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": null,
+      "min_center_price": 0.9949990761657721,
+      "max_center_price": 1.0050116737010764,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "debt": {
+        "debt": [
+          11.220771,
+          9.436392
+        ],
+        "real": [
+          9.421003,
+          11.205382
+        ],
+        "imaginary": [
+          6869.370652,
+          6871.155029
+        ],
+        "total_shares": 10.089999940917403,
+        "max_shares": 1e-18,
+        "per_share": [
+          1.1120684901589588,
+          0.9352222056744655
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.01,
+          "borrow_apr_pct": 0.35,
+          "utilization_pct": 6.11,
+          "max_utilization_pct": 100.0,
+          "market_supply": 186.904443,
+          "market_borrow": 11.421418,
+          "dex_supply": 0.0,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 0.0,
+          "dex_borrow": 11.220771,
+          "borrow_limit": 0.00002,
+          "max_borrow_limit": 0.00002,
+          "borrowable": 0.0,
+          "expand_pct": 0.01,
+          "expand_duration_s": 16777215,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 175.483025,
+          "borrowable_until_utilization_limit": 175.483025
+        },
+        {
+          "supply_apr_pct": 4.45,
+          "borrow_apr_pct": 5.91,
+          "utilization_pct": 83.73,
+          "max_utilization_pct": 100.0,
+          "market_supply": 65556202.033548,
+          "market_borrow": 54854132.173379,
+          "dex_supply": 0.0,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 0.0,
+          "dex_borrow": 9.436392,
+          "borrow_limit": 0.000022,
+          "max_borrow_limit": 0.000022,
+          "borrowable": 0.0,
+          "expand_pct": 0.01,
+          "expand_duration_s": 16777215,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 10702069.860169,
+          "borrowable_until_utilization_limit": 10702069.860169
+        }
+      ],
+      "trading_apr_pct": null,
+      "vaults": [
+        {
+          "id": 81,
+          "address": "0x121fa331c070e8e304973f7bb0bb25f0b7e4a042",
+          "vault_type": 3,
+          "side": "debt",
+          "shares": 0.01000000001020024,
+          "share_pct": 0.0991080284316733,
+          "other": "?"
+        },
+        {
+          "id": 85,
+          "address": "0xe6867f586ca5f630093247b910e448a92f3d0f67",
+          "vault_type": 4,
+          "side": "debt",
+          "shares": 0.010000000010000462,
+          "share_pct": 0.09910802842969335,
+          "other": "USDai/USDC"
+        },
+        {
+          "id": 80,
+          "address": "0x153a0d021aed5d20d9e59e8b9ecc9e3e9276f6c3",
+          "vault_type": 3,
+          "side": "debt",
+          "shares": 0.010000000010000233,
+          "share_pct": 0.09910802842969108,
+          "other": "ETH"
+        },
+        {
+          "id": 83,
+          "address": "0xb6d5de17efdbd6081c47ec69eb27cf3f24aa48b5",
+          "vault_type": 3,
+          "side": "debt",
+          "shares": 0.01000000001000018,
+          "share_pct": 0.09910802842969055,
+          "other": "sUSDai"
+        },
+        {
+          "id": 88,
+          "address": "0xd312bf768de0c9e3709ff707ab4847b197a49160",
+          "vault_type": 4,
+          "side": "debt",
+          "shares": 0.010000000010000058,
+          "share_pct": 0.09910802842968934,
+          "other": "sUSDai/USDC"
+        },
+        {
+          "id": 82,
+          "address": "0x4d649348087282d8a78328cf34045c13a2d7b9e8",
+          "vault_type": 3,
+          "side": "debt",
+          "shares": 0.010000000010000057,
+          "share_pct": 0.09910802842968931,
+          "other": "sUSDe"
+        },
+        {
+          "id": 87,
+          "address": "0x633ff7d875fc123b4baf24741dfd95782a586bd3",
+          "vault_type": 4,
+          "side": "debt",
+          "shares": 0.010000000010000051,
+          "share_pct": 0.09910802842968927,
+          "other": "sUSDe/USDT"
+        },
+        {
+          "id": 86,
+          "address": "0x258d4e760b08a6929ef23ab0dce5ce2837fe61a5",
+          "vault_type": 4,
+          "side": "debt",
+          "shares": 0.010000000010000011,
+          "share_pct": 0.09910802842968888,
+          "other": "USDe/USDT"
+        },
+        {
+          "id": 84,
+          "address": "0x75305a6a8977e998573076fa3293a235e23c32ad",
+          "vault_type": 3,
+          "side": "debt",
+          "shares": 0.009999976967435063,
+          "share_pct": 0.09910780005937092,
+          "other": "syrupUSDC"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "address": "0xdd72157a021804141817d46d9852a97addfb9f59",
+      "listed_in_api": true,
+      "token0": {
+        "address": "0x76ce01f0ef25aa66cc5f1e546a005e4a63b25609",
+        "symbol": "reUSD",
+        "decimals": 18,
+        "price_usd": 1.118843162862,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/66291/large/Points_Program_Group_91.png?1749676055"
+      },
+      "token1": {
+        "address": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "symbol": "USDC",
+        "decimals": 6,
+        "price_usd": 0.999716685151,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": false,
+      "paused": false,
+      "hook": null,
+      "fee_pct": 0.02,
+      "revenue_cut_pct": 25.0,
+      "price": 1.1192645916702628,
+      "last_to_last_price": 1.1184055357338918,
+      "center_price": 1.1209362449037372,
+      "upper_price": 1.122620175166487,
+      "lower_price": 1.1164524999241223,
+      "geometric_mean": 1.1195320902188917,
+      "market_price": 1.1191602375757155,
+      "last_update": 1797631451,
+      "upper_range_pct": 0.15,
+      "lower_range_pct": 0.4,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": "0x5036f1a5c81624a85fbfcfdf5ad2f97f27594801",
+      "min_center_price": 0.10999985337291372,
+      "max_center_price": 100.00007706261034,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          4538.443162548573,
+          4961.281262
+        ],
+        "imaginary": [
+          3258701.9393772203,
+          3648101.742093
+        ],
+        "total_shares": 4942.3678485318715,
+        "max_shares": 1815650.9763135044,
+        "per_share": [
+          0.9182730427272255,
+          1.003826791944219
+        ]
+      },
+      "debt": {
+        "debt": [
+          0.0,
+          0.0
+        ],
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.0,
+          "borrow_apr_pct": 0.0,
+          "utilization_pct": 0.0,
+          "max_utilization_pct": 100.0,
+          "market_supply": 4642.153422689464,
+          "market_borrow": 0.0,
+          "dex_supply": 4538.443162548573,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 4538.443162548573,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 4642.153422689464,
+          "borrowable_until_utilization_limit": 4642.153422689464
+        },
+        {
+          "supply_apr_pct": 4.45,
+          "borrow_apr_pct": 5.91,
+          "utilization_pct": 83.73,
+          "max_utilization_pct": 100.0,
+          "market_supply": 65556202.033548,
+          "market_borrow": 54854132.173379,
+          "dex_supply": 4961.281262,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 4961.281262,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 10702069.860169,
+          "borrowable_until_utilization_limit": 10702069.860169
+        }
+      ],
+      "trading_apr_pct": 0.01,
+      "vaults": [
+        {
+          "id": 94,
+          "address": "0xec57933d49a55b644837a3c7bf98ebb8ad780191",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 4932.367848531372,
+          "share_pct": 99.79766783236359,
+          "other": "USDC"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "address": "0xd0810e5cf08dcde266ecebef40cad806c7768d72",
+      "listed_in_api": true,
+      "token0": {
+        "address": "0x004b506865409877c9fa29bfb1eba929984b9bbc",
+        "symbol": "USDG",
+        "decimals": 6,
+        "price_usd": 1.000096338056,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/51281/large/GDN_USDG_Token_200x200.png?1730484111"
+      },
+      "token1": {
+        "address": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "symbol": "USDC",
+        "decimals": 6,
+        "price_usd": 0.999716685151,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": false,
+      "paused": false,
+      "hook": null,
+      "fee_pct": 0.001,
+      "revenue_cut_pct": 25.0,
+      "price": 1.000120173633481,
+      "last_to_last_price": 1.0001158455661527,
+      "center_price": 0.9999999997251394,
+      "upper_price": 1.0024057735817355,
+      "lower_price": 0.997599999725799,
+      "geometric_mean": 0.9999999997251394,
+      "market_price": 1.0003797604967877,
+      "last_update": 1797704921,
+      "upper_range_pct": 0.24,
+      "lower_range_pct": 0.24,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": null,
+      "min_center_price": 0.9949990761657721,
+      "max_center_price": 1.0050116737010764,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          2391162.832493,
+          2643073.028658
+        ],
+        "imaginary": [
+          2096209858.095174,
+          2096461767.715831
+        ],
+        "total_shares": 2498672.4816888687,
+        "max_shares": 2623603.499805258,
+        "per_share": [
+          0.9569732928249955,
+          1.0577909061821218
+        ]
+      },
+      "debt": {
+        "debt": [
+          0.0,
+          0.0
+        ],
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.0,
+          "borrow_apr_pct": 0.0,
+          "utilization_pct": 0.0,
+          "max_utilization_pct": 100.0,
+          "market_supply": 2391162.832493,
+          "market_borrow": 0.0,
+          "dex_supply": 2391162.832493,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 2391162.832493,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 2391162.832493,
+          "borrowable_until_utilization_limit": 2391162.832493
+        },
+        {
+          "supply_apr_pct": 4.45,
+          "borrow_apr_pct": 5.91,
+          "utilization_pct": 83.73,
+          "max_utilization_pct": 100.0,
+          "market_supply": 65556202.033548,
+          "market_borrow": 54854132.173379,
+          "dex_supply": 2643073.028658,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 2643073.028658,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 10702069.860169,
+          "borrowable_until_utilization_limit": 10702069.860169
+        }
+      ],
+      "trading_apr_pct": 0.03,
+      "vaults": [
+        {
+          "id": 93,
+          "address": "0x989a44cb4dbb7ebe20e0abf3c1e1d727bf90f881",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 2498662.481688869,
+          "share_pct": 99.99959978748424,
+          "other": "USDC"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "address": "0x3381d456706474ebde92fb4685c0eaeb5033002e",
+      "listed_in_api": false,
+      "token0": {
+        "address": "0x76ce01f0ef25aa66cc5f1e546a005e4a63b25609",
+        "symbol": "reUSD",
+        "decimals": 18,
+        "price_usd": 1.118843162862,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/66291/large/Points_Program_Group_91.png?1749676055"
+      },
+      "token1": {
+        "address": "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
+        "symbol": "USDT",
+        "decimals": 6,
+        "price_usd": 0.998941592254,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/53705/large/usdt0.jpg?1737086183"
+      },
+      "smart_col_enabled": true,
+      "smart_debt_enabled": false,
+      "paused": true,
+      "hook": null,
+      "fee_pct": 0.02,
+      "revenue_cut_pct": 25.0,
+      "price": 1.0985693483089054,
+      "last_to_last_price": 1.099746945504245,
+      "center_price": 1.1209362449037372,
+      "upper_price": 1.122620175166487,
+      "lower_price": 1.1164524999241223,
+      "geometric_mean": 1.1195320902188917,
+      "market_price": 1.1200286098183732,
+      "last_update": 1789017564,
+      "upper_range_pct": 0.15,
+      "lower_range_pct": 0.4,
+      "upper_threshold_pct": 0.0,
+      "lower_threshold_pct": 0.0,
+      "shifting_time_s": 16777215,
+      "center_price_address": "0x5036f1a5c81624a85fbfcfdf5ad2f97f27594801",
+      "min_center_price": 0.10999985337291372,
+      "max_center_price": 100.00007706261034,
+      "shifts": {
+        "range": null,
+        "threshold": null,
+        "center_price": null
+      },
+      "col": {
+        "real": [
+          20.493000930847,
+          22.833448
+        ],
+        "imaginary": [
+          14854.140986500983,
+          16629.578382
+        ],
+        "total_shares": 22.53711369338688,
+        "max_shares": 23.663969378056226,
+        "per_share": [
+          0.9093001530564365,
+          1.0131487248387125
+        ]
+      },
+      "debt": {
+        "debt": [
+          0.0,
+          0.0
+        ],
+        "real": [
+          0.0,
+          0.0
+        ],
+        "imaginary": [
+          0.0,
+          0.0
+        ],
+        "total_shares": 0.0,
+        "max_shares": 0.0,
+        "per_share": [
+          0.0,
+          0.0
+        ]
+      },
+      "liquidity": [
+        {
+          "supply_apr_pct": 0.0,
+          "borrow_apr_pct": 0.0,
+          "utilization_pct": 0.0,
+          "max_utilization_pct": 100.0,
+          "market_supply": 4642.153422689464,
+          "market_borrow": 0.0,
+          "dex_supply": 20.49300093084723,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 20.49300093084723,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 4642.153422689464,
+          "borrowable_until_utilization_limit": 4642.153422689464
+        },
+        {
+          "supply_apr_pct": 5.33,
+          "borrow_apr_pct": 6.75,
+          "utilization_pct": 87.82,
+          "max_utilization_pct": 100.0,
+          "market_supply": 43942533.22701,
+          "market_borrow": 38619664.793113,
+          "dex_supply": 22.833448,
+          "withdrawal_limit": 0.0,
+          "withdrawable": 22.833448,
+          "dex_borrow": 0.0,
+          "borrow_limit": 0.0,
+          "max_borrow_limit": 0.0,
+          "borrowable": 0.0,
+          "expand_pct": 50.0,
+          "expand_duration_s": 3600,
+          "utilization_limit_pct": 100.0,
+          "withdrawable_until_utilization_limit": 5322868.433897,
+          "borrowable_until_utilization_limit": 5322868.433897
+        }
+      ],
+      "trading_apr_pct": null,
+      "vaults": [
+        {
+          "id": 95,
+          "address": "0xbee8d906bac00610d8056c88eeec5e9e9d48104c",
+          "vault_type": 2,
+          "side": "col",
+          "shares": 12.537113693387878,
+          "share_pct": 55.62874582767302,
+          "other": "USDT"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Reserves, prices and limits: DexResolver.getAllDexEntireDatas at the snapshot block (every DEX, including those the API hides).",
+    "Trading APR: Fluid API (computed off-chain from swaps). Not available for DEXes the API hides.",
+    "Volume: Swap events (amount sold into the pool), per UTC day, valued with DefiLlama prices at noon UTC.",
+    "Fees are estimated as volume × current fee: some pools use a dynamic fee and Swap events carry no fee.",
+    "Depth is computed on the imaginary reserves (x·y = k) of the collateral and debt pools, capped by their real reserves; Liquidity Layer limits can cap it further."
+  ]
+}

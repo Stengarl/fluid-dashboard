@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#030d28">
+<title>FLUID governance · Fluid</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10); --wash: rgba(11,11,11,0.04);
+    --accent: #257de0; --critical: #dc3c3d; --neg-text: #c93334; --serious: #f18a59; --other: #b3b3b3;
+    --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.05);
+      --accent: #338ced; --other: #5e5e5e; --neg-text: #eb6263;
+      --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.05);
+    --accent: #338ced; --other: #5e5e5e; --neg-text: #eb6263;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .viz-root { background: var(--page); color: var(--text-primary); min-height: 100vh; padding: 28px 32px 48px; font-size: 14px; }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; }
+  h1 { font-size: 28px; font-weight: 600; margin: 0; }
+  .sub { color: var(--text-secondary); margin: 2px 0 0; }
+  .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--grid); margin: 22px 0 18px; }
+  .tabs a, .tabs span { padding: 10px 0; color: var(--text-secondary); text-decoration: none; }
+  .tabs .on { color: var(--accent); border-bottom: 2px solid var(--accent); }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+  .filters label { color: var(--text-secondary); font-size: 13px; }
+  select, input[type=search] { font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+  .meta { margin-left: auto; color: var(--text-secondary); font-size: 12px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 16px; }
+  .card-h { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--grid); }
+  .card-h h2 { font-size: 15px; font-weight: 600; margin: 0; }
+  .card-h .hint { color: var(--text-secondary); font-size: 12px; }
+  .card-b { padding: 16px 18px; }
+  .top { display: grid; grid-template-columns: 330px 1fr; gap: 16px; align-items: start; }
+  .klist { padding: 6px 0; }
+  .klist .hero { padding: 14px 18px 16px; border-bottom: 1px solid var(--grid); }
+  .klist .hero .l { color: var(--text-secondary); font-size: 13px; }
+  .klist .hero .v { font-size: 34px; font-weight: 600; margin-top: 6px; }
+  .klist .hero .d { color: var(--text-secondary); font-size: 12px; margin-top: 4px; }
+  .krow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--grid); }
+  .krow:last-child { border-bottom: 0; }
+  .krow .l { color: var(--text-secondary); font-size: 13px; }
+  .krow .l small { display: block; font-size: 12px; margin-top: 2px; }
+  .krow .v { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button { font: inherit; font-size: 12px; background: transparent; color: var(--text-secondary); border: 0; padding: 6px 10px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button.on { background: var(--wash); color: var(--text-primary); font-weight: 600; }
+  .mtabs { display: flex; border-bottom: 1px solid var(--grid); padding: 0 18px; }
+  .mtabs button { font: inherit; font-size: 13px; background: none; border: 0; padding: 12px 14px; color: var(--text-secondary); cursor: pointer; border-bottom: 2px solid transparent; }
+  .mtabs button.on { color: var(--text-primary); border-bottom-color: var(--text-primary); font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding: 12px 18px 0; }
+  .chart { position: relative; padding: 8px 18px 4px; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart text { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 6px 18px 16px; font-size: 12px; color: var(--text-secondary); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .legend span.off { opacity: .4; }
+  .tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.12); padding: 10px 12px; font-size: 12px; min-width: 180px; display: none; }
+  .tip .t { color: var(--text-secondary); margin-bottom: 6px; }
+  .tip .r { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+  .tip .r b { font-weight: 600; min-width: 64px; }
+  .tip .r span { color: var(--text-secondary); }
+  .tip .k { display: inline-block; width: 12px; height: 2px; border-radius: 1px; }
+  .tip .tot { border-top: 1px solid var(--grid); margin-top: 6px; padding-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--text-secondary); font-weight: 500; font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tfoot td { font-weight: 600; border-bottom: 0; }
+  td .usd { color: var(--text-secondary); margin-left: 4px; }
+  td .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: -1px; }
+  td.wrap { white-space: normal; max-width: 360px; }
+  .pill { font-size: 11px; color: var(--text-secondary); border: 1px solid var(--border); border-radius: 6px; padding: 1px 5px; margin-left: 6px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; }
+  .pager { display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 12px 18px; color: var(--text-secondary); font-size: 12px; }
+  .pager button { font: inherit; font-size: 12px; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  .pager button:disabled { opacity: .4; cursor: default; }
+  .notes { color: var(--text-secondary); font-size: 12px; line-height: 1.6; padding: 0 4px; }
+  .scroll { overflow-x: auto; }
+  .empty { padding: 40px; text-align: center; color: var(--text-secondary); }
+  .pos { color: var(--s6); } .neg { color: var(--neg-text); }
+  .muted { color: var(--text-secondary); }
+  th.sort { cursor: pointer; user-select: none; }
+  th.sort::after { content: " ▾"; opacity: .35; }
+  th.sort.asc::after { content: " ▴"; opacity: 1; color: var(--accent); }
+  th.sort.desc::after { content: " ▾"; opacity: 1; color: var(--accent); }
+  th.sort.asc, th.sort.desc { color: var(--accent); }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; line-height: 1; padding: 4px 7px; border-radius: 6px; border: 1px solid currentColor; white-space: nowrap; }
+  .b-green { color: var(--s6); background: color-mix(in srgb, var(--s6) 10%, transparent); }
+  .b-red { color: var(--neg-text); background: color-mix(in srgb, var(--critical) 10%, transparent); }
+  .b-blue { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .b-grey { color: var(--text-secondary); background: var(--wash); border-color: var(--border); }
+  /* fee architecture */
+  .flow { display: grid; grid-template-columns: 1fr 40px 1fr 40px 1fr; align-items: center; gap: 0; padding: 18px; }
+  .fcol { display: flex; flex-direction: column; gap: 10px; }
+  .fcol h3 { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin: 0 0 2px; text-transform: uppercase; letter-spacing: .04em; }
+  .farrow { text-align: center; color: var(--axis); font-size: 22px; }
+  .hub { text-align: center; padding: 18px 12px; border-left-width: 1px; border: 2px solid var(--accent); }
+  .hub b { font-size: 15px; }
+  .hbar { display: grid; grid-template-columns: 120px 1fr 80px; gap: 8px; align-items: center; font-size: 12px; margin: 6px 0; }
+  .hbar .track { height: 8px; background: var(--wash); border-radius: 4px; overflow: hidden; }
+  .hbar .fill { height: 100%; border-radius: 4px; }
+  .hbar .val { text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-width: 1000px) { .top, .grid2 { grid-template-columns: 1fr; } .flow { grid-template-columns: 1fr; } .farrow { transform: rotate(90deg); } }
+  .bar2 { display: grid; grid-template-columns: 230px 1fr 150px; gap: 10px; align-items: center; font-size: 12px; padding: 5px 0; }
+  .bar2 .track { height: 10px; background: var(--wash); border-radius: 5px; overflow: hidden; }
+  .bar2 .fill { height: 100%; border-radius: 5px; }
+  .bar2 .val { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar2 .lab small { color: var(--text-secondary); margin-left: 6px; }
+  .split { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 4px 0 14px; }
+  .split div { height: 100%; }
+  .callout { border-left: 3px solid var(--s4); background: var(--wash); padding: 10px 14px; border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.5; margin: 0 18px 14px; }
+  .callout b { font-weight: 600; }
+  .subnav { display: flex; gap: 8px; margin: -6px 0 16px; }
+  .subnav a, .subnav span { font-size: 13px; padding: 5px 12px; border-radius: 8px; border: 1px solid var(--border); color: var(--text-secondary); }
+  .subnav a:hover { text-decoration: none; color: var(--text-primary); }
+  .subnav .on { background: var(--wash); color: var(--text-primary); font-weight: 600; }
+  /* cost of buying */
+  .cost-legend i.dash { height: 0; border-top: 2px dashed var(--text-secondary); border-radius: 0; width: 14px; vertical-align: 3px; }
+  /* pools table */
+  #t-pools td, #t-pools th { padding: 12px 10px; }
+  #t-pools input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; margin: 0; vertical-align: middle; }
+  #t-pools .pname b { font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  #t-pools .pname b i { width: 9px; height: 9px; border-radius: 3px; flex: none; }
+  #t-pools .pname small { display: block; color: var(--text-secondary); font-size: 12px; margin: 3px 0 0 17px; }
+  #t-pools td.hi { color: var(--s4); font-weight: 600; }
+  #t-pools tr.off td:not(:first-child) { opacity: .45; }
+  #t-pools tfoot td { border-top: 1px solid var(--grid); }
+  .vote { display: flex; height: 6px; width: 120px; border-radius: 3px; overflow: hidden; background: var(--wash); }
+  .vote div { height: 100%; }
+  .hb { display: grid; grid-template-columns: 210px 1fr 170px; gap: 12px; align-items: center; font-size: 12px; padding: 5px 0; cursor: default; }
+  .hb:hover { background: var(--wash); }
+  .hb .lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hb .lab small { color: var(--text-secondary); margin-left: 6px; }
+  .hb .track { height: 14px; background: var(--wash); border-radius: 4px; overflow: hidden; display: flex; }
+  .hb .track div { height: 100%; }
+  .hb .track div + div { border-left: 2px solid var(--surface-1); }
+  .hb .val { text-align: right; font-variant-numeric: tabular-nums; }
+  .hb .val small { color: var(--text-secondary); margin-left: 6px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--grid); }
+  .kpis > div { padding: 14px 18px; border-right: 1px solid var(--grid); }
+  .kpis > div:last-child { border-right: 0; }
+  .kpis .l { color: var(--text-secondary); font-size: 12px; }
+  .kpis .v { font-size: 22px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpis .d { color: var(--text-secondary); font-size: 12px; margin-top: 3px; }
+  @media (max-width: 1000px) { .kpis { grid-template-columns: 1fr 1fr; } .hb { grid-template-columns: 140px 1fr 120px; } }
+  /* narrow: name and value on one line, the bar below them */
+  @media (max-width: 600px) { .hb { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; } .hb .track { grid-column: 1 / -1; grid-row: 2; } }
+</style>
+<link rel="stylesheet" href="ui/filters.css">
+<link rel="stylesheet" href="ui/brand.css">
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <header>
+    <a class="brand" href="summary.html" aria-label="Fluid, back to Summary"><svg viewBox="0 0 85 24" fill="currentColor" aria-hidden="true"><path d="M16.0884 9.36535C16.4088 9.16266 16.6029 9.30404 16.685 9.6289C17.5263 12.9567 14.9498 14.8341 11.5837 14.8341C8.21757 14.8341 4.8913 15.0092 3.61632 18.4797C3.07619 19.95 3.3019 21.8941 4.03536 23.7419C4.09375 23.889 3.96721 24.0388 3.81717 23.9909C3.35236 23.8426 2.53222 23.5244 1.89037 22.9718C0.565537 21.831 -0.395451 19.6 0.161035 17.1515C1.16429 12.7373 4.94959 11.0407 9.7748 10.6437C12.1476 10.4486 14.4 10.4335 16.0884 9.36535Z"/><path d="M18.1427 0.109888C18.4362 -0.330085 19.7599 0.526463 18.9309 3.12586C17.0141 9.13626 10.4069 7.83996 6.49772 8.64066C5.08396 8.93023 3.55931 9.47213 2.54693 10.2733C2.31757 10.4548 2.07799 10.4272 1.9728 10.2733C1.66228 9.81906 1.47712 9.13934 1.4772 8.562C1.48301 3.78255 7.53317 4.44042 10.6614 3.97285C13.7735 3.507 15.977 2.53159 18.1427 0.109888Z"/><g transform="translate(25 0) scale(1.25)"><path d="M40.8579 19.2C39.6331 19.2 38.5549 18.9068 37.6233 18.3203C36.6917 17.7338 35.9672 16.923 35.4496 15.888C34.9493 14.8358 34.6992 13.6542 34.6992 12.3432C34.6992 10.9805 34.9752 9.78161 35.5273 8.74662C36.0793 7.69439 36.8384 6.88365 37.8044 6.3144C38.7878 5.74516 39.9005 5.46054 41.1426 5.46054C42.6779 5.46054 44.1874 5.90041 45.6711 6.78015V0.285601H48V18.9154H46.0333L45.8263 17.5181C44.1529 18.6394 42.4968 19.2 40.8579 19.2ZM37.0799 12.3432C37.0799 13.8094 37.468 14.9738 38.2443 15.8363C39.0379 16.6988 40.1334 17.13 41.5307 17.13C42.9626 17.13 44.3427 16.5953 45.6711 15.5258V8.82425C45.0328 8.41025 44.36 8.09113 43.6526 7.86689C42.9453 7.64264 42.238 7.53051 41.5307 7.53051C40.1679 7.53051 39.081 7.95313 38.2702 8.79837C37.4767 9.64361 37.0799 10.8252 37.0799 12.3432Z"/><path d="M30.2355 18.916V5.77101H32.5645V18.916H30.2355ZM31.4 3.36454C30.917 3.36454 30.5288 3.22653 30.2355 2.95052C29.9423 2.67451 29.7956 2.32087 29.7956 1.88961C29.7956 1.44109 29.9423 1.07883 30.2355 0.802816C30.5288 0.526806 30.917 0.388801 31.4 0.388801C31.8831 0.388801 32.2712 0.526806 32.5645 0.802816C32.8578 1.07883 33.0044 1.44109 33.0044 1.88961C33.0044 2.32087 32.8578 2.67451 32.5645 2.95052C32.2712 3.22653 31.8831 3.36454 31.4 3.36454Z"/><path d="M18.2149 5.7696V13.817C18.2149 14.8693 18.4995 15.6887 19.0689 16.2752C19.6382 16.8618 20.3886 17.155 21.3202 17.155C22.7694 17.155 24.2358 16.5426 25.7194 15.3178V5.7696H28.0484V18.9146H25.9523L25.7712 17.2585C24.2185 18.5523 22.5537 19.1992 20.7768 19.1992C19.8452 19.1992 19.0085 19.0009 18.2666 18.6041C17.5421 18.2073 16.9641 17.6122 16.5328 16.8186C16.1015 16.0251 15.8859 15.0677 15.8859 13.9464V5.7696H18.2149Z"/><path d="M11.5145 18.9163V0.285601H13.8435V18.9163H11.5145Z"/><path d="M2.82067 18.9153V7.73692H0V5.77034H2.82067V4.96819C2.82067 3.31213 3.20021 2.07008 3.95929 1.24205C4.73562 0.414016 5.90875 0 7.47866 0C8.11698 0 8.80705 0.0690026 9.54888 0.207007V2.32884C8.87606 2.13908 8.27225 2.0442 7.73744 2.0442C6.77134 2.0442 6.09852 2.27709 5.71898 2.74285C5.33944 3.20862 5.14967 3.96765 5.14967 5.01994V5.77034H9.41949V7.73692H5.14967V18.9153H2.82067Z"/></g></svg></a>
+    <div>
+      <h1>FLUID governance</h1>
+      <p class="sub">FLUID governance</p>
+    </div>
+  </header>
+  <nav class="tabs"><a href="summary.html">Summary</a><a href="lending.html">Lending</a><a href="vaults.html">Vaults</a><a href="dex.html">DEX</a><a href="liquidations.html">Liquidations</a><a href="financials.html">Financials</a><a class="on" aria-current="true" href="token.html">FLUID</a></nav>
+  <div class="subnav"><a href="token.html">Overview</a><a class="on" aria-current="page" href="governance.html">Governance</a></div>
+
+  <div class="filters">
+    <label for="f-range">Period</label>
+    <select id="f-range">
+      <option value="90">Last 90 days</option>
+      <option value="365" selected>Last 12 months</option>
+      <option value="730">Last 2 years</option>
+      <option value="all">All time</option>
+    </select>
+    <span class="meta" id="meta"></span>
+  </div>
+
+  <section class="card">
+    <div class="card-h"><h2>Governance activity</h2><span class="hint" id="act-hint"></span></div>
+    <div class="kpis" id="act-kpis"></div>
+    <div class="mtabs" id="act-tab"><button data-v="voters" class="on">Top voters</button><button data-v="power">Voting power</button></div>
+    <div class="controls" id="act-controls"></div>
+    <div class="card-b" id="act-chart"></div>
+    <div class="legend" id="act-legend"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><h2>Governor Bravo</h2><span class="hint" id="gov-hint"></span>
+      <input type="search" id="gq" aria-label="Search proposals" placeholder="Search proposals" style="margin-left:auto">
+      <div class="seg" id="g-tag"><button data-v="all" class="on">All</button><button data-v="buyback">Buyback</button><button data-v="token">Token</button><button data-v="treasury">Treasury</button><button data-v="rewards">Rewards</button></div>
+    </div>
+    <div id="gov-params"></div>
+    <div class="scroll"><table id="t-gov"></table></div>
+    <div class="pager" id="p-gov"></div>
+  </section>
+
+  <div class="notes" id="notes"></div><div class="notes"><a href="methodology.html#m-governance">How these figures are computed →</a></div>
+</div>
+<div class="tip" id="tip"></div>
+</div>
+
+<script src="ui/chain.js"></script>
+<script src="ui/filters.js"></script>
+<script>
+"use strict";
+const CHAIN = FluidChain.id; // validated by ui/chain.js (unknown ids fall back to Ethereum)
+const BASE = `../data/${CHAIN}/`;
+const EXPLORER = FluidChain.explorer;
+const DAY = 86400;
+const PAGE = 15;
+
+let T = null; // token.json
+const state = { range: "365", tab: "voters", top: 20, gTag: "all", gq: "", gPage: 0 };
+
+// ---------- formatting ----------
+function usd(v) {
+  if (v == null || !isFinite(v)) return "–";
+  const a = Math.abs(v), s = v < 0 ? "−$" : "$";
+  if (a >= 1e9) return s + (a / 1e9).toFixed(2) + "B";
+  if (a >= 1e6) return s + (a / 1e6).toFixed(2) + "M";
+  if (a >= 1e3) return s + (a / 1e3).toFixed(1) + "K";
+  if (a >= 1) return s + a.toFixed(2);
+  return s + a.toFixed(a > 0 ? 4 : 0);
+}
+function num(v) {
+  if (v == null || !isFinite(v)) return "–";
+  const a = Math.abs(v), s = v < 0 ? "−" : "";
+  if (a >= 1e9) return s + (a / 1e9).toFixed(2) + "B";
+  if (a >= 1e6) return s + (a / 1e6).toFixed(2) + "M";
+  if (a >= 1e3) return s + (a / 1e3).toFixed(1) + "K";
+  if (a >= 1) return s + a.toFixed(2).replace(/\.00$/, "");
+  return a ? s + a.toPrecision(3) : "0";
+}
+const pct = (v, d = 2) => v == null || !isFinite(v) ? "–" : v.toFixed(d).replace("-", "−") + "%"; // typographic minus, like usd()
+const short = a => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
+const dateStr = ts => ts ? new Date(ts * 1000).toISOString().slice(0, 10) : "–";
+const css = name => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(name).trim();
+function el(tag, attrs = {}, text) {
+  const ns = ["svg","g","rect","line","path","text","circle","polyline"].includes(tag) ? "http://www.w3.org/2000/svg" : null;
+  const e = ns ? document.createElementNS(ns, tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+}
+const link = (href, text) => el("a", { href, target: "_blank", rel: "noopener" }, text);
+const txLink = tx => link(`${EXPLORER}/tx/${tx}`, short(tx));
+const addrLink = (a, text) => link(`${EXPLORER}/address/${a}`, text || short(a));
+const sum = (arr, f) => arr.reduce((s, x) => s + (f(x) || 0), 0);
+function td(text, cls) { return el("td", cls ? { class: cls } : {}, text); }
+function tdNode(node, cls) { const t = el("td", cls ? { class: cls } : {}); t.append(node); return t; }
+function rangeStart() { return state.range === "all" ? 0 : state.range === "custom" ? state.from : Date.now() / 1000 - Number(state.range) * DAY; }
+function rangeEnd() { return state.range === "custom" ? state.to : Infinity; }
+const rangeLabel = () => ({ "90": "last 90 days", "365": "last 12 months", "730": "last 2 years", all: "all time" })[state.range];
+
+// ---------- tooltip ----------
+const tip = document.getElementById("tip");
+function showTip(evt, title, rows, total) {
+  tip.replaceChildren(el("div", { class: "t" }, title));
+  for (const r of rows) {
+    const row = el("div", { class: "r" });
+    const k = el("i", { class: "k" }); k.style.background = r.color;
+    row.append(k, el("b", {}, r.value), el("span", {}, r.label));
+    tip.append(row);
+  }
+  if (total) { const t = el("div", { class: "r tot" }); t.append(el("b", {}, total.value), el("span", {}, total.label)); tip.append(t); }
+  tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = evt.clientX + 14, y = evt.clientY + 14;
+  if (x + w > innerWidth - 8) x = evt.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = evt.clientY - h - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+
+
+// ---------- data ----------
+const VOTED = new Set(["Active", "Defeated", "Succeeded", "Queued", "Expired", "Executed"]);
+/** Proposals created in the period that went to a vote. */
+function periodProposals() {
+  const t0 = rangeStart(), t1 = rangeEnd();
+  return T.governance.proposals.filter(p => p.created_ts >= t0 && p.created_ts < t1 && VOTED.has(p.state));
+}
+let LABELS = null;
+function labelOf(a) {
+  if (!LABELS) {
+    LABELS = new Map();
+    for (const h of T.holders) if (h.kind !== "eoa") LABELS.set(h.address, h.label);
+    for (const d of T.governance.delegates || []) if (d.label) LABELS.set(d.address, d.label);
+    LABELS.set(T.addresses.treasury, "DAO treasury"); LABELS.set(T.addresses.foundation, "Foundation wallet");
+  }
+  return LABELS.get(a) || null;
+}
+const powerOf = (() => { let m = null; return a => { if (!m) m = new Map((T.governance.delegates || []).map(d => [d.address, d])); return m.get(a); }; })();
+/** Per voter over the period: proposals voted, FLUID cast on average, share for/against/abstain. */
+function voterStats() {
+  const ps = periodProposals(), ids = new Set(ps.map(p => p.id));
+  const by = new Map();
+  for (const v of T.governance.votes || []) {
+    if (!ids.has(v.proposal)) continue;
+    const e = by.get(v.voter) || { voter: v.voter, n: 0, cast: 0, sup: [0, 0, 0] };
+    e.n++; e.cast += v.votes; e.sup[v.support] = (e.sup[v.support] || 0) + 1; by.set(v.voter, e);
+  }
+  return { total: ps.length, list: [...by.values()].map(e => ({ ...e, part: ps.length ? e.n / ps.length : 0, avg: e.cast / e.n })) };
+}
+
+// ---------- governance activity ----------
+function renderKpis() {
+  const gv = T.governance, ps = periodProposals(), st = voterStats();
+  const cast = ps.map(p => p.for_votes + p.against_votes + p.abstain_votes);
+  const avg = cast.length ? sum(cast, x => x) / cast.length : 0;
+  const dels = gv.delegates || [], totalPower = sum(dels, d => d.votes);
+  const top5 = sum(dels.slice(0, 5), d => d.votes);
+  const host = document.getElementById("act-kpis"); host.replaceChildren();
+  const k = (l, v, d) => { const x = el("div"); x.append(el("div", { class: "l" }, l), el("div", { class: "v" }, v), el("div", { class: "d" }, d)); host.append(x); };
+  k("Proposals voted", String(ps.length), `${ps.filter(p => p.state === "Executed").length} executed · ${ps.filter(p => p.state === "Defeated").length} defeated · ${ps.filter(p => p.against_votes > 0).length} with votes against`);
+  k("Distinct voters", String(st.list.length), `${st.list.filter(v => v.part >= 0.5).length} voted on at least half of the proposals`);
+  k("Average votes cast", num(avg) + " FLUID", `${gv.quorum_votes ? (avg / gv.quorum_votes).toFixed(1) : "–"}× the ${num(gv.quorum_votes)} quorum`);
+  k("Delegated voting power", num(totalPower) + " FLUID", `${pct(totalPower / T.supply.total_supply * 100, 1)} of the supply · top 5 hold ${pct(top5 / totalPower * 100, 0)}`);
+  document.getElementById("act-hint").textContent = `Voting power at block ${T.block.toLocaleString("en-US")}`;
+}
+function topControls() {
+  const host = document.getElementById("act-controls"); host.replaceChildren();
+  const seg = el("div", { class: "seg" });
+  for (const n of [10, 20, 50]) {
+    const b = el("button", { "data-v": n }, "Top " + n); if (state.top === n) b.classList.add("on");
+    b.addEventListener("click", () => { state.top = n; renderActivity(); }); seg.append(b);
+  }
+  host.append(seg);
+}
+function bars(rows, segsOf, valOf, tipOf, max) {
+  const host = document.getElementById("act-chart"); host.replaceChildren();
+  if (!rows.length) { host.append(el("div", { class: "empty" }, "No votes in this period")); return; }
+  for (const r of rows) {
+    const row = el("div", { class: "hb" }), lab = el("div", { class: "lab" }), name = labelOf(r.address);
+    lab.append(addrLink(r.address, name || short(r.address)));
+    if (name) lab.append(el("small", {}, short(r.address)));
+    const tr = el("div", { class: "track" });
+    for (const [v, c] of segsOf(r)) { if (v <= 0) continue; const d = el("div"); d.style.width = (v / max * 100) + "%"; d.style.background = css(c); tr.append(d); }
+    const val = el("div", { class: "val" }); val.innerHTML = valOf(r);
+    row.append(lab, tr, val);
+    row.addEventListener("pointermove", evt => showTip(evt, name ? `${name} · ${short(r.address)}` : r.address, tipOf(r)));
+    row.addEventListener("pointerleave", hideTip);
+    row.addEventListener("focusin", () => { const b = tr.getBoundingClientRect(); showTip({ clientX: b.left + b.width / 2, clientY: b.top }, name ? `${name} · ${short(r.address)}` : r.address, tipOf(r)); });
+    row.addEventListener("focusout", hideTip);
+    host.append(row);
+  }
+}
+function legend(items) {
+  const lg = document.getElementById("act-legend"); lg.replaceChildren();
+  for (const [c, l] of items) { const s = el("span"); const i = el("i"); i.style.background = css(c); s.append(i, document.createTextNode(l)); lg.append(s); }
+}
+function renderActivity() {
+  topControls();
+  if (state.tab === "voters") {
+    const st = voterStats();
+    const rows = st.list.sort((a, b) => b.part - a.part || b.cast - a.cast).slice(0, state.top).map(v => ({ ...v, address: v.voter }));
+    bars(rows, r => [[r.sup[1] / st.total, "--s6"], [r.sup[0] / st.total, "--critical"], [r.sup[2] / st.total, "--other"]],
+      r => `<b>${pct(r.part * 100, 0)}</b><small>${r.n} / ${st.total}</small>`,
+      r => {
+        const p = powerOf(r.address);
+        return [
+          { color: css("--s6"), value: String(r.sup[1]), label: "voted for" },
+          { color: css("--critical"), value: String(r.sup[0]), label: "voted against" },
+          { color: css("--other"), value: String(r.sup[2]), label: "abstained" },
+          { color: "transparent", value: num(r.avg), label: "FLUID cast per vote, on average" },
+          { color: "transparent", value: p ? num(p.votes) : "0", label: "voting power now" },
+        ];
+      }, 1);
+    legend([["--s6", "For"], ["--critical", "Against"], ["--other", "Abstain"]]);
+    document.getElementById("act-legend").append(el("span", { class: "muted" }, `· bar = share of the ${st.total} proposals voted on`));
+  } else {
+    const dels = (T.governance.delegates || []).slice(0, state.top);
+    const own = d => d.self_delegated ? Math.min(d.balance, d.votes) : 0;
+    const max = Math.max(...dels.map(d => d.votes), 1), total = sum(T.governance.delegates || [], d => d.votes);
+    const voted = new Set((T.governance.votes || []).map(v => v.voter));
+    bars(dels, d => [[own(d), "--s1"], [d.votes - own(d), "--s7"]],
+      d => `<b>${num(d.votes)}</b><small>${pct(d.votes / total * 100, 1)}</small>`,
+      d => [
+        { color: css("--s1"), value: num(own(d)), label: "owned FLUID (self-delegated)" },
+        { color: css("--s7"), value: num(d.votes - own(d)), label: `delegated by ${d.delegators} address${d.delegators === 1 ? "" : "es"}` },
+        { color: "transparent", value: num(d.balance), label: d.self_delegated ? "balance" : "balance, not self-delegated: not counted" },
+        { color: "transparent", value: voted.has(d.address) ? "Yes" : "Never", label: "has voted" },
+      ], max);
+    legend([["--s1", "Owned FLUID"], ["--s7", "Delegated voting power"]]);
+    document.getElementById("act-legend").append(el("span", { class: "muted" }, `· current voting power (getCurrentVotes) · ${pct(total / T.supply.total_supply * 100, 1)} of the supply is delegated to these ${T.governance.delegates.length} addresses`));
+  }
+}
+
+// ---------- Governor Bravo ----------
+function pager(host, page, pages, go, count) {
+  host.replaceChildren();
+  if (pages <= 1) { if (count != null) host.append(el("span", {}, `${count} rows`)); return; }
+  const prev = el("button", {}, "‹ Prev"), next = el("button", {}, "Next ›");
+  prev.disabled = page === 0; next.disabled = page >= pages - 1;
+  prev.onclick = () => go(page - 1); next.onclick = () => go(page + 1);
+  host.append(el("span", {}, `${count} rows · page ${page + 1} / ${pages}`), prev, next);
+}
+function table(id, cols, rows, pagerId, pageKey) {
+  const t = document.getElementById(id); t.replaceChildren();
+  const h = el("tr"); for (const c of cols) h.append(el("th", { class: c.n ? "n" : "" }, c.h));
+  t.append(el("thead")); t.tHead.append(h);
+  const tb = el("tbody"); t.append(tb);
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE));
+  state[pageKey] = Math.min(state[pageKey], pages - 1);
+  const list = rows.slice(state[pageKey] * PAGE, (state[pageKey] + 1) * PAGE);
+  pager(document.getElementById(pagerId), state[pageKey], pages, p => { state[pageKey] = p; table(id, cols, rows, pagerId, pageKey); }, rows.length);
+  if (!list.length) { const tr = el("tr"); tr.append(el("td", { colspan: cols.length, class: "empty" }, "Nothing to show")); tb.append(tr); }
+  for (const r of list) { const tr = el("tr"); for (const c of cols) { const v = c.v(r); tr.append(v instanceof Node ? tdNode(v, c.n ? "n" : c.cls) : td(v, c.n ? "n" : c.cls)); } tb.append(tr); }
+}
+const STATE_BADGE = { Executed: "b-green", Active: "b-blue", Pending: "b-blue", Queued: "b-blue", Succeeded: "b-blue", Defeated: "b-red", Canceled: "b-grey", Expired: "b-grey" };
+function renderGovernance() {
+  const gv = T.governance;
+  document.getElementById("gov-hint").textContent = `${short(T.addresses.governor)} · ${gv.proposal_count} proposals`;
+  const host = document.getElementById("gov-params"); host.replaceChildren();
+  const grid = el("div", { class: "grid2", style: "gap:0;border-bottom:1px solid var(--grid)" });
+  const left = el("div"), right = el("div");
+  const krow = (parent, l, d, v) => { const r = el("div", { class: "krow" }), L = el("div", { class: "l" }, l); L.append(el("small", {}, d)); r.append(L, el("div", { class: "v" }, v)); parent.append(r); };
+  krow(left, "Quorum", `${pct(gv.quorum_votes / T.supply.total_supply * 100, 0)} of the supply must vote for`, `${num(gv.quorum_votes)} FLUID`);
+  krow(left, "Proposal threshold", "voting power needed to submit a proposal", `${num(gv.proposal_threshold)} FLUID`);
+  krow(right, "Voting period", `delay ${gv.voting_delay_blocks.toLocaleString("en-US")} blocks before voting starts`, `${gv.voting_period_blocks.toLocaleString("en-US")} blocks (~${(gv.voting_period_blocks * 12 / DAY).toFixed(0)} days)`);
+  krow(right, "Timelock delay", `Timelock ${short(T.addresses.timelock)} executes passed proposals`, `${(gv.timelock_delay_s / 3600).toFixed(0)} h`);
+  grid.append(left, right); host.append(grid);
+  const q = state.gq.toLowerCase();
+  const rows = gv.proposals.filter(p => (state.gTag === "all" || p.tags.includes(state.gTag)) && (!q || p.title.toLowerCase().includes(q) || String(p.id) === q))
+    .sort((a, b) => b.id - a.id);
+  const voters = new Map(); for (const v of gv.votes || []) voters.set(v.proposal, (voters.get(v.proposal) || 0) + 1);
+  table("t-gov", [
+    { h: "#", v: r => String(r.id) },
+    { h: "Proposal", cls: "wrap", v: r => link(`https://gov.fluid.io/`, r.title || "(no title)") },
+    { h: "State", v: r => el("span", { class: "badge " + (STATE_BADGE[r.state] || "b-grey") }, r.state) },
+    { h: "Created", v: r => dateStr(r.created_ts) },
+    { h: "Votes (for / against / abstain)", v: r => {
+        const tot = r.for_votes + r.against_votes + r.abstain_votes, s = el("span", { style: "display:flex;gap:8px;align-items:center" });
+        const bar = el("div", { class: "vote" });
+        for (const [v, c] of [[r.for_votes, "--s6"], [r.against_votes, "--critical"], [r.abstain_votes, "--other"]]) { const d = el("div"); d.style.width = (tot ? v / tot * 100 : 0) + "%"; d.style.background = css(c); bar.append(d); }
+        s.append(bar, document.createTextNode(`${num(r.for_votes)} / ${num(r.against_votes)} / ${num(r.abstain_votes)}`)); return s; } },
+    { h: "Voters", n: 1, v: r => voters.has(r.id) ? String(voters.get(r.id)) : "–" },
+    { h: "vs quorum", n: 1, v: r => (r.for_votes / gv.quorum_votes).toFixed(1) + "×" },
+    { h: "Tags", v: r => { const s = el("span"); for (const t of r.tags) s.append(el("span", { class: "pill" }, t)); return s; } },
+  ], rows, "p-gov", "gPage");
+}
+
+// ---------- wiring ----------
+function bindSeg(id, key, after) {
+  const host = document.getElementById(id);
+  host.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    for (const x of host.querySelectorAll("button")) x.classList.toggle("on", x === b);
+    state[key] = b.dataset.v; after();
+  });
+}
+async function main() {
+  try {
+    const r = await fetch(BASE + "token.json", { cache: "no-store" }); if (!r.ok) throw new Error(r.status); T = await r.json();
+  } catch (e) {
+    document.querySelector(".wrap").append(el("div", { class: "empty" }, `Could not load token.json (${e.message}). Run \`cargo run --release -- token\` in fluid-collector, then serve the project folder over HTTP.`));
+    return;
+  }
+  document.getElementById("meta").textContent = `Block ${T.block.toLocaleString("en-US")} · ${new Date(T.generated_at * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  if (!T.governance.votes) document.getElementById("notes").append(el("p", {}, "token.json has no votes or delegates yet: rerun `cargo run --release -- token`."));
+  const props = T.governance.proposals;
+  FluidUI.rangePicker(document.getElementById("f-range"), {
+    min: () => props.length ? Math.min(...props.map(p => p.created_ts).filter(Boolean)) : null,
+    onChange: v => { state.range = v.range; state.from = v.from; state.to = v.to; renderKpis(); renderActivity(); },
+  });
+  FluidUI.timeSlider(document.getElementById("act-chart"), { sum: true, series: () => props.filter(p => p.created_ts).map(p => [p.created_ts, 1]) });
+  bindSeg("act-tab", "tab", renderActivity);
+  bindSeg("g-tag", "gTag", () => { state.gPage = 0; renderGovernance(); });
+  document.getElementById("gq").addEventListener("input", e => { state.gq = e.target.value; state.gPage = 0; renderGovernance(); });
+  renderKpis(); renderActivity(); renderGovernance();
+}
+main();
+</script>
+</body>
+</html>
