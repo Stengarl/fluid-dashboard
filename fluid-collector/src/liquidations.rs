@@ -478,7 +478,15 @@ pub async fn run(
     // 1. Vaults (on-chain, complete list) and DEX share composition.
     eprintln!("[1/5] vaults and DEX data at block {block}…");
     let vault_res = VaultResolverJ::new(res.vault, provider);
-    let all = vault_res.getVaultsEntireData_1().block(at).call().await.context("VaultResolver.getVaultsEntireData")?;
+    let all = async {
+        // In chunks: with ~190 vaults the single call exceeds the 50M eth_call gas cap of publicnode.
+        let addrs = vault_res.getAllVaultsAddresses().block(at).call().await.context("VaultResolver.getAllVaultsAddresses")?;
+        let mut all = Vec::new();
+        for chunk in addrs.chunks(40) {
+            all.extend(vault_res.getVaultsEntireData_0(chunk.to_vec()).block(at).call().await.context("VaultResolver.getVaultsEntireData")?);
+        }
+        anyhow::Ok(all)
+    }.await?;
     let mut vaults = Vec::new();
     for v in all {
         let c = &v.constantVariables;

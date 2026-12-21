@@ -448,8 +448,15 @@ pub async fn run(
     let mut tokens = Tokens { provider, api: api_snap.token_index(), native_symbol: cfg.native_symbol, map: BTreeMap::new() };
 
     let vault_res = VaultResolverJ::new(res.vault, provider);
-    let all_vaults =
-        vault_res.getVaultsEntireData_1().block(at).call().await.context("VaultResolver.getVaultsEntireData")?;
+    let all_vaults = async {
+        // In chunks: with ~190 vaults the single call exceeds the 50M eth_call gas cap of publicnode.
+        let addrs = vault_res.getAllVaultsAddresses().block(at).call().await.context("VaultResolver.getAllVaultsAddresses")?;
+        let mut all = Vec::new();
+        for chunk in addrs.chunks(40) {
+            all.extend(vault_res.getVaultsEntireData_0(chunk.to_vec()).block(at).call().await.context("VaultResolver.getVaultsEntireData")?);
+        }
+        anyhow::Ok(all)
+    }.await?;
     let dex_res = DexResolverJ::new(res.dex, provider);
     let dexes = dex_res.getAllDexEntireDatas().block(at).call().await.context("DexResolver.getAllDexEntireDatas")?;
     // DexResolver reserves are in native token decimals; shares have 18 decimals.

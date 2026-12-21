@@ -127,7 +127,7 @@ jobs:
         if: always() && env.COLLECT == 'true'
         working-directory: data
         run: |
-          find . -path ./.git -prune -o \( -name 'snapshot-*.json' -o -name '*.log' \) -type f -print -delete
+          find . -type f -not -path './.git/*' \( -name 'snapshot-*.json' -o -name '*.log' \) -print -delete
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan refreshed

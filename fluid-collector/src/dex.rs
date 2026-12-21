@@ -263,11 +263,19 @@ pub async fn run(
     let vault_res = VaultResolverJ::new(res.vault, provider);
     let (dexes, vaults, api_snap) = tokio::join!(
         async { dex_res.getAllDexEntireDatas().block(at).call().await },
-        async { vault_res.getVaultsEntireData_1().block(at).call().await },
+        async {
+            // In chunks: with ~190 vaults the single call exceeds the 50M eth_call gas cap of publicnode.
+            let addrs = vault_res.getAllVaultsAddresses().block(at).call().await.context("VaultResolver.getAllVaultsAddresses")?;
+            let mut all = Vec::new();
+            for chunk in addrs.chunks(40) {
+                all.extend(vault_res.getVaultsEntireData_0(chunk.to_vec()).block(at).call().await.context("VaultResolver.getVaultsEntireData")?);
+            }
+            anyhow::Ok(all)
+        },
         api::fetch(http, chain_id)
     );
     let dexes = dexes.context("DexResolver.getAllDexEntireDatas")?;
-    let vaults = vaults.context("VaultResolver.getVaultsEntireData")?;
+    let vaults = vaults?;
     let api_snap = api_snap.context("Fluid API")?;
     let api_tokens = api_snap.token_index();
     let api_dex: HashMap<String, &api::Dex> = api_snap.dexes.iter().map(|d| (d.address.to_lowercase(), d)).collect();
