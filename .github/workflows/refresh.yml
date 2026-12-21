@@ -35,6 +35,8 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 340
+    outputs:
+      uploaded: ${{ steps.upload.outcome == 'success' }}
     env:
       COLLECT: ${{ github.event_name != 'push' }}
     steps:
@@ -86,24 +88,45 @@ jobs:
         working-directory: fluid-collector
         run: cargo build --release --locked
 
-      - name: Collect
+      # Ethereum and Arbitrum run side by side (different RPCs), Jupiter Lend after them: its event
+      # cache is large and the three together may not fit in the runner's memory. Logs stream with
+      # a chain prefix; a [res] line every minute shows memory and disk.
+      - name: Collect Ethereum and Arbitrum
         if: env.COLLECT == 'true'
         env:
-          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
           ETH_RPC_URL: ${{ secrets.ETH_RPC_URL }}
           ARB_RPC_URL: ${{ secrets.ARB_RPC_URL }}
           CHAINS: ${{ github.event.inputs.chains || 'eth arb sol' }}
           STATUS_FILE: ${{ runner.temp }}/status.txt
         run: |
-          : > "$STATUS_FILE"
+          touch "$STATUS_FILE"
+          (while sleep 60; do echo "[res] $(free -m | awk '/Mem:/{print "mem used " $3 " / " $2 " MB"}'), $(df -h . | awk 'NR==2{print $4 " disk free"}')"; done) &
+          mon=$!
           pids=()
           for c in $CHAINS; do
-            case $c in eth|arb|sol) ;; *) echo "::error::unknown chain $c"; continue ;; esac
-            scripts/collect.sh "$c" > "$RUNNER_TEMP/$c.log" 2>&1 &
+            case $c in eth|arb) ;; *) continue ;; esac
+            scripts/collect.sh "$c" 2>&1 | sed -u "s/^/[$c] /" &
             pids+=($!)
           done
-          wait "${pids[@]}"
-          for c in $CHAINS; do [ -f "$RUNNER_TEMP/$c.log" ] && cat "$RUNNER_TEMP/$c.log"; done
+          [ ${#pids[@]} -eq 0 ] || wait "${pids[@]}"
+          kill $mon
+
+      - name: Collect Jupiter Lend
+        if: always() && env.COLLECT == 'true' && contains(github.event.inputs.chains || 'eth arb sol', 'sol')
+        env:
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+          STATUS_FILE: ${{ runner.temp }}/status.txt
+        run: |
+          (while sleep 60; do echo "[res] $(free -m | awk '/Mem:/{print "mem used " $3 " / " $2 " MB"}'), $(df -h . | awk 'NR==2{print $4 " disk free"}')"; done) &
+          mon=$!
+          scripts/collect.sh sol
+          kill $mon
+
+      - name: Step summary
+        if: always() && env.COLLECT == 'true'
+        env:
+          STATUS_FILE: ${{ runner.temp }}/status.txt
+        run: |
           {
             echo "### Collector steps"
             echo
@@ -143,13 +166,14 @@ jobs:
         if: always()
 
       - uses: actions/upload-pages-artifact@v3
+        id: upload
         if: always()
         with:
           path: site
 
   deploy:
     needs: refresh
-    if: always() && needs.refresh.result != 'cancelled'
+    if: always() && needs.refresh.outputs.uploaded == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
