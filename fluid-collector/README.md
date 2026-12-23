@@ -108,6 +108,18 @@ Writes `data/<chainId>/dex.json` (current state) and `data/<chainId>/dex-history
 - **Depth** (computed in the page): constant product on the imaginary reserves of the collateral and the debt pools, capped by their real reserves. Liquidity Layer limits (withdrawable / borrowable) can cap it further.
 - Build in a separate target dir (`--target-dir target-dex`) if another collector is running: a running `fluid-collector.exe` locks `target/`.
 
+## Gas costs (English)
+
+```powershell
+cargo run --release -- gas
+```
+
+Run after `liquidations` and `dex`, whose files it reads. Not available for Jupiter Lend: the cached Solana events carry no fee.
+
+- **Liquidations**: `eth_getTransactionReceipt` for every liquidation transaction (batches of 50 on the archive RPC, saved every 2,000), written to `events[].gas` in `liquidations.json`: gas used and price of the whole transaction, `n` liquidations in it, and `usd`, this liquidation's share. Later `liquidations` runs keep the field, so only new events are read.
+- **Swaps**: `dex-gas.json`, a sample: one 20-minute window every 18 hours since the first DEX, at most 10 transactions per window, one per pool in turn. Saved every 100 windows, so an interrupted run resumes.
+- Receipts do not show direct payments to block builders, which liquidation bots use on Ethereum: the bonus net of gas is an upper bound.
+
 ## DEX positions and P&L (English)
 
 ```powershell

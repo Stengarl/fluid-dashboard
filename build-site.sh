@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 OUT=site
-FILES="latest.json lending.json lending-history.json dex.json dex-history.json dex-v2.json
+FILES="latest.json lending.json lending-history.json dex.json dex-history.json dex-gas.json dex-v2.json
 dex-pool-days.json dex-positions.json financials.json token.json liquidations.json
 vaults.json vaults-flows.json"
 

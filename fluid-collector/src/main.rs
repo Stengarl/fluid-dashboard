@@ -1,6 +1,6 @@
 //! Collecteur Fluid : prend un snapshot hybride (API REST + resolvers on-chain) et l'écrit en JSON.
 //!
-//! Usage : `cargo run --release -- [liquidations|financials|lending|dex|dex-positions|dex-v2|token|vaults] [--chain 1|42161] [--rpc URL] [--logs-rpc URL] [--archive-rpc URL] [--out ../data]`
+//! Usage : `cargo run --release -- [liquidations|financials|lending|dex|dex-positions|dex-v2|token|vaults|gas] [--chain 1|42161] [--rpc URL] [--logs-rpc URL] [--archive-rpc URL] [--out ../data]`
 //! No subcommand: general snapshot. `liquidations`: liquidation history and open positions
 //! (see `liquidations.rs`), written to `<out>/<chainId>/liquidations.json`. `financials`: revenue, expenses,
 //! treasury flows and holdings (see `financials.rs`), written to `<out>/<chainId>/financials.json`. `lending`: fTokens,
@@ -9,7 +9,8 @@
 //! positions on the DEXes (see `dex_positions.rs`), written to `<out>/<chainId>/dex-positions.json`. `dex-v2`: the D3/D4
 //! concentrated-liquidity pools of DEX v2 (see `dex_v2.rs`), written to `<out>/<chainId>/dex-v2.json`. `token`: the FLUID token
 //! (supply, vesting, treasury flows, emissions, depth, governance; see `token.rs`), written to `<out>/<chainId>/token.json`. `vaults`: every vault's size, limits, rates and carry, oracle
-//! divergence, position health, exit liquidity and flows (see `vaults.rs`), written to `<out>/<chainId>/vaults.json`.
+//! divergence, position health, exit liquidity and flows (see `vaults.rs`), written to `<out>/<chainId>/vaults.json`. `gas`: gas cost of
+//! every liquidation and of a sample of swaps (see `gas.rs`), written to `liquidations.json` and `dex-gas.json`.
 //! L'URL RPC peut aussi venir de la variable d'environnement `RPC_URL`.
 //!
 //! Sortie : `<out>/<chainId>/latest.json` et `<out>/<chainId>/snapshot-<unix_ts>.json`.
@@ -21,6 +22,7 @@ mod dex;
 mod dex_v2;
 mod dex_positions;
 mod financials;
+mod gas;
 mod lending;
 mod liquidations;
 mod onchain;
@@ -46,6 +48,7 @@ struct Args {
     dex_v2: bool,
     token: bool,
     vaults: bool,
+    gas: bool,
     logs_rpc: Option<String>,
     /// Liquidations whose LT → liquidation delay is measured per run (archive calls; results are cached).
     delay_budget: usize,
@@ -76,6 +79,7 @@ fn parse_args() -> Result<Args> {
     let mut dex_positions = false;
     let mut token = false;
     let mut vaults = false;
+    let mut gas = false;
     let mut logs_rpc = None;
     let mut dex_v2 = false;
     let mut delay_budget = 1500;
@@ -91,10 +95,11 @@ fn parse_args() -> Result<Args> {
         Some("dex-positions") => dex_positions = true,
         Some("token") => token = true,
         Some("vaults") => vaults = true,
+        Some("gas") => gas = true,
         Some("dex-v2") => dex_v2 = true,
         _ => {}
     }
-    if liquidations || financials || lending || dex || dex_positions || token || vaults || dex_v2 {
+    if liquidations || financials || lending || dex || dex_positions || token || vaults || dex_v2 || gas {
         it.next();
     }
     while let Some(arg) = it.next() {
@@ -108,14 +113,14 @@ fn parse_args() -> Result<Args> {
                 let _ = liquidations::ARCHIVE_RPC.set(value()?);
             }
             "--delay-budget" => delay_budget = value()?.parse().context("--delay-budget attend un nombre")?,
-            other => bail!("argument inconnu : {other} (attendus : liquidations, financials, lending, dex, dex-positions, dex-v2, token, vaults, --chain, --rpc, --logs-rpc, --archive-rpc, --delay-budget, --out)"),
+            other => bail!("argument inconnu : {other} (attendus : liquidations, financials, lending, dex, dex-positions, dex-v2, token, vaults, gas, --chain, --rpc, --logs-rpc, --archive-rpc, --delay-budget, --out)"),
         }
     }
     let rpc_url = match rpc_url.or_else(|| default_rpc(chain_id).map(str::to_owned)) {
         Some(u) => u,
         None => bail!("pas de RPC public par défaut pour la chaîne {chain_id} : passer --rpc"),
     };
-    Ok(Args { liquidations, financials, lending, dex, dex_positions, dex_v2, token, vaults, logs_rpc, delay_budget, chain_id, rpc_url, out_dir })
+    Ok(Args { liquidations, financials, lending, dex, dex_positions, dex_v2, token, vaults, gas, logs_rpc, delay_budget, chain_id, rpc_url, out_dir })
 }
 
 // ---------- Format de sortie (consommé par le dashboard) ----------
@@ -251,6 +256,9 @@ async fn main() -> Result<()> {
     }
     if args.liquidations {
         return liquidations::run(&http, &provider, args.chain_id, args.logs_rpc, args.delay_budget, &args.out_dir).await;
+    }
+    if args.gas {
+        return gas::run(&http, args.chain_id, args.logs_rpc, &args.out_dir).await;
     }
     if args.financials {
         return financials::run(&http, &provider, args.chain_id, args.logs_rpc, &args.out_dir).await;

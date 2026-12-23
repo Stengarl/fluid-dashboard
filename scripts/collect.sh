@@ -41,6 +41,7 @@ case "$group" in
     step vaults         30m vaults
     step dex            40m dex
     step dex-positions  60m dex-positions
+    step gas            40m gas
     step dex-v2         15m dex-v2
     step financials     40m financials
     step token          40m token
@@ -52,6 +53,7 @@ case "$group" in
     step vaults         30m vaults --chain 42161
     step dex            40m dex --chain 42161
     step dex-positions  60m dex-positions --chain 42161
+    step gas            40m gas --chain 42161
     step financials     40m financials --chain 42161
     step token          40m token --chain 42161
     ;;

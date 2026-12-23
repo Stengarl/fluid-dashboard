@@ -115,6 +115,8 @@
   .b-green { color: var(--s6); background: color-mix(in srgb, var(--s6) 10%, transparent); }
   .b-blue { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
   .b-grey { color: var(--text-secondary); background: var(--wash); border-color: var(--border); }
+  .no-gas [data-gas] { display: none !important; }
+  #ev-body td[data-gas] .usd { display: block; margin-left: 0; }
   .pos { color: var(--s6); } .neg { color: var(--neg-text); }
   .muted { color: var(--text-secondary); }
   .warn { color: var(--neg-text); font-weight: 600; }
@@ -194,6 +196,8 @@
     <div class="krow"><div class="l">Liquidation count<small id="k-count-d"></small></div><div class="v" id="k-count">–</div></div>
     <div class="krow"><div class="l">Debt repaid<small id="k-debt-d"></small></div><div class="v" id="k-debt">–</div></div>
     <div class="krow"><div class="l">Liquidator bonus<small id="k-bonus-d"></small></div><div class="v" id="k-bonus">–</div></div>
+    <div class="krow" data-gas><div class="l">Gas paid<small id="k-gas-d"></small></div><div class="v" id="k-gas">–</div></div>
+    <div class="krow" data-gas><div class="l">Bonus net of gas<small id="k-net-d"></small></div><div class="v" id="k-net">–</div></div>
   </section>
 
   <section class="card">
@@ -202,6 +206,7 @@
       <button data-v="col" class="on">Collateral liquidated</button>
       <button data-v="debt">Debt repaid</button>
       <button data-v="bonus">Liquidator bonus</button>
+      <button data-v="gas" data-gas>Gas paid</button>
       <button data-v="count">Liquidation count</button>
     </div>
     <div class="controls">
@@ -259,7 +264,7 @@
       <div class="panel"><h3>Absorb events</h3><div class="ph"></div><div id="ab-body"></div></div>
     </div>
     <div class="filters" style="padding:0 18px;margin-bottom:10px">
-      <div class="seg" id="ev-filter"><button data-v="" class="on">All</button><button data-v="absorb">With absorb</button><button data-v="low">Bonus below penalty</button><button data-v="blind">Depeg-blind oracle</button><button data-v="slow">Slow (&gt; 10 min)</button></div>
+      <div class="seg" id="ev-filter"><button data-v="" class="on">All</button><button data-v="absorb">With absorb</button><button data-v="low">Bonus below penalty</button><button data-v="blind">Depeg-blind oracle</button><button data-v="slow">Slow (&gt; 10 min)</button><button data-v="gas" data-gas>Bonus below gas</button></div>
       <input type="search" id="ev-search" aria-label="Search vault, token, liquidator or tx" placeholder="Search vault, token, liquidator or tx" style="margin-left:auto;min-width:min(280px, 100%)">
     </div>
     <div class="scroll">
@@ -267,7 +272,7 @@
         <thead><tr id="ev-head">
           <th class="sort desc" data-k="ts">Date</th><th class="sort" data-k="vault">Vault</th>
           <th class="n sort" data-k="col">Collateral seized</th><th class="n sort" data-k="debt">Debt repaid</th>
-          <th class="n sort" data-k="bonus">Bonus (USD)</th><th class="n sort" data-k="eff">Effective bonus</th><th class="n sort" data-k="delay" title="Time from the top tick crossing the liquidation threshold to this liquidation">Delay</th>
+          <th class="n sort" data-k="bonus">Bonus (USD)</th><th class="n sort" data-k="gas" data-gas>Gas</th><th class="n sort" data-k="eff">Effective bonus</th><th class="n sort" data-k="delay" title="Time from the top tick crossing the liquidation threshold to this liquidation">Delay</th>
           <th class="sort" data-k="otype">Oracle</th><th>Outcome</th><th class="sort" data-k="liq">Liquidator</th>
         </tr></thead>
         <tbody id="ev-body"></tbody>
@@ -292,6 +297,7 @@ const SERIES = ["--s1","--s2","--s3","--s4","--s5","--s6","--s7","--s8"];
 const MAX_SERIES = 7; // 7 named series + "Other"
 
 let D = null;               // raw file
+let HAS_GAS = false;        // gas costs collected (not on Jupiter Lend)
 const vaultById = new Map();
 const state = { range: "all", from: null, to: null, col: null, debt: null, vault: null, pair: null, tsMetric: "col", tsMode: "abs", tsGroup: "col", tsGran: "week",
                 bdGroup: "vault", bdPage: 0, rkMode: "abs", rkGroup: "col", rkStep: 1, evPage: 0, evQuery: "",
@@ -432,7 +438,18 @@ function filteredEvents() {
   return D.events.filter(e => inRange(e.ts) && vaultPasses(e.vault_id));
 }
 const bonusOf = e => (e.col_usd != null && e.debt_usd != null) ? e.col_usd - e.debt_usd : null;
+/** Gas cost of a liquidation in USD (its share of the transaction), null when not collected. */
+const gasOf = e => e.gas && e.gas.usd != null ? e.gas.usd : null;
+/** Liquidator bonus minus gas, null when either is unknown. */
+const netOf = e => bonusOf(e) == null || gasOf(e) == null ? null : bonusOf(e) - gasOf(e);
+function medianOf(xs) {
+  const s = xs.slice().sort((a, b) => a - b), n = s.length;
+  return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null;
+}
+const signedUsd = v => v == null ? "–" : (v >= 0 ? "+" : "−") + usd(Math.abs(v));
+const gweiFmt = v => +v.toPrecision(3) + " gwei";
 function metricOf(e, m) {
+  if (m === "gas") return gasOf(e) || 0;
   if (m === "count") return 1;
   if (m === "col") return e.col_usd || 0;
   if (m === "debt") return e.debt_usd || 0;
@@ -576,6 +593,14 @@ function renderKpis(ev) {
   document.getElementById("k-count-d").textContent = ev.length ? `liquidate() calls by ${liq} liquidator${liq > 1 ? "s" : ""}` : "";
   document.getElementById("k-debt-d").textContent = ev.length ? `average ${usd(debt / ev.length)} per call` : "";
   document.getElementById("k-bonus-d").textContent = debt ? `${(bonus / debt * 100).toFixed(2)}% of debt repaid` : "";
+  const gased = ev.filter(e => gasOf(e) != null), priced = ev.filter(e => netOf(e) != null);
+  const gas = gased.reduce((s, e) => s + gasOf(e), 0), net = priced.reduce((s, e) => s + netOf(e), 0);
+  const loss = priced.filter(e => netOf(e) < 0).length;
+  const partial = gased.length < ev.length ? ` · ${num(gased.length)} of ${num(ev.length)} calls` : "";
+  document.getElementById("k-gas").textContent = gased.length ? usd(gas) : "–";
+  document.getElementById("k-gas-d").textContent = gased.length ? `median ${usd(medianOf(gased.map(gasOf)))} per call${partial}` : "";
+  document.getElementById("k-net").textContent = priced.length ? (net < 0 ? "−" : "") + usd(Math.abs(net)) : "–";
+  document.getElementById("k-net-d").textContent = priced.length ? `bonus below gas in ${(loss / priced.length * 100).toFixed(1)}% of calls` : "";
   const t0 = rangeStart();
   document.getElementById("range-hint").textContent = state.range === "all" ? "All time" :
     state.range === "custom" ? `${new Date(t0 * 1000).toISOString().slice(0, 10)} to ${new Date((rangeEnd() - 1) * 1000).toISOString().slice(0, 10)}` :
@@ -825,10 +850,11 @@ function renderHistory(ev) {
     if (state.evFilter === "absorb" && !byTx.has(e.tx)) return false;
     if (state.evFilter === "blind" && !oracleInfo(v).blind) return false;
     if (state.evFilter === "slow" && !(delayOf(e) > 600)) return false;
+    if (state.evFilter === "gas" && !(netOf(e) < 0)) return false;
     if (state.evFilter === "low") { const b = effBonus(e); if (b == null || b >= v.liquidation_penalty_pct - 0.25) return false; }
     return !q || vaultLabel(v).toLowerCase().includes(q) || e.liquidator.includes(q) || e.tx.toLowerCase().includes(q);
   });
-  const key = { ts: e => e.ts, vault: e => vaultLabel(vaultById.get(e.vault_id)), col: e => e.col_usd, debt: e => e.debt_usd, bonus: bonusOf, eff: effBonus,
+  const key = { ts: e => e.ts, vault: e => vaultLabel(vaultById.get(e.vault_id)), col: e => e.col_usd, debt: e => e.debt_usd, bonus: bonusOf, gas: gasOf, eff: effBonus,
                 otype: e => oracleInfo(vaultById.get(e.vault_id)).type, liq: e => e.liquidator, delay: delayOf }[state.evSort.k];
   list = list.slice().sort((a, b) => state.evSort.dir * cmp(key(a), key(b)));
   const per = 25, pages = Math.max(1, Math.ceil(list.length / per));
@@ -846,6 +872,8 @@ function renderHistory(ev) {
     const amt = (a, side, u) => { const td = el("td", { class: "n" }); td.append(document.createTextNode(num(a) + " " + unitLabel(side)), el("span", { class: "usd" }, usd(u))); return td; };
     const b = bonusOf(e), eb = effBonus(e), pen = v.liquidation_penalty_pct;
     const tdB = el("td", { class: "n" + (b == null ? "" : b >= 0 ? " pos" : " neg") }, b == null ? "–" : (b >= 0 ? "+" : "−") + usd(Math.abs(b)));
+    const tdG = el("td", { class: "n", "data-gas": "" }, usd(gasOf(e)));
+    if (netOf(e) != null) tdG.append(el("span", { class: "usd" + (netOf(e) < 0 ? " neg" : "") }, "net " + signedUsd(netOf(e))));
     const tdE = el("td", { class: "n" });
     if (eb == null) tdE.textContent = "–";
     else { tdE.append(document.createTextNode(pct(eb)), el("span", { class: "usd" }, "vs " + pct(pen))); tdE.title = `Effective bonus ${pts(eb - pen)} against the announced penalty`; if (eb < pen - 0.25) tdE.classList.add("neg"); }
@@ -855,14 +883,14 @@ function renderHistory(ev) {
     const tdR = el("td"); tdR.append(el("span", { class: "badge b-red" }, "Liquidated"));
     if (byTx.has(e.tx)) { tdR.append(document.createTextNode(" ")); tdR.append(el("span", { class: "badge b-orange", title: "LogAbsorb in the same transaction" }, "Absorb")); }
     const tdL = el("td", { class: "mono" }); tdL.append(link(`${EXPLORER}/address/${e.liquidator}`, short(e.liquidator)));
-    tr.append(tdT, tdV, amt(e.col_amount, v.collateral, e.col_usd), amt(e.debt_amount, v.debt, e.debt_usd), tdB, tdE, tdD, tdO, tdR, tdL);
+    tr.append(tdT, tdV, amt(e.col_amount, v.collateral, e.col_usd), amt(e.debt_amount, v.debt, e.debt_usd), tdB, tdG, tdE, tdD, tdO, tdR, tdL);
     const toggle = ev2 => { if (ev2.target.closest("a")) return; open ? state.evOpen.delete(id) : state.evOpen.add(id); renderHistory(filteredEvents()); };
     tr.addEventListener("click", toggle);
     tr.addEventListener("keydown", k => { if (k.key === "Enter" || k.key === " ") { k.preventDefault(); toggle(k); } });
     body.append(tr);
     if (open) body.append(detailRow(e, v, byTx.get(e.tx) || [], liqShare));
   }
-  if (!list.length) { const tr = el("tr"); tr.append(el("td", { colspan: 10, class: "empty" }, "No liquidations for this selection")); body.append(tr); }
+  if (!list.length) { const tr = el("tr"); tr.append(el("td", { colspan: HAS_GAS ? 11 : 10, class: "empty" }, "No liquidations for this selection")); body.append(tr); }
   pager(document.getElementById("ev-pager"), state.evPage, pages, p => { state.evPage = p; renderHistory(filteredEvents()); }, list.length);
 }
 function kv(pairs) {
@@ -877,7 +905,7 @@ function dcard(title, small, body, note) {
   return c;
 }
 function detailRow(e, v, abs, liqShare) {
-  const tr = el("tr", { class: "detail" }), td = el("td", { colspan: 10 }), g = el("div", { class: "dgrid" });
+  const tr = el("tr", { class: "detail" }), td = el("td", { colspan: HAS_GAS ? 11 : 10 }), g = el("div", { class: "dgrid" });
   const o = oracleInfo(v), pen = v.liquidation_penalty_pct, eb = effBonus(e);
   const br = liquidatedBranches(v);
   g.append(dcard("Vault", link(`${EXPLORER}/address/${v.address}`, short(v.address)), kv([
@@ -907,6 +935,9 @@ function detailRow(e, v, abs, liqShare) {
     ["Collateral seized", `${num(e.col_amount)} ${unitLabel(v.collateral)} (${usd(e.col_usd)})`],
     ["Debt repaid", `${num(e.debt_amount)} ${unitLabel(v.debt)} (${usd(e.debt_usd)})`],
     ["Liquidator bonus", usd(bonusOf(e))],
+    ...(e.gas ? [["Gas cost", usd(gasOf(e)) + (e.gas.n > 1 ? ` (1/${e.gas.n} of the transaction)` : "")],
+      ["Gas used × price", `${num(e.gas.used)} × ${gweiFmt(e.gas.gwei)}`],
+      ["Bonus net of gas", signedUsd(netOf(e))]] : []),
     ["Effective bonus", eb == null ? "–" : `${pct(eb)} (${pts(eb - pen)} vs penalty)`],
     ["Liquidator", link(`${EXPLORER}/address/${e.liquidator}`, short(e.liquidator))],
     ["Liquidator share in range", sh ? `${(sh.share * 100).toFixed(1)}% of debt repaid · ${sh.n} call${sh.n > 1 ? "s" : ""}` : "–"],
@@ -1033,6 +1064,8 @@ async function main() {
     return;
   }
   for (const v of D.vaults) vaultById.set(v.id, v);
+  HAS_GAS = D.events.some(e => gasOf(e) != null);
+  document.documentElement.classList.toggle("no-gas", !HAS_GAS);
   classifyPairs();
   assignColours();
   meta.textContent = `${FluidChain.name} · block ${D.block.toLocaleString("en-US")} · updated ${new Date(D.generated_at * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC`;

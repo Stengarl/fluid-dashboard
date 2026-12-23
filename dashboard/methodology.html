@@ -453,6 +453,9 @@ loop APY at CF = collateral APR × L − debt APR × (L − 1)</code>
       <code class="f">fees ≈ volume × current fee
 protocol revenue ≈ fees × revenue cut</code>
       <p>The trading APR shown for each pool comes from the Fluid API, which computes it off-chain from the same swaps.</p>
+      <p>Gas per swap comes from a sample, because reading the receipt of every swap would take too long. Every 18 hours the collector looks at a window of about 20 minutes and keeps at most 10 swap transactions, taken from as many pools as possible, so small pools weigh more in the sample than in the volume. The cost is gas used × gas price paid × the ETH price of the day, for the whole transaction: a swap routed through several venues counts the gas of all of them.</p>
+      <code class="f">gas in bps of trade = gas cost ÷ USD sold into the Fluid pools × 10,000</code>
+      <p>The page shows medians over the period, and nothing below 10 samples. Gas is a fixed cost, so it matters most for small trades: compare the bps figure with the pool fee to see which of the two a typical swap pays more of.</p>
     </div>
 
     <div class="m" id="m-smart-apr" data-t="Smart collateral and smart debt APR">
@@ -618,6 +621,15 @@ effective bonus   = collateral USD ÷ debt USD − 1</code>
       <p>USD values use DefiLlama prices at event time. Liquidator concentration is the Herfindahl index (HHI) of the liquidators' shares of debt repaid: the sum of the squared shares in percent, from 0 to 10,000. Below 1,500 the market counts as competitive, up to 2,500 as moderately concentrated, above that as highly concentrated, and above 5,000 as one dominant bot. The vault pays according to its oracle, so a gap between the effective bonus and the announced penalty points to an oracle that differs from the market (contract rate, TWAP lag), or to slippage on smart vault shares. Smart vault amounts are valued with the current share mix, which makes them less reliable on non-correlated pairs.</p>
       <p>The delay is the time between a tick crossing LT and its liquidation. The top tick just before the liquidation is the first one that crossed. The collector reads that tick from vault storage and goes back through the oracle's price history with archive calls to find the block where it became liquidatable. It measures how fast liquidators react, not how long the borrower was underwater at market prices. Its chart is weighted by the debt repaid, and the median is a debt-weighted median. About four seconds per vault and block makes it slow, so each run measures the largest liquidations first and keeps the results.</p>
     </div>
+
+    <div class="m" id="m-liq-gas" data-t="Gas and net bonus">
+      <div class="kick">6.5 · Gas</div>
+      <h3>Gas is a fixed cost, so it can cancel the bonus of a small liquidation</h3>
+      <p>The receipt of each liquidation transaction gives the gas it used and the price it paid (base fee and priority fee; on Arbitrum the cost of posting data to Ethereum is included). The cost is valued with the ETH price at that moment. When one transaction holds several liquidations, each one carries an equal share.</p>
+      <code class="f">gas cost         = gas used × gas price × ETH price ÷ liquidations in it
+bonus net of gas = liquidator bonus − gas cost</code>
+      <p>The net bonus is an upper bound of the liquidator's profit. It leaves out the cost of selling the collateral, flash loan fees, failed attempts, and direct payments to block builders, which receipts do not show and which competing bots use on Ethereum. The gas covers the whole transaction, including the swaps made to repay the debt.</p>
+    </div>
   </section>
 
   <!-- ================= PART 7 ================= -->
@@ -758,7 +770,7 @@ effective bonus   = collateral USD ÷ debt USD − 1</code>
           <g class="dg-ln"><line x1="67" y1="68" x2="250" y2="126" marker-end="url(#ar6)"/><line x1="197" y1="68" x2="300" y2="126" marker-end="url(#ar6)"/><line x1="327" y1="68" x2="360" y2="126" marker-end="url(#ar6)"/><line x1="457" y1="68" x2="420" y2="126" marker-end="url(#ar6)"/><line x1="587" y1="68" x2="480" y2="126" marker-end="url(#ar6)"/><line x1="717" y1="68" x2="530" y2="126" marker-end="url(#ar6)"/></g>
           <rect class="dg-hub" x="140" y="130" width="500" height="62" rx="12"/>
           <text class="dg-t" x="390" y="156" text-anchor="middle">fluid-collector (Rust)</text>
-          <text class="dg-s" x="390" y="176" text-anchor="middle">one command per topic: lending, vaults, dex, dex-positions, dex-v2, liquidations, financials, token</text>
+          <text class="dg-s" x="390" y="176" text-anchor="middle">one command per topic: lending, vaults, dex, dex-positions, dex-v2, liquidations, gas, financials, token</text>
           <line class="dg-ln" x1="390" y1="192" x2="390" y2="222" marker-end="url(#ar6)"/>
           <rect class="dg-box" x="240" y="226" width="300" height="40" rx="10"/><text class="dg-t" x="390" y="251" text-anchor="middle">data/&lt;chain&gt;/*.json</text>
           <line class="dg-ln" x1="390" y1="266" x2="390" y2="282" marker-end="url(#ar6)"/>
@@ -811,6 +823,7 @@ effective bonus   = collateral USD ÷ debt USD − 1</code>
         <li>Smart collateral and smart debt have no rate history; only normal sides do.</li>
         <li>Vault history and the parameter log start with the first collector run (4.5).</li>
         <li>The LT to liquidation delay is filled in over several runs, largest liquidations first (6.4).</li>
+        <li>Gas costs cover Ethereum and Arbitrum only, and swap gas is a sample (5.2, 6.5).</li>
         <li>Trading APR and Merkl rewards depend on the Fluid API and have no history.</li>
       </ul>
     </div>

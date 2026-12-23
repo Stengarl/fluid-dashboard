@@ -354,6 +354,9 @@ pub struct EventOut {
     /// Time from the top tick crossing the liquidation threshold to this liquidation (absent = not measured yet).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub delay: Option<DelayOut>,
+    /// Gas cost, filled by the `gas` step (absent = not collected yet).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gas: Option<crate::gas::GasOut>,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -738,6 +741,7 @@ pub async fn run(
             col_usd: None,
             debt_usd: None,
             delay: None,
+            gas: None,
         });
     }
     eprintln!(
@@ -1593,7 +1597,7 @@ async fn fetch_positions(
                     if !debt_usd.is_finite() || !ltv.is_finite() {
                         continue;
                     }
-                    out.push((v.meta_id, (ltv * 1e4).round() / 1e4, debt_usd, col_usd));
+                    out.push((v.meta_id, (ltv * 1e4).round() / 1e4, debt_usd, finite(col_usd)));
                 }
             }
             if (i + 1) % 25 == 0 || i + 1 == total {

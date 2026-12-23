@@ -57,6 +57,7 @@
   .klist .hero .d { color: var(--text-secondary); font-size: 12px; margin-top: 4px; }
   .krow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--grid); }
   .krow:last-child { border-bottom: 0; }
+  .no-gas [data-gas] { display: none !important; }
   .krow .l { color: var(--text-secondary); font-size: 13px; }
   .krow .l small { display: block; font-size: 12px; margin-top: 2px; }
   .krow .v { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
@@ -230,6 +231,7 @@
       <div class="krow"><div class="l">Smart collateral reserves</div><div class="v" id="k-col">–</div></div>
       <div class="krow"><div class="l">Smart debt</div><div class="v" id="k-debt">–</div></div>
       <div class="krow"><div class="l">Volume / collateral reserves<small>annualised</small></div><div class="v" id="k-turn">–</div></div>
+      <div class="krow" data-gas><div class="l">Gas per swap transaction<small>median of a sample</small></div><div class="v" id="k-gas">–</div></div>
       <div class="krow"><div class="l">Pools to watch</div><div class="v" id="k-alerts">–</div></div>
     </section>
 
@@ -241,6 +243,7 @@
         <button data-v="vol" class="on">Volume</button>
         <button data-v="fee">Fees (est.)</button>
         <button data-v="swaps">Swaps</button>
+        <button data-v="gas" data-gas>Gas per swap</button>
       </div>
       <div class="controls">
         <div class="seg" id="ts-mode"><button data-v="abs" class="on">Absolute</button><button data-v="cum">Cumulative</button><button data-v="pct">Percentage</button></div>
@@ -268,12 +271,13 @@
 "use strict";
 const CHAIN = FluidChain.id; // validated by ui/chain.js (unknown ids fall back to Ethereum)
 const DATA_URL = `../data/${CHAIN}/dex.json`;
+const GAS_URL = `../data/${CHAIN}/dex-gas.json`;
 const HIST_URL = `../data/${CHAIN}/dex-history.json`;
 const EXPLORER = FluidChain.explorer;
 const SERIES = ["--s1","--s2","--s3","--s4","--s5","--s6","--s7"];
 const DAY = 86400;
 
-let D = null, H = null;
+let D = null, H = null, G = null; // G: sampled swap gas, null when not collected
 const state = { range: "30", pools: null, metric: "vol", mode: "abs", group: "pool", gran: "week", sort: { k: "vol", dir: -1 }, sel: null, hidden: new Set() };
 
 // ---------- formatting ----------
@@ -421,6 +425,26 @@ function periodSum(addr, field, from, to) {
   for (const [k, v] of days) if (k >= from && k <= to) s += v[field];
   return s;
 }
+// ---------- gas of swap transactions (samples of dex-gas.json) ----------
+function median(xs) {
+  const s = xs.slice().sort((a, b) => a - b), n = s.length;
+  return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null;
+}
+/** Below this many samples a median says little: shown as "–". */
+const MIN_SAMPLES = 10;
+/** Medians over [from, to] days of the sampled transactions that went through one of `pools`; null if too few. */
+function gasStats(pools, from, to) {
+  if (!G) return null;
+  const want = new Set(pools.map(d => G.index.get(d.address)));
+  const rows = G.samples.filter(s => s[4] != null && s[0] >= from * DAY && s[0] < (to + 1) * DAY && s[1].some(i => want.has(i)));
+  if (rows.length < MIN_SAMPLES) return null;
+  const bps = rows.filter(s => s[5] > 0).map(s => s[4] / s[5] * 1e4);
+  return { n: rows.length, usd: median(rows.map(s => s[4])), used: median(rows.map(s => s[2])), gwei: median(rows.map(s => s[3])), bps: bps.length >= MIN_SAMPLES ? median(bps) : null };
+}
+const gasUsd = v => v == null ? "–" : v >= 1 ? usd(v) : "$" + +v.toPrecision(2);
+const bpsFmt = v => +v.toPrecision(v >= 100 ? 3 : 2) + " bps";
+const gasText = s => `${num(s.used)} gas · ${+s.gwei.toPrecision(3)} gwei`;
+
 // ---------- smart collateral / smart debt balances (daily samples of dex-positions.json, loaded on demand) ----------
 const BAL = new Map();   // pool address → Map(day → {scol, sdebt}) in USD
 let balState = "none";  // none | loading | ok | missing
@@ -625,6 +649,8 @@ function kpis() {
   setKv("k-col", usd(col));
   setKv("k-debt", usd(debt));
   setKv("k-turn", col ? (vol / col * 365 / n).toFixed(1) + "×" : "–", col ? `${(vol / col).toFixed(2)}× over the period` : null);
+  const g = gasStats(pools, from, to);
+  setKv("k-gas", g ? gasUsd(g.usd) : "–", g ? [g.bps != null ? `${bpsFmt(g.bps)} of trade` : null, `${+g.gwei.toPrecision(3)} gwei`].filter(Boolean).join(" · ") : null);
   const watched = pools.filter(d => alerts(d).some(a => a.level === "red" || a.level === "amber")).length;
   setKv("k-alerts", String(watched), `of ${pools.filter(d => colUsd(d) + debtUsd(d) >= DUST_USD).length} pools above ${usd(DUST_USD)}`);
 }
@@ -636,9 +662,27 @@ function nextBucket(t, gran) {
   if (gran === "week") return t + 7 * DAY;
   const d = new Date(t * 1000); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) / 1000;
 }
+/** Median gas cost per bucket. A median does not add up: no breakdown, running total or share. */
+function drawGasTs(host, leg) {
+  for (const [id, keep] of [["ts-mode", "abs"], ["ts-group", "total"]]) document.querySelectorAll(`#${id} button`).forEach(b => {
+    b.disabled = b.dataset.v !== keep; b.classList.toggle("on", b.dataset.v === keep);
+    b.title = b.disabled ? "Medians cannot be added up" : "";
+  });
+  const pools = visible(), to = endDay(), from = firstDay(), cols = [];
+  for (let b = bucketStart(from * DAY, state.gran); b <= to * DAY; b = nextBucket(b, state.gran)) {
+    const s = gasStats(pools, Math.max(from, b / DAY), Math.min(to, nextBucket(b, state.gran) / DAY - 1));
+    cols.push({ t: b, vals: new Map(s ? [["Median gas cost", s.usd]] : []) });
+  }
+  barChart(host, cols, ["Median gas cost"], { gran: state.gran, kind: "usd", fmt: gasUsd, pct: false, color: () => css("--s1"),
+    aria: "Median gas cost of a swap transaction", height: 330, empty: "Too few sampled swaps in this selection" });
+  document.getElementById("ts-hint").textContent = "Median per swap transaction";
+  leg.replaceChildren();
+}
 function drawTs() {
   const host = document.getElementById("ts-chart"), leg = document.getElementById("ts-legend");
   const field = state.metric, bal = isBal(field);
+  if (field === "gas") { drawGasTs(host, leg); return; }
+  document.querySelectorAll("#ts-group button").forEach(b => { b.disabled = false; b.title = ""; b.classList.toggle("on", b.dataset.v === state.group); });
   // A percentage of one series is always 100 %: it needs a breakdown. Balances are not summed over time.
   if (state.group === "total" && state.mode === "pct") state.mode = "abs";
   if (bal && state.mode === "cum") state.mode = "abs";
@@ -766,6 +810,7 @@ const COLS = [
   { k: "col", label: "Collateral reserves", n: 1, sort: colUsd },
   { k: "debt", label: "Smart debt", n: 1, sort: debtUsd },
   { k: "vol", label: "Volume", n: 1, sort: d => periodSum(d.address, "vol", firstDay(), endDay()) },
+  { k: "gas", label: "Gas", n: 1, gas: 1, sort: d => gasStats([d], firstDay(), endDay())?.usd ?? -1 },
   { k: "apr", label: "Trading APR", n: 1, sort: d => d.trading_apr_pct ?? -1 },
   { k: "sc", label: "Smart col APR", n: 1, sort: d => d.smart_col_enabled ? smartColApr(d) ?? -99 : -99 },
   { k: "sd", label: "Smart debt APR", n: 1, sort: d => d.smart_debt_enabled && d.debt.total_shares > 0 ? smartDebtApr(d) ?? 99 : 99 },
@@ -780,10 +825,11 @@ function drawPools() {
   const t = document.getElementById("t-pools");
   const from = firstDay(), to = endDay();
   const pools = visible().filter(d => d.col.total_shares > 0 || d.debt.total_shares > 0 || periodSum(d.address, "swaps", from, to) > 0);
-  const col = COLS.find(c => c.k === state.sort.k);
-  pools.sort((a, b) => { const x = col.sort(a), y = col.sort(b); return (x < y ? -1 : x > y ? 1 : 0) * state.sort.dir; });
+  const shown = COLS.filter(c => !c.gas || G);
+  const col = shown.find(c => c.k === state.sort.k), sortVal = new Map(pools.map(d => [d, col.sort(d)]));
+  pools.sort((a, b) => { const x = sortVal.get(a), y = sortVal.get(b); return (x < y ? -1 : x > y ? 1 : 0) * state.sort.dir; });
   const thead = el("thead"), hr = el("tr");
-  for (const c of COLS) {
+  for (const c of shown) {
     const th = el("th", { class: "sort" + (c.n ? " n" : "") + (state.sort.k === c.k ? (state.sort.dir > 0 ? " asc" : " desc") : "") }, c.label);
     th.addEventListener("click", () => { state.sort = { k: c.k, dir: state.sort.k === c.k ? -state.sort.dir : -1 }; drawPools(); });
     hr.append(th);
@@ -803,21 +849,22 @@ function drawPools() {
     tr.append(td("n", d.debt.total_shares > 0 ? usd(debtUsd(d)) : "–"));
     const vol = periodSum(d.address, "vol", from, to), sw = periodSum(d.address, "swaps", from, to);
     tr.append(td("n", usd(vol), sw ? `${sw.toLocaleString("en-US")} swaps` : null));
+    if (G) { const g = gasStats([d], from, to); tr.append(td("n", gasUsd(g?.usd), g?.bps != null ? bpsFmt(g.bps) : null)); }
     tr.append(td("n", d.trading_apr_pct == null ? "–" : pct(d.trading_apr_pct)));
     tr.append(td("n", d.smart_col_enabled ? pct(smartColApr(d)) : "–", d.smart_col_enabled ? "supply + trading" : null));
     const sd = smartDebtApr(d), sdOn = d.smart_debt_enabled && d.debt.total_shares > 0;
     tr.append(td("n", sdOn ? pct(sd) : "–", sdOn ? (sd < 0 ? "fees repay the debt" : "borrow − trading") : null));
     tb.append(tr);
     if (d.address === state.sel) {
-      const dr = el("tr", { class: "drow" }), cell = el("td", { colspan: COLS.length });
+      const dr = el("tr", { class: "drow" }), cell = el("td", { colspan: shown.length });
       opened = { d, cell };
       dr.append(cell); tb.append(dr);
     }
   }
-  if (!pools.length) { const r = el("tr"); r.append(el("td", { colspan: COLS.length, class: "muted" }, "No pool in this selection")); tb.append(r); }
+  if (!pools.length) { const r = el("tr"); r.append(el("td", { colspan: shown.length, class: "muted" }, "No pool in this selection")); tb.append(r); }
   const tf = el("tfoot"), fr = el("tr");
   fr.append(el("td", {}, `Total (${pools.length} pools)`), el("td"), el("td", { class: "n" }, usd(sum(pools, colUsd))), el("td", { class: "n" }, usd(sum(pools, debtUsd))),
-    el("td", { class: "n" }, usd(sum(pools, d => periodSum(d.address, "vol", from, to)))), el("td"), el("td"), el("td"));
+    el("td", { class: "n" }, usd(sum(pools, d => periodSum(d.address, "vol", from, to)))), ...shown.slice(5).map(() => el("td")));
   tf.append(fr);
   t.replaceChildren(thead, tb, tf);
   // Charts measure their host: fill the detail once it is in the page.
@@ -869,6 +916,8 @@ function fillDetail(cell, d) {
     ["Rebalance thresholds", d.upper_threshold_pct || d.lower_threshold_pct ? `${pct(d.lower_threshold_pct, 0)} / ${pct(d.upper_threshold_pct, 0)}` : "none", d.upper_threshold_pct || d.lower_threshold_pct ? `shifting time ${duration(d.shifting_time_s)}` : "range does not re-centre on its own"],
     ["Center price", price(d.center_price), d.center_price_address ? "from a price feed" : "set by governance"],
   ];
+  const g = gasStats([d], firstDay(), endDay());
+  if (g) rows.push(["Gas per swap transaction", gasUsd(g.usd), `${gasText(g)} · ${g.n} sampled`]);
   if (sh.range) rows.push(["Range shift", "in progress", shiftTxt(sh.range)]);
   if (sh.threshold) rows.push(["Threshold shift", "in progress", shiftTxt(sh.threshold)]);
   if (sh.center_price) rows.push(["Center price shift", `${pct(sh.center_price.shift_pct)}`, `over ${duration(sh.center_price.duration_s)}`]);
@@ -1041,9 +1090,12 @@ function renderAll() { kpis(); drawTs(); drawPools(); notes(); }
 
 async function main() {
   try {
-    const [d, h] = await Promise.all([fetch(DATA_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-                                      fetch(HIST_URL).then(r => r.ok ? r.json() : null).catch(() => null)]);
+    const [d, h, g] = await Promise.all([fetch(DATA_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+                                      fetch(HIST_URL).then(r => r.ok ? r.json() : null).catch(() => null),
+                                      CHAIN === "solana" ? null : fetch(GAS_URL).then(r => r.ok ? r.json() : null).catch(() => null)]);
     D = d; H = h;
+    if (g && g.samples.length) { G = g; G.index = new Map(g.pools.map((a, i) => [a, i])); }
+    document.documentElement.classList.toggle("no-gas", !G);
   } catch (e) {
     document.querySelector(".wrap").append(el("div", { class: "empty" }, `Could not load ${DATA_URL}: run "cargo run --release -- dex" in fluid-collector, then serve the project root over HTTP.`));
     return;
