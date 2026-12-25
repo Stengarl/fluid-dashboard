@@ -3,7 +3,7 @@
 //  - pages that exist on one chain only redirect to their counterpart (DEX v2 and Governance are Ethereum-only,
 //    token-bridged.html shows FLUID on chains where it is bridged)
 //  - links to those pages are rewritten or hidden, `[data-chain-name]` elements get the chain name
-//  - an Ethereum | Arbitrum | Jupiter Lend | Methodology switch is added to the page header
+//  - an Ethereum | Arbitrum | Jupiter Lend | Methodology switch is added to the page header, under a link to the X profile
 //  - Jupiter Lend (`?chain=solana`, the Solana port of Fluid) only has the pages listed in SOLANA_PAGES so far: the
 //    others are hidden from the navigation and redirect to the first available page; fToken reads as jlToken, and
 //    token-jup.html (JUP) takes the place of the FLUID pages
@@ -109,7 +109,12 @@
     if (onMethod) m.setAttribute("aria-current", "page");
     m.addEventListener("click", e => { if (onMethod) { e.preventDefault(); return; } m.href = methodHref(); });
     sw.append(m);
-    header.append(sw);
+    // X profile, top right corner of the band, above the switch
+    const side = document.createElement("div");
+    side.className = "head-side";
+    side.innerHTML = '<a class="x-card" href="https://x.com/stengarl" target="_blank" rel="noopener" aria-label="@stengarl on X (opens in a new tab)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>@stengarl</span></a>';
+    side.append(sw);
+    header.append(side);
   }
   // Jupiter Lend names its fTokens jlTokens: rewrite visible text, including what the page renders later
   if (id === "solana") {
