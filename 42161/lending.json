@@ -1,0 +1,662 @@
+{
+  "generated_at": 1798284230,
+  "chain_id": 42161,
+  "block": 536856001,
+  "block_timestamp": 1798284227,
+  "ftokens": [
+    {
+      "address": "0x1a996cb54bb95462040408c06122d45d6cdb6096",
+      "symbol": "fUSDC",
+      "name": "Fluid USD Coin",
+      "asset": {
+        "address": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "symbol": "USDC",
+        "decimals": 6,
+        "price_usd": 0.999665272984,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602"
+      },
+      "market": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+      "listed_in_api": true,
+      "total_assets": 60031371.692328,
+      "total_assets_usd": 60011277.570415035,
+      "total_shares": 52410570.292991,
+      "share_price": 1.145405809490994,
+      "supply_apr_pct": 4.67,
+      "rewards_apr_pct": 0.0,
+      "merkl_rewards": [],
+      "rebalance_difference": 0.000387,
+      "withdrawal": {
+        "supply": 60031371.692715,
+        "withdrawal_limit": 30015685.846357,
+        "withdrawable_until_limit": 30015685.846358,
+        "withdrawable": 9798530.630095,
+        "base_withdrawal_limit": 8280290.781586,
+        "expand_pct": 50.0,
+        "expand_duration_s": 21600,
+        "last_update": 1798284062
+      },
+      "rewards_model": {
+        "start_time": 1746473470,
+        "end_time": 1752761476,
+        "duration_s": 6288006,
+        "start_tvl": 1000.0,
+        "max_rate_pct": 5000.0,
+        "reward_amount": 181944.618055
+      }
+    },
+    {
+      "address": "0x4a03f37e7d3fc243e3f99341d36f4b829bee5e03",
+      "symbol": "fUSDT",
+      "name": "Fluid Tether USD",
+      "asset": {
+        "address": "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
+        "symbol": "USDT",
+        "decimals": 6,
+        "price_usd": 0.999170274647,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/53705/large/usdt0.jpg?1737086183"
+      },
+      "market": "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
+      "listed_in_api": true,
+      "total_assets": 42741312.664356,
+      "total_assets_usd": 42705849.11361789,
+      "total_shares": 37348791.409301,
+      "share_price": 1.1443827511299898,
+      "supply_apr_pct": 4.2,
+      "rewards_apr_pct": 0.0,
+      "merkl_rewards": [],
+      "rebalance_difference": 0.000525,
+      "withdrawal": {
+        "supply": 42741312.664881,
+        "withdrawal_limit": 21370656.33244,
+        "withdrawable_until_limit": 21370656.332441,
+        "withdrawable": 8715539.537202,
+        "base_withdrawal_limit": 8174630.668942,
+        "expand_pct": 50.0,
+        "expand_duration_s": 21600,
+        "last_update": 1798283769
+      },
+      "rewards_model": {
+        "start_time": 1746473470,
+        "end_time": 1752761476,
+        "duration_s": 6288006,
+        "start_tvl": 1000.0,
+        "max_rate_pct": 5000.0,
+        "reward_amount": 181944.618055
+      }
+    },
+    {
+      "address": "0x037dff1c12805707d7c29f163e0f09fc9102657a",
+      "symbol": "fGHO",
+      "name": "Fluid Gho Token",
+      "asset": {
+        "address": "0x7dff72693f6a4149b17e7c6314655f6a9f7c8b33",
+        "symbol": "GHO",
+        "decimals": 18,
+        "price_usd": 0.999162283356,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/30663/large/gho-token-logo.png?1720517092"
+      },
+      "market": "0x7dff72693f6a4149b17e7c6314655f6a9f7c8b33",
+      "listed_in_api": true,
+      "total_assets": 1250823.620456727,
+      "total_assets_usd": 1249775.784691162,
+      "total_shares": 1184120.3147736879,
+      "share_price": 1.0563315271690004,
+      "supply_apr_pct": 4.64,
+      "rewards_apr_pct": 0.0,
+      "merkl_rewards": [],
+      "rebalance_difference": -4.894532971e-7,
+      "withdrawal": {
+        "supply": 1250823.6204562373,
+        "withdrawal_limit": 0.0,
+        "withdrawable_until_limit": 1250823.6204562373,
+        "withdrawable": 189738.39131835723,
+        "base_withdrawal_limit": 7921554.74273781,
+        "expand_pct": 50.0,
+        "expand_duration_s": 21600,
+        "last_update": 1798203880
+      },
+      "rewards_model": null
+    },
+    {
+      "address": "0x45df0656f8adf017590009d2f1898eeca4f0a205",
+      "symbol": "fWETH",
+      "name": "Fluid Wrapped Ether",
+      "asset": {
+        "address": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "symbol": "WETH",
+        "decimals": 18,
+        "price_usd": 1573.223799197477,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/2518/large/weth.png?1696503332"
+      },
+      "market": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "listed_in_api": true,
+      "total_assets": 187.88109220581947,
+      "total_assets_usd": 295579.0056774108,
+      "total_shares": 181.2905712508684,
+      "share_price": 1.036353357538,
+      "supply_apr_pct": 1.05,
+      "rewards_apr_pct": 0.0,
+      "merkl_rewards": [],
+      "rebalance_difference": -8.5393038e-11,
+      "withdrawal": {
+        "supply": 187.88109220573406,
+        "withdrawal_limit": 0.0,
+        "withdrawable_until_limit": 187.88109220573406,
+        "withdrawable": 187.88109220573406,
+        "base_withdrawal_limit": 3622.7369071440717,
+        "expand_pct": 50.0,
+        "expand_duration_s": 21600,
+        "last_update": 1798280066
+      },
+      "rewards_model": null
+    },
+    {
+      "address": "0xbe3860fd4c3facdf8ad57aa8c1a36d6dc4390a49",
+      "symbol": "fARB",
+      "name": "Fluid Arbitrum",
+      "asset": {
+        "address": "0x912ce59144191c1204e64559fe8253a0e49e6548",
+        "symbol": "ARB",
+        "decimals": 18,
+        "price_usd": 0.105952572079,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/16547/large/arb.jpg?1721358242"
+      },
+      "market": "0x912ce59144191c1204e64559fe8253a0e49e6548",
+      "listed_in_api": true,
+      "total_assets": 2102847.069501549,
+      "total_assets_usd": 222802.0557024768,
+      "total_shares": 2071290.4605660115,
+      "share_price": 1.0152352408010001,
+      "supply_apr_pct": 1.68,
+      "rewards_apr_pct": 0.0,
+      "merkl_rewards": [],
+      "rebalance_difference": -1.2083748564e-8,
+      "withdrawal": {
+        "supply": 2102847.069501537,
+        "withdrawal_limit": 0.0,
+        "withdrawable_until_limit": 2102847.069501537,
+        "withdrawable": 1306140.0279135078,
+        "base_withdrawal_limit": 20289532.080172665,
+        "expand_pct": 50.0,
+        "expand_duration_s": 21600,
+        "last_update": 1798203938
+      },
+      "rewards_model": null
+    },
+    {
+      "address": "0x66c25cd75ebdaa7e04816f643d8e46cecd3183c9",
+      "symbol": "fwstETH",
+      "name": "Fluid Wrapped liquid staked Ether 2.0",
+      "asset": {
+        "address": "0x5979d7b546e38e414f7e9822514be443a4800529",
+        "symbol": "wstETH",
+        "decimals": 18,
+        "price_usd": 1964.865990520993,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/18834/large/wstETH.png?1696518295"
+      },
+      "market": "0x5979d7b546e38e414f7e9822514be443a4800529",
+      "listed_in_api": true,
+      "total_assets": 34.57562299090903,
+      "total_assets_usd": 67936.4657159129,
+      "total_shares": 34.517682938743114,
+      "share_price": 1.0016785614569998,
+      "supply_apr_pct": 0.0,
+      "rewards_apr_pct": 0.0,
+      "merkl_rewards": [],
+      "rebalance_difference": -7.24195e-13,
+      "withdrawal": {
+        "supply": 34.57562299090831,
+        "withdrawal_limit": 0.0,
+        "withdrawable_until_limit": 34.57562299090831,
+        "withdrawable": 34.57562299090831,
+        "base_withdrawal_limit": 3002.6275609393088,
+        "expand_pct": 50.0,
+        "expand_duration_s": 21600,
+        "last_update": 1798258619
+      },
+      "rewards_model": null
+    },
+    {
+      "address": "0x24bb6c093e15658ace2c34bee9ac16f0a6ed2b01",
+      "symbol": "fPYUSD",
+      "name": "Fluid PayPal USD",
+      "asset": {
+        "address": "0x46850ad61c2b7d64d08c9c754f45254596696984",
+        "symbol": "PYUSD",
+        "decimals": 6,
+        "price_usd": 0.99943467975,
+        "logo_url": null
+      },
+      "market": "0x46850ad61c2b7d64d08c9c754f45254596696984",
+      "listed_in_api": false,
+      "total_assets": 186.905104,
+      "total_assets_usd": 186.79944275988044,
+      "total_shares": 184.611281,
+      "share_price": 1.012425150768549,
+      "supply_apr_pct": 0.01,
+      "rewards_apr_pct": 0.0,
+      "merkl_rewards": [],
+      "rebalance_difference": 0.0,
+      "withdrawal": {
+        "supply": 186.905104,
+        "withdrawal_limit": 0.0,
+        "withdrawable_until_limit": 186.905104,
+        "withdrawable": 175.737111,
+        "base_withdrawal_limit": 7083.026661,
+        "expand_pct": 20.0,
+        "expand_duration_s": 43200,
+        "last_update": 1772350572
+      },
+      "rewards_model": null
+    },
+    {
+      "address": "0x9b27d2bedc67237a038434a88e912c02a4afec80",
+      "symbol": "fflRLUSD₮0",
+      "name": "Fluid Liquidity Wrapped RL USD₮0",
+      "asset": {
+        "address": "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
+        "symbol": "USDT",
+        "decimals": 6,
+        "price_usd": 0.999170274647,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/53705/large/usdt0.jpg?1737086183"
+      },
+      "market": "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
+      "listed_in_api": true,
+      "total_assets": 41.473628,
+      "total_assets_usd": 41.43921627936751,
+      "total_shares": 41.342339,
+      "share_price": 1.0031756548655846,
+      "supply_apr_pct": 4.2,
+      "rewards_apr_pct": 0.0,
+      "merkl_rewards": [],
+      "rebalance_difference": -41.473628,
+      "withdrawal": {
+        "supply": 0.0,
+        "withdrawal_limit": 0.0,
+        "withdrawable_until_limit": 0.0,
+        "withdrawable": 0.0,
+        "base_withdrawal_limit": 0.0,
+        "expand_pct": 0.0,
+        "expand_duration_s": 0,
+        "last_update": 0
+      },
+      "rewards_model": null
+    },
+    {
+      "address": "0x3459fcc94390c3372c0f7b4cd3f8795f0e5afe96",
+      "symbol": "fsUSDS",
+      "name": "Fluid Savings USDS",
+      "asset": {
+        "address": "0xddb46999f8891663a8f2828d25298f70416d7610",
+        "symbol": "sUSDS",
+        "decimals": 18,
+        "price_usd": 1.1209648945590434,
+        "logo_url": null
+      },
+      "market": "0xddb46999f8891663a8f2828d25298f70416d7610",
+      "listed_in_api": false,
+      "total_assets": 22.653063228945044,
+      "total_assets_usd": 25.393288633873723,
+      "total_shares": 22.653063228945044,
+      "share_price": 1.0,
+      "supply_apr_pct": 0.0,
+      "rewards_apr_pct": 0.0,
+      "merkl_rewards": [],
+      "rebalance_difference": -1.57423639e-10,
+      "withdrawal": {
+        "supply": 22.65306322878762,
+        "withdrawal_limit": 0.0,
+        "withdrawable_until_limit": 22.65306322878762,
+        "withdrawable": 9.69279162479027,
+        "base_withdrawal_limit": 4155.129102603077,
+        "expand_pct": 25.0,
+        "expand_duration_s": 43200,
+        "last_update": 1776470409
+      },
+      "rewards_model": null
+    },
+    {
+      "address": "0x0d00c4a2f766b7afe2cc8f6467e296400a32b239",
+      "symbol": "fweETH",
+      "name": "Fluid Wrapped eETH",
+      "asset": {
+        "address": "0x35751007a407ca6feffe80b3cb397736d2cf4dbe",
+        "symbol": "weETH",
+        "decimals": 18,
+        "price_usd": 1748.250663091211,
+        "logo_url": "https://coin-images.coingecko.com/coins/images/33033/large/weETH.png?1701438396"
+      },
+      "market": "0x35751007a407ca6feffe80b3cb397736d2cf4dbe",
+      "listed_in_api": false,
+      "total_assets": 0.0,
+      "total_assets_usd": 0.0,
+      "total_shares": 0.0,
+      "share_price": 1.0,
+      "supply_apr_pct": 0.0,
+      "rewards_apr_pct": 0.0,
+      "merkl_rewards": [],
+      "rebalance_difference": 0.0,
+      "withdrawal": {
+        "supply": 0.0,
+        "withdrawal_limit": 0.0,
+        "withdrawable_until_limit": 0.0,
+        "withdrawable": 0.0,
+        "base_withdrawal_limit": 2248.1969339833518,
+        "expand_pct": 20.0,
+        "expand_duration_s": 43200,
+        "last_update": 0
+      },
+      "rewards_model": null
+    }
+  ],
+  "markets": [
+    {
+      "token": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "symbol": "ETH",
+      "decimals": 18,
+      "price_usd": 1573.223799197477,
+      "total_supply": 4557.82975500509,
+      "total_borrow": 2700.0407598512566,
+      "supply_interest_free": 0.0,
+      "borrow_interest_free": 0.0,
+      "utilization_pct": 59.28,
+      "max_utilization_pct": 100.0,
+      "supply_apr_pct": 1.05,
+      "borrow_apr_pct": 1.97,
+      "fee_pct": 10.0,
+      "revenue": 4.231788765936281,
+      "rate_model_version": 2,
+      "rate_curve": [
+        {
+          "utilization_pct": 0.0,
+          "rate_pct": 0.0
+        },
+        {
+          "utilization_pct": 75.0,
+          "rate_pct": 2.5
+        },
+        {
+          "utilization_pct": 90.0,
+          "rate_pct": 3.5
+        },
+        {
+          "utilization_pct": 100.0,
+          "rate_pct": 10.0
+        }
+      ],
+      "last_update": 1798214555
+    },
+    {
+      "token": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+      "symbol": "USDC",
+      "decimals": 6,
+      "price_usd": 0.999665272984,
+      "total_supply": 66678191.504543,
+      "total_borrow": 56908464.838094,
+      "supply_interest_free": 0.0,
+      "borrow_interest_free": 0.0,
+      "utilization_pct": 85.37,
+      "max_utilization_pct": 100.0,
+      "supply_apr_pct": 4.67,
+      "borrow_apr_pct": 6.09,
+      "fee_pct": 10.0,
+      "revenue": 28803.963646,
+      "rate_model_version": 1,
+      "rate_curve": [
+        {
+          "utilization_pct": 0.0,
+          "rate_pct": 0.0
+        },
+        {
+          "utilization_pct": 85.0,
+          "rate_pct": 6.0
+        },
+        {
+          "utilization_pct": 100.0,
+          "rate_pct": 10.0
+        }
+      ],
+      "last_update": 1798282405
+    },
+    {
+      "token": "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
+      "symbol": "USDT",
+      "decimals": 6,
+      "price_usd": 0.999170274647,
+      "total_supply": 46837329.851274,
+      "total_borrow": 38140689.989638,
+      "supply_interest_free": 0.0,
+      "borrow_interest_free": 0.0,
+      "utilization_pct": 81.41,
+      "max_utilization_pct": 100.0,
+      "supply_apr_pct": 4.2,
+      "borrow_apr_pct": 5.74,
+      "fee_pct": 10.0,
+      "revenue": 18899.675566,
+      "rate_model_version": 1,
+      "rate_curve": [
+        {
+          "utilization_pct": 0.0,
+          "rate_pct": 0.0
+        },
+        {
+          "utilization_pct": 85.0,
+          "rate_pct": 6.0
+        },
+        {
+          "utilization_pct": 100.0,
+          "rate_pct": 10.0
+        }
+      ],
+      "last_update": 1798282405
+    },
+    {
+      "token": "0x5979d7b546e38e414f7e9822514be443a4800529",
+      "symbol": "wstETH",
+      "decimals": 18,
+      "price_usd": 1964.865990520993,
+      "total_supply": 4860.479872598596,
+      "total_borrow": 446.9242426093134,
+      "supply_interest_free": 0.0,
+      "borrow_interest_free": 0.0,
+      "utilization_pct": 9.16,
+      "max_utilization_pct": 80.0,
+      "supply_apr_pct": 0.0,
+      "borrow_apr_pct": 0.06,
+      "fee_pct": 10.0,
+      "revenue": 0.8092643649824313,
+      "rate_model_version": 2,
+      "rate_curve": [
+        {
+          "utilization_pct": 0.0,
+          "rate_pct": 0.0
+        },
+        {
+          "utilization_pct": 70.0,
+          "rate_pct": 0.5
+        },
+        {
+          "utilization_pct": 90.0,
+          "rate_pct": 3.2
+        },
+        {
+          "utilization_pct": 100.0,
+          "rate_pct": 100.0
+        }
+      ],
+      "last_update": 1798235101
+    },
+    {
+      "token": "0x35751007a407ca6feffe80b3cb397736d2cf4dbe",
+      "symbol": "weETH",
+      "decimals": 18,
+      "price_usd": 1748.250663091211,
+      "total_supply": 360.82471566584144,
+      "total_borrow": 0.0,
+      "supply_interest_free": 0.0,
+      "borrow_interest_free": 0.0,
+      "utilization_pct": 0.0,
+      "max_utilization_pct": 100.0,
+      "supply_apr_pct": 0.0,
+      "borrow_apr_pct": 0.0,
+      "fee_pct": 10.0,
+      "revenue": 0.5346920313450502,
+      "rate_model_version": 2,
+      "rate_curve": [
+        {
+          "utilization_pct": 0.0,
+          "rate_pct": 0.0
+        },
+        {
+          "utilization_pct": 50.0,
+          "rate_pct": 20.0
+        },
+        {
+          "utilization_pct": 80.0,
+          "rate_pct": 40.0
+        },
+        {
+          "utilization_pct": 100.0,
+          "rate_pct": 100.0
+        }
+      ],
+      "last_update": 1798215502
+    },
+    {
+      "token": "0x912ce59144191c1204e64559fe8253a0e49e6548",
+      "symbol": "ARB",
+      "decimals": 18,
+      "price_usd": 0.105952572079,
+      "total_supply": 2479208.5764146186,
+      "total_borrow": 1175698.350255509,
+      "supply_interest_free": 0.0,
+      "borrow_interest_free": 0.0,
+      "utilization_pct": 47.41,
+      "max_utilization_pct": 100.0,
+      "supply_apr_pct": 1.68,
+      "borrow_apr_pct": 3.95,
+      "fee_pct": 10.0,
+      "revenue": 2629.8017543976443,
+      "rate_model_version": 1,
+      "rate_curve": [
+        {
+          "utilization_pct": 0.0,
+          "rate_pct": 0.0
+        },
+        {
+          "utilization_pct": 60.0,
+          "rate_pct": 5.0
+        },
+        {
+          "utilization_pct": 100.0,
+          "rate_pct": 100.0
+        }
+      ],
+      "last_update": 1798203938
+    },
+    {
+      "token": "0xddb46999f8891663a8f2828d25298f70416d7610",
+      "symbol": "sUSDS",
+      "decimals": 18,
+      "price_usd": 1.1209648945590434,
+      "total_supply": 24.192791584373605,
+      "total_borrow": 14.499999993000001,
+      "supply_interest_free": 0.0,
+      "borrow_interest_free": 0.0,
+      "utilization_pct": 59.93,
+      "max_utilization_pct": 100.0,
+      "supply_apr_pct": 0.0,
+      "borrow_apr_pct": 0.0,
+      "fee_pct": 10.0,
+      "revenue": 3.3416666779e-8,
+      "rate_model_version": 1,
+      "rate_curve": [
+        {
+          "utilization_pct": 0.0,
+          "rate_pct": 0.0
+        },
+        {
+          "utilization_pct": 90.0,
+          "rate_pct": 0.0
+        },
+        {
+          "utilization_pct": 100.0,
+          "rate_pct": 10.0
+        }
+      ],
+      "last_update": 1796679669
+    },
+    {
+      "token": "0x7dff72693f6a4149b17e7c6314655f6a9f7c8b33",
+      "symbol": "GHO",
+      "decimals": 18,
+      "price_usd": 0.999162283356,
+      "total_supply": 1283007.9177178242,
+      "total_borrow": 1093724.407962425,
+      "supply_interest_free": 0.0,
+      "borrow_interest_free": 0.0,
+      "utilization_pct": 85.16,
+      "max_utilization_pct": 100.0,
+      "supply_apr_pct": 4.64,
+      "borrow_apr_pct": 6.05,
+      "fee_pct": 10.0,
+      "revenue": 454.88156295789264,
+      "rate_model_version": 2,
+      "rate_curve": [
+        {
+          "utilization_pct": 0.0,
+          "rate_pct": 0.0
+        },
+        {
+          "utilization_pct": 85.0,
+          "rate_pct": 6.0
+        },
+        {
+          "utilization_pct": 93.0,
+          "rate_pct": 8.5
+        },
+        {
+          "utilization_pct": 100.0,
+          "rate_pct": 40.0
+        }
+      ],
+      "last_update": 1798262189
+    },
+    {
+      "token": "0x46850ad61c2b7d64d08c9c754f45254596696984",
+      "symbol": "PYUSD",
+      "decimals": 6,
+      "price_usd": 0.99943467975,
+      "total_supply": 186.905104,
+      "total_borrow": 11.422152,
+      "supply_interest_free": 0.0,
+      "borrow_interest_free": 0.0,
+      "utilization_pct": 6.11,
+      "max_utilization_pct": 100.0,
+      "supply_apr_pct": 0.01,
+      "borrow_apr_pct": 0.35,
+      "fee_pct": 10.0,
+      "revenue": 0.254159,
+      "rate_model_version": 2,
+      "rate_curve": [
+        {
+          "utilization_pct": 0.0,
+          "rate_pct": 0.0
+        },
+        {
+          "utilization_pct": 85.0,
+          "rate_pct": 5.0
+        },
+        {
+          "utilization_pct": 93.0,
+          "rate_pct": 8.0
+        },
+        {
+          "utilization_pct": 100.0,
+          "rate_pct": 40.0
+        }
+      ],
+      "last_update": 1797638402
+    }
+  ]
+}
